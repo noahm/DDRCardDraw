@@ -73,28 +73,6 @@ const titleList: Map<SanbaiSong["version_num"], Song["folder"]> = new Map([
  * - [2] Partial song data to apply after effective time
  */
 const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
-  [
-    new Date("2026-11-24T05:00:00+09:00"),
-    "dbod1o098DoibO0PoiPIiQ11Pdlqdoo9", // テレキャスタービーボーイ
-    { deleted: 1 },
-  ],
-  // EXTRA SAVIOR WORLD (BEMANI SELECTION楽曲パック vol.1)
-  ...[
-    "bP61iObqb9Oo1IOQOdlQ0idilOII9O66", // Beyond The Earth
-    "Pdlib1o06DD6oIbdIdIoIqQqO8P896do", // DIAVOLO
-    "Qib986b6oDqPl8IQiOoDOQ06IlbD68bl", // Fly Like You
-    "09P10l1q98b1DiDQdlIii0bld111O86D", // quaver♪
-    "0b8lD690qQO1bDOib1IqiO0OO169o9IQ", // Red. by Full Metal Jacket
-    "0ODl10P0O10D1OQID91QiPlQd988bio8", // TYCOON
-    "88qq1I89IQ8P9PdqbbdD0ood8oi9d68I", // 蛇神
-    "Dl89dQdOQooI0i0DoPQd68db6di86PD8", // 逆月
-    "qib6O1d6010d8Iql8IQ0q8diqOP6dIqb", // 雪上断火
-    "b9iI8O6bd0bq0I1OoooQ9i9iddidODbO", // 罪と罰
-  ].map<(typeof timedCorrections)[number]>((id) => [
-    new Date("2026-11-26T15:00:00+09:00"),
-    id,
-    { lock_types: undefined },
-  ]),
   // グランプリ譜面パック vol.5
   ...[
     "iIP09bOq1l1b9b1l011IDIQ6Iill90Io", // BROKEN MY HEART
@@ -110,7 +88,7 @@ const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
   ].map<(typeof timedCorrections)[number]>((id) => [
     new Date("2026-11-30T15:00:00+09:00"),
     id,
-    { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
+    { lock_types: undefined },
   ]),
   // EXTRA SAVIOR WORLD (The 1st CLASSIC CHALLENGE)
   ...[
@@ -145,12 +123,32 @@ const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
     id,
     { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
   ]),
+  // BPL S5楽曲パック
+  ...[
+    "b9Qbd61bPOPiDIPdIO9oqqo9D1Q6qdoQ", // Astra Blaze
+    "P600DiDIlPQ1Ql9DI8QlI6P8il1oOQd6", // COLOR BURST
+    "Pdl6bi6dOb1O6bo9Qibb018odPQ8D11q", // GO!
+    "bOOIQqdDllioii8Ill98dIQbbloQ8Do1", // HORIZON BEATZ
+    "O00OboQl9oOIodo69iiIq1o8bPoDdq9Q", // King of Tribe
+    "IObOi8dQo68Q19DI9oD8DI9O81IPqOlQ", // Meteor☆Shower
+    "8Pl66oObI8diD6b9li0o8bPlIO0iO6ib", // RIZING-GAMERS.
+    "0iO086qDbPOd8DlPPqP8q0DDi6O8iP9I", // SILKY BRAVE
+    "ibDqd11d81i8ll91bib9I6IoDqdl6D8O", // Superior MAXXX
+  ].map<(typeof timedCorrections)[number]>((id) => [
+    new Date("2027-02-26T15:00:00+09:00"),
+    id,
+    { lock_types: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000] },
+  ]),
 ];
 /** Correction map for invalid data on 3icecream site */
 const invalidDataOnSanbai = new Map<string, Partial<SanbaiSong>>([
   [
     "9OP0iqDD8PDIb8lblD0ol09oP1I1d9PO", // Happy
     { ratings: [3, 5, 8, 12, 0, 6, 8, 13, 0] },
+  ],
+  [
+    "dbod1o098DoibO0PoiPIiQ11Pdlqdoo9", // テレキャスタービーボーイ
+    { deleted: 1 },
   ],
   ...timedCorrections
     .filter(([time]) => _currentDate >= time)
