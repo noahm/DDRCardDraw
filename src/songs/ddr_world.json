@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1796019833023
+    "lastUpdated": 1796310951948
   },
   "defaults": {
     "style": "single",
@@ -19791,6 +19791,60 @@
       "jacket": "ddr_world/EBONY & IVORY.jpg",
       "remyLink": "https://remywiki.com/EBONY_%26_IVORY",
       "genre": "ラグタイムチップチューン/RAGTIME CHIPTUNE"
+    },
+    {
+      "id": "bqQIdOqodII6b0boQb86D8bl61Dd6PI8",
+      "name": "ECHO",
+      "artist": "Crusher-P",
+      "bpm": "140",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 303
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 603
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 8,
+          "maxScore": 825
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 12,
+          "maxScore": 1206
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 600
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 8,
+          "maxScore": 819
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 12,
+          "maxScore": 1206
+        }
+      ],
+      "flags": ["euLocked"],
+      "remyLink": "https://remywiki.com/ECHO",
+      "jacket": "ddr_world/ECHO.jpg"
     },
     {
       "id": "bPD6ObloQPOOiQb1DbQDdilodiddlIlb",
@@ -45494,6 +45548,60 @@
       ],
       "remyLink": "https://remywiki.com/One_Sided_Love",
       "jacket": "ddr_2014/One Sided Love.png"
+    },
+    {
+      "id": "ldPDb8D9iPi1d1DObb001d91Oi966oOI",
+      "name": "ONESELF",
+      "artist": "Twinfield feat. 初音ミク",
+      "bpm": "160-170",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 240
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 789
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 1284
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 2175
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 816
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 1266
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 2097
+        }
+      ],
+      "flags": ["euLocked"],
+      "remyLink": "https://remywiki.com/ONESELF",
+      "jacket": "ddr_world/ONESELF.jpg"
     },
     {
       "id": "Dl91ldlb8PODoO96OI801DP0PPl8Plqi",
