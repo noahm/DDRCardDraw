@@ -61,7 +61,7 @@
       "extraOnly"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1796019833023
+    "lastUpdated": 1796261625264
   },
   "defaults": {
     "style": "single",
@@ -56274,6 +56274,67 @@
       ],
       "jacket": "ddr_max-ext/stoic (EXTREME version).png",
       "remyLink": "https://remywiki.com/Stoic_(EXTREME_version)"
+    },
+    {
+      "id": "IdPl6QoiqIl86iQ1QdIoDQdqlq98OIib",
+      "name": "STOMP!!",
+      "artist": "Liqo",
+      "folder": "DanceDanceRevolution World",
+      "bpm": "88-175",
+      "charts": [
+        {
+          "lvl": 3,
+          "style": "single",
+          "diffClass": "beginner",
+          "sanbaiTier": 3.4,
+          "maxScore": 198
+        },
+        {
+          "lvl": 6,
+          "style": "single",
+          "diffClass": "basic",
+          "sanbaiTier": 6.45,
+          "maxScore": 573
+        },
+        {
+          "lvl": 12,
+          "style": "single",
+          "diffClass": "difficult",
+          "sanbaiTier": 12.3,
+          "maxScore": 1131
+        },
+        {
+          "lvl": 15,
+          "style": "single",
+          "diffClass": "expert",
+          "sanbaiTier": 15.6,
+          "maxScore": 1680
+        },
+        {
+          "lvl": 6,
+          "style": "double",
+          "diffClass": "basic",
+          "sanbaiTier": 6.3,
+          "maxScore": 573
+        },
+        {
+          "lvl": 11,
+          "style": "double",
+          "diffClass": "difficult",
+          "sanbaiTier": 11.3,
+          "maxScore": 1149
+        },
+        {
+          "lvl": 15,
+          "style": "double",
+          "diffClass": "expert",
+          "sanbaiTier": 15.45,
+          "maxScore": 1680
+        }
+      ],
+      "jacket": "ddr_world/STOMP!!.jpg",
+      "remyLink": "https://remywiki.com/STOMP!!",
+      "flags": ["arcade"]
     },
     {
       "id": "oDD1DQ161816dd9Dl8IioOoi9OQdO01O",
