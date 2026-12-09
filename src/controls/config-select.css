@@ -41,3 +41,8 @@
   flex: 1;
   min-width: 0;
 }
+
+/* marks a config left out of the config selector when creating draws */
+.hiddenTag {
+  margin-top: 0.4em;
+}

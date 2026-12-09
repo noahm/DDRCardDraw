@@ -1,14 +1,24 @@
 import {
   createSlice,
   createEntityAdapter,
+  createSelector,
+  EntityState,
   PayloadAction,
 } from "@reduxjs/toolkit";
 import { ChartSort, DEFAULT_CHART_SORT } from "../chart-sort";
+
+export type ConfigVisibility = "hide" | "show";
 
 export interface ConfigState {
   id: string;
   name: string;
   gameKey: string;
+  /**
+   * Whether the config is offered when creating a draw. Configs made before
+   * this existed, and files exported from them, have none: read it through
+   * `isConfigHidden`, which treats that as "show".
+   */
+  visibility?: ConfigVisibility;
   chartCount: number;
   playerPicks: number;
   upperBound: number;
@@ -58,7 +68,13 @@ export const defaultConfig: Omit<ConfigState, "id" | "name" | "gameKey"> = {
   useGranularLevels: false,
 };
 
+/** a missing `visibility` means the config is shown */
+export function isConfigHidden(config: Pick<ConfigState, "visibility">) {
+  return config.visibility === "hide";
+}
+
 const adapter = createEntityAdapter<ConfigState>({});
+const adapterSelectors = adapter.getSelectors();
 
 export const configSlice = createSlice({
   name: "config",
@@ -86,6 +102,11 @@ export const configSlice = createSlice({
     },
   },
   selectors: {
-    ...adapter.getSelectors(),
+    ...adapterSelectors,
+    /** ids of the configs offered when creating a draw, in list order */
+    selectVisibleIds: createSelector(
+      [(state: EntityState<ConfigState, string>) => state],
+      (state) => state.ids.filter((id) => !isConfigHidden(state.entities[id])),
+    ),
   },
 });

@@ -10,6 +10,7 @@ import {
   Menu,
   MenuItem,
   Popover,
+  Tag,
 } from "@blueprintjs/core";
 import {
   ThAdd,
@@ -19,6 +20,8 @@ import {
   Trash,
   More,
   DocumentShare,
+  EyeOff,
+  EyeOpen,
 } from "@blueprintjs/icons";
 import { useState } from "react";
 import { IItemProps, List } from "react-movable";
@@ -29,7 +32,7 @@ import styles from "./config-select.css";
 import { createNewConfig } from "../state/thunks";
 import { useRoomName } from "../hooks/useRoomName";
 import { useSetLastConfigSelected } from "../state/config.atoms";
-import { configSlice } from "../state/config.slice";
+import { configSlice, isConfigHidden } from "../state/config.slice";
 import { loadConfigs, saveConfig, saveConfigs } from "../config-persistence";
 import { copyTextToClipboard } from "../utils/share";
 import { useGameDataForKey } from "../state/game-data.atoms";
@@ -46,9 +49,9 @@ import { toaster } from "../toaster";
  */
 export const GLOBAL_SETTINGS_ID = "global";
 
-function getEmptyItemLabel(empty: boolean) {
+function getEmptyItemLabel(empty: boolean, onlyVisible: boolean) {
   if (!empty) return "select a config";
-  return "no configs created";
+  return onlyVisible ? "no configs shown" : "no configs created";
 }
 
 function pluralizeConfigs(count: number) {
@@ -72,8 +75,14 @@ function importToastMessage(total: number, updated: number) {
 export function ConfigSelect(props: {
   selectedId: string | null;
   onChange(nextId: string): void;
+  /** leave out the configs set to "hide" */
+  onlyVisible?: boolean;
 }) {
-  const configIds = useAppState((s) => s.config.ids);
+  const configIds = useAppState((s) =>
+    props.onlyVisible
+      ? configSlice.selectors.selectVisibleIds(s)
+      : configSlice.selectors.selectIds(s),
+  );
   const isEmpty = !configIds.length;
 
   return (
@@ -83,7 +92,7 @@ export function ConfigSelect(props: {
       onChange={(e) => props.onChange(e.currentTarget.value)}
     >
       <option disabled value="">
-        {getEmptyItemLabel(isEmpty)}
+        {getEmptyItemLabel(isEmpty, !!props.onlyVisible)}
       </option>
       {configIds.map((configId) => (
         <ConfigSelectEntry key={configId} configId={configId} />
@@ -400,6 +409,17 @@ function ConfigListEntry(
                 ),
               );
             }}
+            hidden={isConfigHidden(config)}
+            onToggleVisibility={() => {
+              dispatch(
+                configSlice.actions.updateOne({
+                  id: config.id,
+                  changes: {
+                    visibility: isConfigHidden(config) ? "show" : "hide",
+                  },
+                }),
+              );
+            }}
             onDuplicate={() => {
               void dispatch(createNewConfig(roomName, props.configId)).then(
                 (c) => props.selectConfig(c.id),
@@ -422,6 +442,16 @@ function ConfigListEntry(
           <br />
           {multiDraws && ` (+${multiDraws})`}
         </p>
+        {isConfigHidden(config) && (
+          <Tag
+            minimal
+            icon={<EyeOff />}
+            className={styles.hiddenTag}
+            title="Not offered when creating draws"
+          >
+            Hidden
+          </Tag>
+        )}
       </div>
     </Card>
   );
@@ -430,6 +460,9 @@ function ConfigListEntry(
 function ConfigActionsMenu(props: {
   onExport(this: void): void;
   onShareLink(this: void): void;
+  /** whether the config is left out when creating a draw */
+  hidden: boolean;
+  onToggleVisibility(this: void): void;
   onDuplicate(): void;
   onDelete(): void;
 }) {
@@ -444,6 +477,19 @@ function ConfigActionsMenu(props: {
         icon={<DocumentShare />}
         text="Share preview link"
         onClick={props.onShareLink}
+      />
+      <MenuItem
+        icon={props.hidden ? <EyeOpen /> : <EyeOff />}
+        text={props.hidden ? "Show" : "Hide"}
+        title={
+          props.hidden
+            ? "Offer this config when creating draws"
+            : "Leave this config out when creating draws"
+        }
+        onClick={(e) => {
+          e.preventDefault();
+          props.onToggleVisibility();
+        }}
       />
       <MenuItem
         icon={<Duplicate />}
