@@ -1,4 +1,8 @@
-import { createSlice, createEntityAdapter } from "@reduxjs/toolkit";
+import {
+  createSlice,
+  createEntityAdapter,
+  PayloadAction,
+} from "@reduxjs/toolkit";
 import { ChartSort, DEFAULT_CHART_SORT } from "../chart-sort";
 
 export interface ConfigState {
@@ -67,6 +71,19 @@ export const configSlice = createSlice({
     /** insert or fully replace configs, keyed by id */
     setMany: adapter.setMany,
     // oxlint-enable typescript/unbound-method
+    /**
+     * Move one config to a new position in the list. `toIndex` is where it
+     * ends up once moved, clamped to the list; an unknown id changes nothing.
+     */
+    moveOne(state, action: PayloadAction<{ id: string; toIndex: number }>) {
+      const { id, toIndex } = action.payload;
+      const from = state.ids.indexOf(id);
+      if (from === -1) return;
+      const to = Math.max(0, Math.min(state.ids.length - 1, toIndex));
+      if (from === to) return;
+      state.ids.splice(from, 1);
+      state.ids.splice(to, 0, id);
+    },
   },
   selectors: {
     ...adapter.getSelectors(),
