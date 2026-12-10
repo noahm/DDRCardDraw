@@ -205,6 +205,14 @@ const invalidDataOnSanbai = new Map<string, Partial<SanbaiSong>>([
     },
   ],
   // #endregion EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
+  // WORLD LEAGUE #15
+  [
+    "Io911qQd6QO1O018P1POl9d0bbP1lo0l", // クラクる♥
+    {
+      ratings: [2, 4, 9, 13, 0, 4, 9, 13, 0],
+      lock_types: [270, 270, 270, 270, 0, 270, 270, 270, 0],
+    },
+  ],
   ...timedCorrections
     .filter(([time]) => _currentDate >= time)
     .map(([, id, data]) => [id, data] as const),

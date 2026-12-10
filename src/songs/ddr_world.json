@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1796872211995
+    "lastUpdated": 1796877720732
   },
   "defaults": {
     "style": "single",
@@ -79450,6 +79450,51 @@
       "jacket": "ddr_world/ギャ・ギャ・ギャ・ギャラクシー！.jpg",
       "remyLink": "https://remywiki.com/Ga-ga-ga-galaxy!",
       "genre": "VOCALOID"
+    },
+    {
+      "id": "Io911qQd6QO1O018P1POl9d0bbP1lo0l",
+      "name": "クラクる♥",
+      "artist": "月乃＆劇団レコード",
+      "bpm": "148",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 4
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 9
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 13
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 9
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13
+        }
+      ],
+      "jacket": "ddr_world/クラクる.jpg"
     },
     {
       "id": "q6iD8idqo69qIPl00IQidoq1o1o1d1b9",
