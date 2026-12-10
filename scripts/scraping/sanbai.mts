@@ -133,6 +133,78 @@ const invalidDataOnSanbai = new Map<string, Partial<SanbaiSong>>([
     "dbod1o098DoibO0PoiPIiQ11Pdlqdoo9", // テレキャスタービーボーイ
     { deleted: 1 },
   ],
+  // #region EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
+  [
+    "oQqbD9qd89ob11qiD0Pl1oD1DdID1bid", // Black or Red?
+    {
+      ratings: [2, 6, 10, 14, 16, 6, 11, 14, 16],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "IqOb1b8P8o1qOq6ilQ1l1o8P6OOO161b", // Butterfly Twist
+    {
+      ratings: [2, 7, 9, 14, 17, 7, 10, 14, 17],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "bOoqllIdOP9QOIo99olO6P89iPOdQ8Ol", // CARNIVOROUS
+    {
+      ratings: [2, 6, 11, 15, 0, 6, 11, 15, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
+    },
+  ],
+  [
+    "illibQiIld8i6Ii0DI9dDd18oblliPPQ", // Damage Per Second
+    {
+      ratings: [4, 8, 11, 15, 16, 8, 11, 15, 16],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "lO1IdOi66o6Q988d8PI1I9lP06dob68q", // Dear Deer
+    {
+      ratings: [3, 7, 10, 14, 17, 7, 10, 14, 17],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "0oqoDqDI0900QoQ9Q888Q1D19qiii898", // JOK3R
+    {
+      ratings: [3, 6, 12, 15, 0, 6, 12, 15, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
+    },
+  ],
+  [
+    "8QPQdIIo8qdd96l9dbo6iob06b008D6o", // Lo-Fi-M
+    {
+      ratings: [2, 6, 10, 14, 0, 7, 10, 14, 0],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "qdloI806690I8IbD6qIdiD96PO9O8q1b", // Midnight City Warfare
+    {
+      ratings: [4, 8, 12, 16, 17, 8, 12, 16, 18],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "PP1O1PDboi1lq9Plo0DI6Q1boIIDDbb0", // Paradission
+    {
+      ratings: [3, 8, 12, 16, 0, 8, 12, 16, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
+    },
+  ],
+  [
+    "ldDiI6dOPDId0l0DiQq1OoObdi6ld1b0", // Sulk
+    {
+      ratings: [3, 5, 10, 14, 0, 5, 9, 14, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
+    },
+  ],
+  // #endregion EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
   ...timedCorrections
     .filter(([time]) => _currentDate >= time)
     .map(([, id, data]) => [id, data] as const),

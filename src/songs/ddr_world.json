@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1796310951948
+    "lastUpdated": 1796872211995
   },
   "defaults": {
     "style": "single",
@@ -7577,6 +7577,72 @@
       "genre": "DANCE MUSIC/ダンスミュージック"
     },
     {
+      "id": "oQqbD9qd89ob11qiD0Pl1oD1DdID1bid",
+      "name": "Black or Red?",
+      "artist": "コスモドライバー join. shully & Nimo",
+      "bpm": "157",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 201
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 618
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 972
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1347
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 2136
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 606
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 969
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1359
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 1971
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/Black_or_Red%3F",
+      "jacket": "ddr_world/Black or Red.jpg"
+    },
+    {
       "id": "b0dIdlPD6IDQ000l6lIoO9oD1IQiqQ6I",
       "name": "BLAKE",
       "artist": "A.T.park",
@@ -9876,6 +9942,73 @@
       "flags": ["unlock"]
     },
     {
+      "id": "IqOb1b8P8o1qOq6ilQ1l1o8P6OOO161b",
+      "name": "Butterfly Twist",
+      "artist": "Yooh",
+      "bpm": "160",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 264
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 636
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 9,
+          "maxScore": 951
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1521
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "maxScore": 2163
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 633
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 927
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1503
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "maxScore": 2022
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/Butterfly_Twist",
+      "jacket": "ddr_world/Butterfly Twist.jpg",
+      "genre": "SPEED HOUSE"
+    },
+    {
       "id": "0P6PI0QP9b91QOlIibodd9IO90PbQO6I",
       "name": "Bye or not",
       "artist": "PSYQUI feat. mikanzil",
@@ -10708,6 +10841,61 @@
       "remyLink": "https://remywiki.com/CaptivAte~chikai~",
       "jacket": "ddr_sn-sn2/CaptivAte～CHIKAI～.png",
       "genre": "NOSTALISH REQUIEM"
+    },
+    {
+      "id": "bOoqllIdOP9QOIo99olO6P89iPOdQ8Ol",
+      "name": "CARNIVOROUS",
+      "artist": "SOUND HOLIC feat. Nana Takahashi",
+      "bpm": "170",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 270
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 624
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 1107
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 1599
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 621
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 1107
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 1590
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/CARNIVOROUS",
+      "jacket": "ddr_world/CARNIVOROUS.jpg",
+      "genre": "GIRL'S EUROBEAT/ユーロストリーム/EURO STREAM"
     },
     {
       "id": "P6id8qqolbP0oqO060OOqbl60DI9iQoQ",
@@ -14529,6 +14717,73 @@
       "flags": ["unlock"]
     },
     {
+      "id": "illibQiIld8i6Ii0DI9dDd18oblliPPQ",
+      "name": "Damage Per Second",
+      "artist": "Maozon",
+      "bpm": "89-177",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 4,
+          "maxScore": 336
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 8,
+          "maxScore": 768
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 1188
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 1710
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 1893
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 8,
+          "maxScore": 768
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 1179
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 1668
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 1959
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/Damage_Per_Second",
+      "jacket": "ddr_world/Damage Per Second.jpg",
+      "genre": "CYBER DRUMSTEP"
+    },
+    {
       "id": "Oi1DI99DO6i6llQ8DDD6oDqOQqiP118d",
       "name": "DANCE ALL NIGHT (DDR EDITION)",
       "artist": "Sota Fujimori",
@@ -16158,6 +16413,74 @@
       "jacket": "ddr_world/Deadly Dolly Dance.jpg",
       "remyLink": "https://remywiki.com/Deadly_Dolly_Dance",
       "flags": ["euLocked"]
+    },
+    {
+      "id": "lO1IdOi66o6Q988d8PI1I9lP06dob68q",
+      "name": "Dear Deer",
+      "artist": "Hylen",
+      "bpm": "185",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3,
+          "maxScore": 288
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 774
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 1137
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1659
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "maxScore": 2499,
+          "flags": ["shock"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 771
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 1122
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1560
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "maxScore": 2436,
+          "flags": ["shock"]
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/Dear_Deer",
+      "jacket": "ddr_world/Dear Deer.jpg"
     },
     {
       "id": "qqdlo1QOQo6QIi8PqOi8iIOO0il1IblQ",
@@ -34192,6 +34515,60 @@
       "jacket": "ddr_a/Jewelry days.png"
     },
     {
+      "id": "0oqoDqDI0900QoQ9Q888Q1D19qiii898",
+      "name": "JOK3R",
+      "artist": "Yuta Imai",
+      "bpm": "150",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3,
+          "maxScore": 243
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 543
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1128
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 1680
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 555
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1137
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 1536
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/JOK3R",
+      "jacket": "ddr_world/JOK3R.jpg"
+    },
+    {
       "id": "bQI1dIlIObIIQood96O9q9iO8li11OO9",
       "name": "JOKER",
       "artist": "Royz",
@@ -37431,6 +37808,60 @@
       ],
       "remyLink": "https://remywiki.com/Little_steps",
       "jacket": "ddr_a3/Little_steps.jpg"
+    },
+    {
+      "id": "8QPQdIIo8qdd96l9dbo6iob06b008D6o",
+      "name": "Lo-Fi-M",
+      "artist": "yaseta",
+      "bpm": "140",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 237
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 639
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 924
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1575
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 627
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 915
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1536
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/Lo-Fi-M",
+      "jacket": "ddr_world/Lo-Fi-M.jpg"
     },
     {
       "id": "8O86IP9dqQ8818ld9od8Q0PiDId6666P",
@@ -41032,6 +41463,72 @@
       ],
       "remyLink": "https://remywiki.com/Midnight_Amaretto",
       "jacket": "ddr_a20plus/Midnight Amaretto.jpg"
+    },
+    {
+      "id": "qdloI806690I8IbD6qIdiD96PO9O8q1b",
+      "name": "Midnight City Warfare",
+      "artist": "sky_delta",
+      "bpm": "180",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 4,
+          "maxScore": 357
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 8,
+          "maxScore": 732
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1233
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 16,
+          "maxScore": 1851
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "maxScore": 2121
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 8,
+          "maxScore": 702
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1188
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16,
+          "maxScore": 1869
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "maxScore": 2076
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/Midnight_City_Warfare",
+      "jacket": "ddr_world/Midnight City Warfare.jpg"
     },
     {
       "id": "iI1iQD6Id0PiPDoo919doOooDib09I6b",
@@ -46703,6 +47200,60 @@
       ],
       "remyLink": "https://remywiki.com/PARADISE",
       "jacket": "ddr_a3/PARADISE.jpg"
+    },
+    {
+      "id": "PP1O1PDboi1lq9Plo0DI6Q1boIIDDbb0",
+      "name": "Paradission",
+      "artist": "BlackY",
+      "bpm": "154",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3,
+          "maxScore": 276
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 8,
+          "maxScore": 657
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1134
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 16,
+          "maxScore": 1989
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 8,
+          "maxScore": 654
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1092
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16,
+          "maxScore": 1950
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/Paradission",
+      "jacket": "ddr_world/Paradission.jpg"
     },
     {
       "id": "06loOQ0DQb0DqbOibl6qO81qlIdoP9DI",
@@ -62161,6 +62712,61 @@
       ],
       "remyLink": "https://remywiki.com/Sucka_Luva",
       "jacket": "ddr_2013/Sucka Luva.png"
+    },
+    {
+      "id": "ldDiI6dOPDId0l0DiQq1OoObdi6ld1b0",
+      "name": "Sulk",
+      "artist": "SYUNN",
+      "bpm": "150",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3,
+          "maxScore": 201
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 5,
+          "maxScore": 555
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 948
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1623
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5,
+          "maxScore": 543
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 9,
+          "maxScore": 933
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1530
+        }
+      ],
+      "flags": ["unlock"],
+      "remyLink": "https://remywiki.com/Sulk",
+      "jacket": "ddr_world/Sulk.jpg",
+      "genre": "アーバンフューチャーベース/URBAN FUTURE BASS"
     },
     {
       "id": "i90o9Q0D91bb0Q6qIQ1OiDqqiPPP98oI",
