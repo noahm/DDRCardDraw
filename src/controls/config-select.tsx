@@ -383,6 +383,16 @@ function ConfigListEntry(
   return (
     <Card
       {...itemProps}
+      onKeyDown={(e) => {
+        // The actions menu is portaled out of the card, but React still
+        // bubbles its key presses up to here. react-movable assumes any key
+        // press it sees came from inside the card, and crashes looking for
+        // the card above a menu item that isn't in it; keyboard reordering
+        // only ever starts from the card itself anyway.
+        if (e.currentTarget.contains(e.target as Node)) {
+          itemProps.onKeyDown?.(e);
+        }
+      }}
       interactive
       onClick={(e) => e.defaultPrevented || props.selectConfig(props.configId)}
       selected={props.selected}
