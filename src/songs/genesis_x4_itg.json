@@ -1,0 +1,669 @@
+{
+  "meta": {
+    "menuParent": "events",
+    "flags": ["noCmod"],
+    "lastUpdated": 1797032947711,
+    "usesDrawGroups": false,
+    "styles": ["single"],
+    "difficulties": [{ "key": "challenge", "color": "#0191F2" }]
+  },
+  "defaults": {
+    "flags": ["noCmod"],
+    "lowerLvlBound": 8,
+    "difficulties": ["challenge"],
+    "style": "single",
+    "upperLvlBound": 14
+  },
+  "i18n": {
+    "en": {
+      "name": "Genesis X4 ITG Singles",
+      "single": "Single",
+      "double": "Double",
+      "beginner": "Beginner",
+      "basic": "Basic",
+      "difficult": "Difficult",
+      "expert": "Expert",
+      "challenge": "Challenge",
+      "edit": "Edit",
+      "noCmod": "No CMOD",
+      "$abbr": {
+        "beginner": "Beg",
+        "basic": "Bas",
+        "difficult": "Dif",
+        "expert": "Exp",
+        "challenge": "Cha",
+        "edit": "Edit"
+      }
+    }
+  },
+  "songs": [
+    {
+      "id": "2504c24f5635ed42",
+      "name": "[08] Cockroach Cooking (Medium)",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[08] Cockroach Cooking (SM).jpg",
+      "bpm": "185",
+      "artist": "Yosk!",
+      "folder": "[08] Cockroach Cooking (SM)",
+      "charts": [{ "lvl": 8, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "bb3cf5ce77fcb033",
+      "name": "[08] IMA IMA IMA",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[08] IMA IMA IMA (SX).jpg",
+      "bpm": "135",
+      "artist": "Perfume",
+      "folder": "[08] IMA IMA IMA (SX)",
+      "charts": [{ "lvl": 8, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "4449f1e7195b85a9",
+      "name": "[08] Magnetic",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[08] Magnetic (SX) (NO CMOD).jpg",
+      "bpm": "131",
+      "artist": "ILLIT",
+      "folder": "[08] Magnetic (SX) (NO CMOD)",
+      "charts": [
+        {
+          "lvl": 8,
+          "style": "single",
+          "diffClass": "challenge",
+          "flags": ["noCmod"]
+        }
+      ]
+    },
+    {
+      "id": "61f038b5d30cc913",
+      "name": "[09] Caring Dance",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[09] Caring Dance (SX).jpg",
+      "bpm": "101",
+      "artist": "猫又Master",
+      "folder": "[09] Caring Dance (SX)",
+      "charts": [{ "lvl": 9, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "ff427746319bb241",
+      "name": "[09] Chatterbox",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[09] Chatterbox (SX).jpg",
+      "bpm": "110",
+      "artist": "Complexive",
+      "folder": "[09] Chatterbox (SX)",
+      "charts": [{ "lvl": 9, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "ecc5a530e618a5fe",
+      "name": "[09] Field of Hopes and Dreams",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[09] Field of Hopes and Dreams (SX).jpg",
+      "bpm": "125",
+      "artist": "Toby Fox",
+      "folder": "[09] Field of Hopes and Dreams (SX)",
+      "charts": [{ "lvl": 9, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "db58ee1ce566ce8c",
+      "name": "[09] Get Down (Medium)",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[09] Get Down (SM).jpg",
+      "bpm": "150",
+      "artist": "Aire",
+      "folder": "[09] Get Down (SM)",
+      "charts": [{ "lvl": 9, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "a32cdc02647bd9a4",
+      "name": "[09] Lover Online (ITL Rebuild)",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[09] Lover Online (ITL Rebuild) (SX).jpg",
+      "bpm": "132",
+      "artist": "NOTD, Maia Wright",
+      "folder": "[09] Lover Online (ITL Rebuild) (SX)",
+      "charts": [{ "lvl": 9, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "7fb8e6c4787aeb02",
+      "name": "[09] Only You",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[09] Only You (SX).jpg",
+      "bpm": "126",
+      "artist": "Dexter King",
+      "folder": "[09] Only You (SX)",
+      "charts": [{ "lvl": 9, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "2f59a3a0850b2e37",
+      "name": "[09] drop pop candy",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[09] drop pop candy (SX).jpg",
+      "bpm": "130",
+      "artist": "Giga-P & れをる",
+      "folder": "[09] drop pop candy (SX)",
+      "charts": [{ "lvl": 9, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "80007ef48798a197",
+      "name": "[10] 2Step Blue",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] 2Step Blue (SX).jpg",
+      "bpm": "135",
+      "artist": "SoundTeMP",
+      "folder": "[10] 2Step Blue (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "5d1edffbe9ecb75d",
+      "name": "[10] 6FINGERDEATHPUNCH",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] 6FINGERDEATHPUNCH (SX).jpg",
+      "bpm": "130",
+      "artist": "six impala",
+      "folder": "[10] 6FINGERDEATHPUNCH (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "646c86e2c9ec57a9",
+      "name": "[10] Candy Carousel",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] Candy Carousel (SX).jpg",
+      "bpm": "140",
+      "artist": "Aika & Trifect",
+      "folder": "[10] Candy Carousel (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "d986ca84343f8fc2",
+      "name": "[10] DNA",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] DNA (SX).jpg",
+      "bpm": "126",
+      "artist": "Voia feat. Slyleaf",
+      "folder": "[10] DNA (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "9df507b61c976f8b",
+      "name": "[10] EVERYTHING! (Hard)",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] EVERYTHING! (SH).jpg",
+      "bpm": "172",
+      "artist": "Ash Astral",
+      "folder": "[10] EVERYTHING! (SH)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "71c675e150c5d870",
+      "name": "[10] Garuda",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] Garuda (SX).jpg",
+      "bpm": "160",
+      "artist": "kors k",
+      "folder": "[10] Garuda (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "82a183c654e01e6e",
+      "name": "[10] Hugs and Hexagons",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] Hugs and Hexagons (SX) (No CMOD).jpg",
+      "bpm": "140",
+      "artist": "Isqa",
+      "folder": "[10] Hugs and Hexagons (SX) (No CMOD)",
+      "charts": [
+        {
+          "lvl": 10,
+          "style": "single",
+          "diffClass": "challenge",
+          "flags": ["noCmod"]
+        }
+      ]
+    },
+    {
+      "id": "984e60d11a5eacbb",
+      "name": "[10] Meridian",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] Meridian (SX).jpg",
+      "bpm": "175",
+      "artist": "Ayiko",
+      "folder": "[10] Meridian (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "74f09d7a8433e8cb",
+      "name": "[10] Mr. Electron",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] Mr. Electron (SX).jpg",
+      "bpm": "128",
+      "artist": "The Brig x Michael White",
+      "folder": "[10] Mr. Electron (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "b6c8479076314ef8",
+      "name": "[10] Music Controller",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] Music Controller (SX).jpg",
+      "bpm": "126",
+      "artist": "CAPSULE",
+      "folder": "[10] Music Controller (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "ddeac7c4fb3df600",
+      "name": "[10] PUMP THE STEREO (Medium)",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] PUMP THE STEREO (SM).jpg",
+      "bpm": "144",
+      "artist": "EUROCLUB",
+      "folder": "[10] PUMP THE STEREO (SM)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "4ec50f3a06bf13b3",
+      "name": "[10] Synchronize",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] Synchronize (SX).jpg",
+      "bpm": "155",
+      "artist": "hyleo & Mameyudoufu",
+      "folder": "[10] Synchronize (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "da81aa6d10c33552",
+      "name": "[10] Yoru ni Kakeru",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[10] Yoru ni Kakeru (SX).jpg",
+      "bpm": "130",
+      "artist": "YOASOBI",
+      "folder": "[10] Yoru ni Kakeru (SX)",
+      "charts": [{ "lvl": 10, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "ed4408c7022f6fbc",
+      "name": "[11] AFRO KNUCKLE",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] AFRO KNUCKLE (SX).jpg",
+      "bpm": "145",
+      "artist": "Nekomata Master+",
+      "folder": "[11] AFRO KNUCKLE (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "45909404da5d17d4",
+      "name": "[11] Armor Armarge Stage",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Armor Armarge Stage (SX).jpg",
+      "bpm": "152",
+      "artist": "Deadball-P",
+      "folder": "[11] Armor Armarge Stage (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "bad6777a6ca14a57",
+      "name": "[11] BADBOY",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] BADBOY (SX).jpg",
+      "bpm": "165",
+      "artist": "CamaCon",
+      "folder": "[11] BADBOY (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "9b794dbd65ba72cb",
+      "name": "[11] Beach Episode",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Beach Episode (SX).jpg",
+      "bpm": "80-160",
+      "artist": "Aika",
+      "folder": "[11] Beach Episode (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "1b40fe11dd85a098",
+      "name": "[11] Boil",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Boil (SX).jpg",
+      "bpm": "170",
+      "artist": "POLYSICS",
+      "folder": "[11] Boil (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "7531020615a8ac69",
+      "name": "[11] CONTROL",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] CONTROL (SX).jpg",
+      "bpm": "126",
+      "artist": ".NET RUN & bauti",
+      "folder": "[11] CONTROL (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "f263974b90dbc694",
+      "name": "[11] Echolocation",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Echolocation (SX) (No CMOD).jpg",
+      "bpm": "140",
+      "artist": "meganeko",
+      "folder": "[11] Echolocation (SX) (No CMOD)",
+      "charts": [
+        {
+          "lvl": 11,
+          "style": "single",
+          "diffClass": "challenge",
+          "flags": ["noCmod"]
+        }
+      ]
+    },
+    {
+      "id": "46bd46fb5f83a743",
+      "name": "[11] Intergalactic Drive-by",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Intergalactic Drive-by (SX).jpg",
+      "bpm": "130",
+      "artist": "Jack & Owane",
+      "folder": "[11] Intergalactic Drive-by (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "de506c2473fd1d05",
+      "name": "[11] LEFT2RIGHT",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] LEFT2RIGHT (SX).jpg",
+      "bpm": "126",
+      "artist": "Godlands & SPORTMODE",
+      "folder": "[11] LEFT2RIGHT (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "587d663fc27ae9a6",
+      "name": "[11] New World",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] New World (SX).jpg",
+      "bpm": "160",
+      "artist": "Pure 100%",
+      "folder": "[11] New World (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "8c1a95d537348af2",
+      "name": "[11] POP MY SHIT",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] POP MY SHIT (FOXSKY REMIX) (SX).jpg",
+      "bpm": "150",
+      "artist": "FOXSKY",
+      "folder": "[11] POP MY SHIT (FOXSKY REMIX) (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "04b085ac18a58553",
+      "name": "[11] Sorry",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Sorry (SX).jpg",
+      "bpm": "126-172",
+      "artist": "Fox Stevenson",
+      "folder": "[11] Sorry (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "e9969736564487e7",
+      "name": "[11] Stupid (can't run from the urge)",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Stupid (can't run from the urge) (SX).jpg",
+      "bpm": "136",
+      "artist": "underscores",
+      "folder": "[11] Stupid (can't run from the urge) (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "711803890d993429",
+      "name": "[11] Swampgator",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Swampgator (SX).jpg",
+      "bpm": "126",
+      "artist": "Zekk",
+      "folder": "[11] Swampgator (SX)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "8813f23009a60961",
+      "name": "[11] Vibrant Verve (Hard)",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[11] Vibrant Verve (SH).jpg",
+      "bpm": "156",
+      "artist": "siqlo",
+      "folder": "[11] Vibrant Verve (SH)",
+      "charts": [{ "lvl": 11, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "dac55b25f4b9a4e5",
+      "name": "[12] Airtraveler",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] Airtraveler (SX).jpg",
+      "bpm": "132",
+      "artist": "Dachs & Lafale",
+      "folder": "[12] Airtraveler (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "23ca5582a2e091e7",
+      "name": "[12] CHAOTIC SUNBIRD",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] CHAOTIC SUNBIRD (SX).jpg",
+      "bpm": "163",
+      "artist": "Tanchiky",
+      "folder": "[12] CHAOTIC SUNBIRD (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "37f66f188999f7a5",
+      "name": "[12] Express Yourself",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] Express Yourself (SX).jpg",
+      "bpm": "123",
+      "artist": "Diplo ft. Nicky Da B",
+      "folder": "[12] Express Yourself (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "6e248174a2a9e9cf",
+      "name": "[12] FUNKYTECH",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] FUNKYTECH (SX).jpg",
+      "bpm": "160",
+      "artist": "Infowler, Eccentric, Marcix, voka, and Azure Spark",
+      "folder": "[12] FUNKYTECH (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "9b7bbcca231da4ba",
+      "name": "[12] Godslain",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] Godslain (SX).jpg",
+      "bpm": "130",
+      "artist": "Juggernaut.",
+      "folder": "[12] Godslain (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "2962a7a23a448544",
+      "name": "[12] JUGGLE",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] JUGGLE (SX).jpg",
+      "bpm": "145",
+      "artist": "Ras",
+      "folder": "[12] JUGGLE (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "25878cf3fdd0d126",
+      "name": "[12] PROTECT ME",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] PROTECT ME (SX).jpg",
+      "bpm": "150",
+      "artist": "k?d x yadosan",
+      "folder": "[12] PROTECT ME (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "4525c99d677ee233",
+      "name": "[12] Redshift",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] Redshift (SX).jpg",
+      "bpm": "125",
+      "artist": "Dyatic",
+      "folder": "[12] Redshift (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "070e90ffe59ec3c2",
+      "name": "[12] Roar of Chronos",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] Roar of Chronos (SX).jpg",
+      "bpm": "175",
+      "artist": "BEMANI Sound Team \"KE!JU\"",
+      "folder": "[12] Roar of Chronos (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "460d5d4bafa97956",
+      "name": "[12] Sector",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] Sector (SX).jpg",
+      "bpm": "160",
+      "artist": "RYOQUCHA",
+      "folder": "[12] Sector (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "fe19aad6a269bd4d",
+      "name": "[12] TRASH CLAN",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] TRASH CLAN (SX).jpg",
+      "bpm": "164",
+      "artist": "METAROOM",
+      "folder": "[12] TRASH CLAN (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "e5caef77009ff03d",
+      "name": "[12] World War Rave",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[12] World War Rave (SX).jpg",
+      "bpm": "130",
+      "artist": "Ray Volpe",
+      "folder": "[12] World War Rave (SX)",
+      "charts": [{ "lvl": 12, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "4e1fcb8ba2966669",
+      "name": "[13] Aetherborne",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[13] Aetherborne (SX) (NO CMOD).jpg",
+      "bpm": "130",
+      "artist": "Chime",
+      "folder": "[13] Aetherborne (SX) (NO CMOD)",
+      "charts": [
+        {
+          "lvl": 13,
+          "style": "single",
+          "diffClass": "challenge",
+          "flags": ["noCmod"]
+        }
+      ]
+    },
+    {
+      "id": "4664915f1519dad8",
+      "name": "[13] DARK LEGACY",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[13] DARK LEGACY (SX).jpg",
+      "bpm": "196",
+      "artist": "BaSTeT",
+      "folder": "[13] DARK LEGACY (SX)",
+      "charts": [{ "lvl": 13, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "8569a4433e1458ed",
+      "name": "[13] Dèfandour",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[13] Defandour (SX).jpg",
+      "bpm": "154",
+      "artist": "BlackY",
+      "folder": "[13] Defandour (SX)",
+      "charts": [{ "lvl": 13, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "29db72dccb5490db",
+      "name": "[13] Gravisphere Crisis",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[13] Gravisphere Crisis (SX).jpg",
+      "bpm": "210",
+      "artist": "Tanchiky & Siromaru",
+      "folder": "[13] Gravisphere Crisis (SX)",
+      "charts": [{ "lvl": 13, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "00b99c66e957346a",
+      "name": "[13] La Prière",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[13] La Priere (SX).jpg",
+      "bpm": "165",
+      "artist": "XinG",
+      "folder": "[13] La Priere (SX)",
+      "charts": [{ "lvl": 13, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "6b5132b30d92deb9",
+      "name": "[13] Levitation Minneapolis",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[13] Levitation Minneapolis (SX).jpg",
+      "bpm": "145",
+      "artist": "Shoya Kitagawa",
+      "folder": "[13] Levitation Minneapolis (SX)",
+      "charts": [{ "lvl": 13, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "a0e6161c9741f478",
+      "name": "[13] Temporal Veil",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[13] Temporal Veil (SX).jpg",
+      "bpm": "180",
+      "artist": "Gardens",
+      "folder": "[13] Temporal Veil (SX)",
+      "charts": [{ "lvl": 13, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "6f4cea36b1c532c5",
+      "name": "[14] Clinozoisite",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[14] Clinozoisite (SX).jpg",
+      "bpm": "175",
+      "artist": "Ludicin",
+      "folder": "[14] Clinozoisite (SX)",
+      "charts": [{ "lvl": 14, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "9d1ddd494946605a",
+      "name": "[14] DEVOTION",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[14] Devotion (SX).jpg",
+      "bpm": "167",
+      "artist": "AJURIKA feat.SAK.",
+      "folder": "[14] Devotion (SX)",
+      "charts": [{ "lvl": 14, "style": "single", "diffClass": "challenge" }]
+    },
+    {
+      "id": "fa57d3068183d807",
+      "name": "[14] Dream Escapism Fantasia",
+      "name_translation": "",
+      "jacket": "itg/genesis_x4_itg/[14] Dream Escapism Fantasia (SX).jpg",
+      "bpm": "230",
+      "artist": "kanemiko",
+      "folder": "[14] Dream Escapism Fantasia (SX)",
+      "charts": [{ "lvl": 14, "style": "single", "diffClass": "challenge" }]
+    }
+  ]
+}
