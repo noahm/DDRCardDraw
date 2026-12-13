@@ -68,9 +68,11 @@ export const defaultConfig: Omit<ConfigState, "id" | "name" | "gameKey"> = {
   useGranularLevels: false,
 };
 
-/** a missing `visibility` means the config is shown */
-export function isConfigHidden(config: Pick<ConfigState, "visibility">) {
-  return config.visibility === "hide";
+/** a missing `visibility`, or a missing config, means nothing is hidden */
+export function isConfigHidden(
+  config: Pick<ConfigState, "visibility"> | undefined,
+) {
+  return config?.visibility === "hide";
 }
 
 const adapter = createEntityAdapter<ConfigState>({});
@@ -105,8 +107,11 @@ export const configSlice = createSlice({
     ...adapterSelectors,
     /** ids of the configs offered when creating a draw, in list order */
     selectVisibleIds: createSelector(
-      [(state: EntityState<ConfigState, string>) => state],
-      (state) => state.ids.filter((id) => !isConfigHidden(state.entities[id])),
+      [
+        (state: EntityState<ConfigState, string>) => state.ids,
+        (state: EntityState<ConfigState, string>) => state.entities,
+      ],
+      (ids, entities) => ids.filter((id) => !isConfigHidden(entities[id])),
     ),
   },
 });
