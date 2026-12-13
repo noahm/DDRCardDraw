@@ -15,6 +15,7 @@ import { piuTourneyEnabled } from "../piu-tourney/config";
 import { createDraw } from "../state/thunks";
 import { useAppDispatch, useAppState } from "../state/store";
 import { eventSlice } from "../state/event.slice";
+import { configSlice } from "../state/config.slice";
 import { ExternalMeta, Player, SimpleMeta, newPlayer } from "../models/Drawing";
 import { PayoutSchemeInput } from "./payout-scheme-input";
 import { useEventSettings } from "../state/hooks";
@@ -35,8 +36,18 @@ interface Props {
 }
 
 export function DrawDialog(props: Props) {
-  const [configId, setConfigId] = useState<string | null>(
+  const [pickedConfigId, setConfigId] = useState<string | null>(
     useLastConfigSelected() || null,
+  );
+  // Only a config the dropdown lists can be drawn from. The one remembered from
+  // last time, or the one picked here, may have been hidden or deleted since
+  // (by anyone in the room); drawing from it then would use a config nobody
+  // can see is chosen, so it counts as no choice at all.
+  const configId = useAppState((s) =>
+    pickedConfigId &&
+    configSlice.selectors.selectVisibleIds(s).includes(pickedConfigId)
+      ? pickedConfigId
+      : null,
   );
   const dispatch = useAppDispatch();
   const appMode = useAppMode();
@@ -99,7 +110,11 @@ export function DrawDialog(props: Props) {
   return (
     <DialogBody>
       <FormGroup label="Config">
-        <ConfigSelect selectedId={configId} onChange={setConfigId} />
+        <ConfigSelect
+          onlyVisible
+          selectedId={configId}
+          onChange={setConfigId}
+        />
       </FormGroup>
       {showCabPicker && (
         <FormGroup label="Assign to cab">
