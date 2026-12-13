@@ -73,42 +73,15 @@ const titleList: Map<SanbaiSong["version_num"], Song["folder"]> = new Map([
  * - [2] Partial song data to apply after effective time
  */
 const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
-  [
-    new Date("2026-11-24T05:00:00+09:00"),
-    "dbod1o098DoibO0PoiPIiQ11Pdlqdoo9", // テレキャスタービーボーイ
-    { deleted: 1 },
-  ],
-  // EXTRA SAVIOR WORLD (BEMANI SELECTION楽曲パック vol.1)
+  // EXTRA SAVIOR WORLD (The 1st CLASSIC CHALLENGE)
   ...[
-    "bP61iObqb9Oo1IOQOdlQ0idilOII9O66", // Beyond The Earth
-    "Pdlib1o06DD6oIbdIdIoIqQqO8P896do", // DIAVOLO
-    "Qib986b6oDqPl8IQiOoDOQ06IlbD68bl", // Fly Like You
-    "09P10l1q98b1DiDQdlIii0bld111O86D", // quaver♪
-    "0b8lD690qQO1bDOib1IqiO0OO169o9IQ", // Red. by Full Metal Jacket
-    "0ODl10P0O10D1OQID91QiPlQd988bio8", // TYCOON
-    "88qq1I89IQ8P9PdqbbdD0ood8oi9d68I", // 蛇神
-    "Dl89dQdOQooI0i0DoPQd68db6di86PD8", // 逆月
-    "qib6O1d6010d8Iql8IQ0q8diqOP6dIqb", // 雪上断火
-    "b9iI8O6bd0bq0I1OoooQ9i9iddidODbO", // 罪と罰
+    "P0O81Dl9Oiiid8bdOi0oqbD8DqolObbP", // BE LOVIN
+    "ODq019O9o1OPdq9PiPl0o8D8DQ8bid88", // Holic
+    "DPQo8Q0l9D8IPiDiq11l8OI6i11OOb6O", // PARANOIA EVOLUTION
+    "1oIo1DliQqPol00Q1l1bPODbdOilodod", // Übertreffen
+    "6iq1dqQ1PDQlDO0bio0l89oDDDi6b0oD", // 華爛漫 -Flowers-
   ].map<(typeof timedCorrections)[number]>((id) => [
-    new Date("2026-11-26T15:00:00+09:00"),
-    id,
-    { lock_types: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000] },
-  ]),
-  // グランプリ譜面パック vol.5
-  ...[
-    "iIP09bOq1l1b9b1l011IDIQ6Iill90Io", // BROKEN MY HEART
-    "iQo0QOoI6bOPQlbb9ldOo9lbdD1idiOO", // D2R
-    "PD9lP16dllbPqbdIO0Ii0I8D1I90QIIl", // Dragon Blade
-    "i6Q00D16PbbQPl19oibiiQ6qQD01D6o8", // Funk Boogie
-    "69qoD0l6olQqqbl09b069q898b600I6o", // Gamelan de Couple
-    "901q61iP6lPiDqIQoQod9PDqlOPq1bb9", // La Señorita
-    "81qibDQqq8idiD1lQqq0qdqD6i6q1QDb", // No.13
-    "D01oOb0IOQ1bbIIdi88O0d80Qo9dblqP", // Quick Master
-    "01808Q1Q6lQQ1lP0qd80I0b0qqDd1OOP", // WILD RUSH
-    "ql1Q8P100IIlbl0Pdi08I8qD900idqQq", // カゲロウ
-  ].map<(typeof timedCorrections)[number]>((id) => [
-    new Date("2026-11-30T15:00:00+09:00"),
+    new Date("2026-12-24T15:00:00+09:00"),
     id,
     { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
   ]),
@@ -133,6 +106,22 @@ const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
     id,
     { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
   ]),
+  // BPL S5楽曲パック
+  ...[
+    "b9Qbd61bPOPiDIPdIO9oqqo9D1Q6qdoQ", // Astra Blaze
+    "P600DiDIlPQ1Ql9DI8QlI6P8il1oOQd6", // COLOR BURST
+    "Pdl6bi6dOb1O6bo9Qibb018odPQ8D11q", // GO!
+    "bOOIQqdDllioii8Ill98dIQbbloQ8Do1", // HORIZON BEATZ
+    "O00OboQl9oOIodo69iiIq1o8bPoDdq9Q", // King of Tribe
+    "IObOi8dQo68Q19DI9oD8DI9O81IPqOlQ", // Meteor☆Shower
+    "8Pl66oObI8diD6b9li0o8bPlIO0iO6ib", // RIZING-GAMERS.
+    "0iO086qDbPOd8DlPPqP8q0DDi6O8iP9I", // SILKY BRAVE
+    "ibDqd11d81i8ll91bib9I6IoDqdl6D8O", // Superior MAXXX
+  ].map<(typeof timedCorrections)[number]>((id) => [
+    new Date("2027-02-26T15:00:00+09:00"),
+    id,
+    { lock_types: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000] },
+  ]),
 ];
 /** Correction map for invalid data on 3icecream site */
 const invalidDataOnSanbai = new Map<string, Partial<SanbaiSong>>([
@@ -141,88 +130,89 @@ const invalidDataOnSanbai = new Map<string, Partial<SanbaiSong>>([
     { ratings: [3, 5, 8, 12, 0, 6, 8, 13, 0] },
   ],
   [
-    "ooil0dl9OobDPblIPlqoi1P9lll6DD89", // access super [hyper] focus
-    { lock_types: undefined },
+    "dbod1o098DoibO0PoiPIiQ11Pdlqdoo9", // テレキャスタービーボーイ
+    { deleted: 1 },
   ],
+  // #region EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
   [
-    "odiQOiD9OIiI1IDPodQQIo9DDPoOI868", // Steps for Victory (U1 Heavy Metal Edition)
+    "oQqbD9qd89ob11qiD0Pl1oD1DdID1bid", // Black or Red?
     {
-      ratings: [4, 7, 14, 16, 18, 7, 14, 16, 18],
-      lock_types: [290, 290, 290, 290, 290, 290, 290, 290, 290],
-    },
-  ],
-  // #region グランプリ譜面パック vol.8
-  [
-    "oQ0bqIQ8DdPlilO000DQloOo6Od8IdQ6", // Bloody Tears(IIDX EDITION)
-    {
-      ratings: [4, 5, 6, 11, 16, 5, 7, 11, 16],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [2, 6, 10, 14, 16, 6, 11, 14, 16],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
     },
   ],
   [
-    "Iqo9PQiPbq8Q0I6io6lPIDi608lQqbbq", // CaptivAte～誓い～
+    "IqOb1b8P8o1qOq6ilQ1l1o8P6OOO161b", // Butterfly Twist
     {
-      ratings: [4, 5, 8, 13, 15, 5, 8, 13, 15],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [2, 7, 9, 14, 17, 7, 10, 14, 17],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
     },
   ],
   [
-    "8O0D9P6l9P9ooQdODioDIdQPq6DiDlbl", // DROP THE BOMB
+    "bOoqllIdOP9QOIo99olO6P89iPOdQ8Ol", // CARNIVOROUS
     {
-      ratings: [3, 5, 7, 10, 14, 6, 8, 10, 14],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [2, 6, 11, 15, 0, 6, 11, 15, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
     },
   ],
   [
-    "PlqI9Q1I6qdqb0IolOl1qP0bOQP0ibPP", // FIRE
+    "illibQiIld8i6Ii0DI9dDd18oblliPPQ", // Damage Per Second
     {
-      ratings: [4, 5, 8, 11, 16, 4, 8, 12, 16],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [4, 8, 11, 15, 16, 8, 11, 15, 16],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
     },
   ],
   [
-    "Dq0Iio09Pb9iD0lbb0I0qd8Q8i10II09", // GENOM SCREAMS
+    "lO1IdOi66o6Q988d8PI1I9lP06dob68q", // Dear Deer
     {
-      ratings: [3, 7, 8, 11, 15, 9, 11, 12, 16],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [3, 7, 10, 14, 17, 7, 10, 14, 17],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
     },
   ],
   [
-    "qbQ9I1bI6q91Q18DlDlI1Qdi8q6Qlo91", // La Bamba
+    "0oqoDqDI0900QoQ9Q888Q1D19qiii898", // JOK3R
     {
-      ratings: [3, 5, 8, 11, 13, 6, 8, 12, 13],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [3, 6, 12, 15, 0, 6, 12, 15, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
     },
   ],
   [
-    "qbDidIlodPP6PqI00D18P6dDbioIdDPD", // rainbow flyer
+    "8QPQdIIo8qdd96l9dbo6iob06b008D6o", // Lo-Fi-M
     {
-      ratings: [3, 4, 6, 11, 16, 3, 7, 11, 16],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [2, 6, 10, 14, 0, 7, 10, 14, 0],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
     },
   ],
   [
-    "o9l8Id0D1lQdl1o9DDIPbO6q998lq8bd", // Saturday Night Love
+    "qdloI806690I8IbD6qIdiD96PO9O8q1b", // Midnight City Warfare
     {
-      ratings: [3, 4, 6, 8, 12, 4, 6, 8, 12],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [4, 8, 12, 16, 17, 8, 12, 16, 18],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
     },
   ],
   [
-    "ODQOP1dblD6q8d160Ioi0dIoQloI6oQO", // THE SHINING POLARIS
+    "PP1O1PDboi1lq9Plo0DI6Q1boIIDDbb0", // Paradission
     {
-      ratings: [4, 4, 6, 9, 12, 5, 6, 9, 12],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [3, 8, 12, 16, 0, 8, 12, 16, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
     },
   ],
   [
-    "PqPPDibPdD8qd88D0d01dqo6918b0POD", // Votum stellarum -forest #25 DDR RMX-
+    "ldDiI6dOPDId0l0DiQq1OoObdi6ld1b0", // Sulk
     {
-      ratings: [2, 5, 9, 12, 17, 5, 7, 12, 17],
-      lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190],
+      ratings: [3, 5, 10, 14, 0, 5, 9, 14, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
     },
   ],
-  // #endregion グランプリ譜面パック vol.8
+  // #endregion EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
+  // WORLD LEAGUE #15
+  [
+    "Io911qQd6QO1O018P1POl9d0bbP1lo0l", // クラクる♥
+    {
+      ratings: [2, 4, 9, 13, 0, 4, 9, 13, 0],
+      lock_types: [270, 270, 270, 270, 0, 270, 270, 270, 0],
+    },
+  ],
   ...timedCorrections
     .filter(([time]) => _currentDate >= time)
     .map(([, id, data]) => [id, data] as const),
