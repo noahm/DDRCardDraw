@@ -106,6 +106,22 @@ const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
     id,
     { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
   ]),
+  // EXTRA SAVIOR WORLD (BOMBERMAN)
+  [
+    new Date("2027-01-07T15:00:00+09:00"),
+    "lq6DqO1o99Q1OdbDPl9loO0P0O8d8loO", // Amazing Bomberman
+    { lock_types: [1000, 1000, 1000, 1000, 0, 1000, 1000, 1000, 0] },
+  ],
+  // EXTRA SAVIOR WORLD (The 1st MUSIC CREATOR AUDITION)
+  ...[
+    "dD6DOI1lDI8o90iO006Dl96D1doDdQ69", // 愛氏AIされ
+    "0QlIdbiPq11Q0IPoQDI60Dq8Ib66o988", // Funky Flux Fusion
+    "odlOiO6di119680QOoOo8dO8IO0DliI9", // No More Love
+  ].map<(typeof timedCorrections)[number]>((id) => [
+    new Date("2027-01-14T15:00:00+09:00"),
+    id,
+    { lock_types: [1000, 1000, 1000, 1000, 0, 1000, 1000, 1000, 0] },
+  ]),
   // BPL S5楽曲パック
   ...[
     "b9Qbd61bPOPiDIPdIO9oqqo9D1Q6qdoQ", // Astra Blaze
