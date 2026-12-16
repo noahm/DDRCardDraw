@@ -711,12 +711,35 @@ export const DDR_X: DDRSourceMeta = {
   },
 };
 
+/** DDR SuperNOVA & SuperNOVA2 */
 export const DDR_SN: DDRSourceMeta = {
   filename: "ddr_sn.json",
   jacketPrefix: "banner/ddr_sn/",
   sortSongs: true,
   ziv: {
-    url: "https://zenius-i-vanisher.com/v5.2/gamedb.php?gameid=238&show_notecounts=1&sort=&sort_order=asc",
+    url: "https://zenius-i-vanisher.com/v5.2/gamedb.php?gameid=89&show_notecounts=1&sort=&sort_order=asc",
+    correctionMap: [
+      // #region DDR SuperNOVA2
+      [
+        "Blind Justice ～Torn souls, Hurt Faiths～",
+        { name_translation: undefined },
+      ],
+      ["PARANOiA ～HADES～", { name_translation: undefined }],
+      // #endregion DDR SuperNOVA2
+      // #region DDR SuperNOVA
+      ["HAPPY☆ANGEL", { name_translation: undefined }],
+      ["HONEY♂PUNCH", { name_translation: undefined }],
+      ["KI・SE・KI (DDR edit)", { name_translation: undefined }],
+      ["TRUE♥LOVE", { name_translation: undefined }],
+      // #endregion DDR SuperNOVA
+      // #region DDRMAX2
+      ["BRE∀K DOWN!", { name_translation: undefined }],
+      // #endregion DDRMAX2
+      // #region DDR 3rdMIX
+      ["La Señorita", { name_translation: undefined }],
+      ["La Señorita Virtual", { name_translation: undefined }],
+      // #endregion DDR 3rdMIX
+    ],
   },
   remy: "https://remywiki.com/AC_DDR_SuperNOVA",
   copyFrom: DDR_X.copyFrom,

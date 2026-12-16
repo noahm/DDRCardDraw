@@ -295,16 +295,18 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
     if (MIX_META.sortSongs)
       existingData.songs = sortSongs(existingData.songs, existingData.meta);
 
-    for (const song of existingData.songs) {
-      for (const chart of song.charts) {
-        if (!chart.maxScore) {
-          console.log(
-            `[Info] ${song.name} (${song.id}) [${chart.style}/${chart.diffClass}] is missing maxScore.`,
-          );
+    if (existingData.i18n.en["maxScoreFormat"]) {
+      for (const song of existingData.songs) {
+        for (const chart of song.charts) {
+          if (!chart.maxScore) {
+            console.log(
+              `[Info] ${song.name} (${song.id}) [${chart.style}/${chart.diffClass}] is missing maxScore.`,
+            );
+          }
         }
       }
     }
-    await writeJsonData(existingData, targetFile, lastUpdated, 2);
+    await writeJsonData(existingData, targetFile, lastUpdated);
 
     console.log(`Successfully updated ${MIX_META.filename}`);
     console.log(`Total songs in database: ${existingData.songs.length}`);
