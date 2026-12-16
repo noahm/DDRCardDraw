@@ -26,19 +26,26 @@
       "DanceDanceRevolution 2nd Mix",
       "DanceDanceRevolution 1st Mix"
     ],
-    "flags": ["unlock", "extraOnly", "shock", "licensed"],
-    "lastUpdated": 1795052608168
+    "flags": [
+      "unlock",
+      "extraOnly",
+      "shock",
+      "licensed",
+      "unavailableOnX2",
+      "unavailableOnX3"
+    ],
+    "lastUpdated": 1796877720732
   },
   "defaults": {
     "style": "single",
     "difficulties": ["expert", "challenge"],
-    "flags": ["shock", "licensed"],
+    "flags": ["shock", "licensed", "unavailableOnX2"],
     "lowerLvlBound": 11,
     "upperLvlBound": 15
   },
   "i18n": {
     "en": {
-      "name": "DDR X3",
+      "name": "DDR X2/X3",
       "single": "Single",
       "double": "Double",
       "beginner": "Beginner",
@@ -59,7 +66,7 @@
       }
     },
     "ja": {
-      "name": "DDR X3",
+      "name": "DDR X2/X3",
       "single": "Single",
       "double": "Double",
       "beginner": "Beginner",
@@ -164,13 +171,46 @@
       "bpm": "111-888",
       "folder": "DanceDanceRevolution X2",
       "charts": [
-        { "lvl": 3, "style": "single", "diffClass": "beginner" },
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 6, "style": "single", "diffClass": "basic" },
-        { "lvl": 13, "style": "single", "diffClass": "difficult" },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 13,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 14, "style": "single", "diffClass": "expert" },
         { "lvl": 18, "style": "single", "diffClass": "challenge" },
         { "lvl": 7, "style": "double", "diffClass": "basic" },
-        { "lvl": 12, "style": "double", "diffClass": "difficult" },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 15, "style": "double", "diffClass": "expert" },
         { "lvl": 18, "style": "double", "diffClass": "challenge" }
       ],
@@ -209,7 +249,18 @@
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
         { "lvl": 5, "style": "single", "diffClass": "basic" },
         { "lvl": 7, "style": "single", "diffClass": "difficult" },
-        { "lvl": 9, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 8,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 9,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 12, "style": "single", "diffClass": "challenge" },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
@@ -487,6 +538,25 @@
       "jacket": "ddr_x2/All My Love.png"
     },
     {
+      "id": "34a191bf041e5fcb",
+      "name": "Always On My Mind",
+      "artist": "Pet Shop Boys",
+      "bpm": "125",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Always_on_My_Mind",
+      "jacket": "ddr_x/Always On My Mind.jpg"
+    },
+    {
       "id": "dq190Il9iO1bD698ll6ddObIlqdIQ1O9",
       "name": "AM-3P",
       "artist": "KTz",
@@ -529,7 +599,18 @@
       "bpm": "130",
       "folder": "DanceDanceRevolution SuperNOVA2",
       "charts": [
-        { "lvl": 14, "style": "single", "diffClass": "challenge" },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 14,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 13, "style": "double", "diffClass": "challenge" }
       ],
       "remyLink": "https://remywiki.com/AM-3P",
@@ -580,6 +661,27 @@
       "genre": "ELECTRO BAROQUE/エレクトロバロック"
     },
     {
+      "id": "02baf6b69df527e1",
+      "name": "ANGELUS -アンジェラス-",
+      "name_translation": "ANGELUS",
+      "artist": "島谷ひとみ",
+      "artist_translation": "Hitomi Shimatani",
+      "bpm": "131",
+      "folder": "DanceDanceRevolution SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 12 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 12 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/ANGELUS",
+      "jacket": "ddr_sn2/ANGELUS -アンジェラス-.jpg"
+    },
+    {
       "id": "D89QP18016o01qoOi60I6Q19dlOQPbdo",
       "name": "Anti-Matter",
       "artist": "Orbit1 & Milo",
@@ -587,7 +689,18 @@
       "folder": "DanceDanceRevolution X2",
       "charts": [
         { "lvl": 6, "style": "single", "diffClass": "beginner" },
-        { "lvl": 10, "style": "single", "diffClass": "basic" },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 9,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 10,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 14, "style": "single", "diffClass": "difficult" },
         { "lvl": 17, "style": "single", "diffClass": "expert" },
         { "lvl": 18, "style": "single", "diffClass": "challenge" },
@@ -612,7 +725,18 @@
         { "lvl": 13, "style": "single", "diffClass": "difficult" },
         { "lvl": 15, "style": "single", "diffClass": "expert" },
         { "lvl": 12, "style": "double", "diffClass": "basic" },
-        { "lvl": 14, "style": "double", "diffClass": "difficult" },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 14,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 16, "style": "double", "diffClass": "expert" }
       ],
       "remyLink": "https://remywiki.com/Arrabbiata",
@@ -658,7 +782,18 @@
       "bpm": "155",
       "folder": "DanceDanceRevolution SuperNOVA2",
       "charts": [
-        { "lvl": 14, "style": "single", "diffClass": "challenge" },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 14,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 15, "style": "double", "diffClass": "challenge" }
       ],
       "remyLink": "https://remywiki.com/B4U",
@@ -871,6 +1006,25 @@
       "jacket": "ddr_x/Beautiful Inside (Cube Hard Mix).png"
     },
     {
+      "id": "1e03fda26c8e24f6",
+      "name": "Big Girls Don't Cry",
+      "artist": "Purefocus",
+      "bpm": "125",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Big_Girls_Don%27t_Cry",
+      "jacket": "ddr_x/Big Girls Don't Cry.jpg"
+    },
+    {
       "id": "PP9QDQ0IQQID00P61d8qdDdP09b19iiI",
       "name": "Blind Justice ～Torn souls, Hurt Faiths～",
       "artist": "Zektbach",
@@ -926,6 +1080,25 @@
       "remyLink": "https://remywiki.com/Blue_Rain",
       "jacket": "ddr_x/Blue Rain.png",
       "genre": "TRANCE"
+    },
+    {
+      "id": "426c0cc7feac6c12",
+      "name": "Bonafied Lovin'",
+      "artist": "Chromeo",
+      "bpm": "125",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Bonafied_Lovin'",
+      "jacket": "ddr_x2/Bonafied Lovin'.jpg"
     },
     {
       "id": "5f98eaefd5c2813a",
@@ -1095,7 +1268,18 @@
       "bpm": "170",
       "folder": "DDRMAX2 -DanceDanceRevolution 7thMIX-",
       "charts": [
-        { "lvl": 10, "style": "single", "diffClass": "challenge" },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 9,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 10,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 9, "style": "double", "diffClass": "challenge" }
       ],
       "remyLink": "https://remywiki.com/BRILLIANT_2U(K.O.G_G3_MIX)",
@@ -1553,7 +1737,18 @@
         { "lvl": 9, "style": "double", "diffClass": "basic" },
         { "lvl": 12, "style": "double", "diffClass": "difficult" },
         { "lvl": 14, "style": "double", "diffClass": "expert" },
-        { "lvl": 15, "style": "double", "diffClass": "challenge" }
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/CHAOS",
       "jacket": "ddr_sn-sn2/CHAOS.png"
@@ -1781,6 +1976,37 @@
       "genre": "HYPER ROCK BEAT"
     },
     {
+      "id": "94760efb708bf6f9",
+      "name": "DAFT PUNK IS PLAYING AT MY HOUSE",
+      "artist": "LCD Soundsystem",
+      "bpm": "136",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 7,
+          "flags": ["shock"]
+        },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 7,
+          "flags": ["shock"]
+        }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/DAFT_PUNK_IS_PLAYING_AT_MY_HOUSE",
+      "jacket": "ddr_x2/DAFT PUNK IS PLAYING AT MY HOUSE.jpg"
+    },
+    {
       "id": "5a0755f0293bf194",
       "name": "DAM DARIRAM",
       "artist": "JOGA",
@@ -1903,7 +2129,18 @@
         { "lvl": 5, "style": "single", "diffClass": "basic" },
         { "lvl": 6, "style": "single", "diffClass": "difficult" },
         { "lvl": 9, "style": "single", "diffClass": "expert" },
-        { "lvl": 5, "style": "double", "diffClass": "basic" },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
         { "lvl": 10, "style": "double", "diffClass": "expert" }
       ],
@@ -2384,7 +2621,18 @@
       "charts": [
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
         { "lvl": 4, "style": "single", "diffClass": "basic" },
-        { "lvl": 7, "style": "single", "diffClass": "difficult" },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 6,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 7,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 10, "style": "single", "diffClass": "expert" },
         { "lvl": 4, "style": "double", "diffClass": "basic" },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
@@ -2705,6 +2953,44 @@
       ],
       "remyLink": "https://remywiki.com/Fascination_~eternal_love_mix~",
       "jacket": "ddr_sn-sn2/Fascination ～eternal love mix～.png"
+    },
+    {
+      "id": "b65f8c06401f97d1",
+      "name": "Feel",
+      "artist": "Neuropa",
+      "bpm": "140",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Feel",
+      "jacket": "ddr_x/Feel.jpg"
+    },
+    {
+      "id": "e85c5651fc62ffc3",
+      "name": "Feel Good Inc.",
+      "artist": "Gorillaz",
+      "bpm": "125",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Feel_Good_Inc.",
+      "jacket": "ddr_x2/Feel Good Inc..jpg"
     },
     {
       "id": "98PiPl8P0qlq8dd8P60Iq6dq899lbQDI",
@@ -3038,22 +3324,45 @@
       "charts": [
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
         { "lvl": 5, "style": "single", "diffClass": "basic" },
-        { "lvl": 8, "style": "single", "diffClass": "difficult" },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 8,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 12, "style": "single", "diffClass": "expert" },
         {
-          "lvl": 13,
           "style": "single",
           "diffClass": "challenge",
-          "flags": ["shock"]
+          "lvl": 12,
+          "flags": ["shock", "unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "flags": ["shock", "unavailableOnX2"]
         },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
         { "lvl": 12, "style": "double", "diffClass": "expert" },
         {
-          "lvl": 13,
           "style": "double",
           "diffClass": "challenge",
-          "flags": ["shock"]
+          "lvl": 12,
+          "flags": ["shock", "unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "flags": ["shock", "unavailableOnX2"]
         }
       ],
       "remyLink": "https://remywiki.com/Freeze",
@@ -3211,7 +3520,18 @@
       "bpm": "132",
       "folder": "DanceDanceRevolution X",
       "charts": [
-        { "lvl": 3, "style": "single", "diffClass": "beginner" },
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 6, "style": "single", "diffClass": "basic" },
         { "lvl": 7, "style": "single", "diffClass": "difficult" },
         { "lvl": 11, "style": "single", "diffClass": "expert" },
@@ -3234,6 +3554,25 @@
       "flags": ["licensed"],
       "remyLink": "https://remywiki.com/GET_UP%27N_MOVE_(2008_X-edit)",
       "jacket": "ddr_x/GET_UP'N_MOVE_(2008_X-edit).png"
+    },
+    {
+      "id": "e9160edae3dd2823",
+      "name": "Ghetto Blasta Deluxe",
+      "artist": "Audio Magnetics",
+      "bpm": "131",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 8 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Ghetto_Blasta_Deluxe",
+      "jacket": "ddr_x/Ghetto Blasta Deluxe.jpg"
     },
     {
       "id": "b8dqI0Iq60iQPPobiiQ8O6PiIqdodDiQ",
@@ -3295,7 +3634,18 @@
         { "lvl": 3, "style": "single", "diffClass": "beginner" },
         { "lvl": 7, "style": "single", "diffClass": "basic" },
         { "lvl": 10, "style": "single", "diffClass": "difficult" },
-        { "lvl": 12, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         {
           "lvl": 11,
           "style": "single",
@@ -3304,7 +3654,18 @@
         },
         { "lvl": 7, "style": "double", "diffClass": "basic" },
         { "lvl": 11, "style": "double", "diffClass": "difficult" },
-        { "lvl": 13, "style": "double", "diffClass": "expert" },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13,
+          "flags": ["unavailableOnX2"]
+        },
         {
           "lvl": 12,
           "style": "double",
@@ -3325,10 +3686,32 @@
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
         { "lvl": 5, "style": "single", "diffClass": "basic" },
         { "lvl": 8, "style": "single", "diffClass": "difficult" },
-        { "lvl": 12, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 6, "style": "double", "diffClass": "basic" },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
-        { "lvl": 13, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/GOLD_RUSH",
       "jacket": "ddr_x2/GOLD RUSH.png",
@@ -3384,7 +3767,18 @@
         { "lvl": 10, "style": "single", "diffClass": "expert" },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
-        { "lvl": 11, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 10,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Gotta_Dance",
       "jacket": "ddr_x2/Gotta Dance.png"
@@ -3426,6 +3820,25 @@
       "remyLink": "https://remywiki.com/GRADUATION_~sorezore_no_ashita~",
       "jacket": "ddr_max-ext/GRADUATION.png",
       "genre": "卒業 from DDR"
+    },
+    {
+      "id": "90691ff403619cdf",
+      "name": "Happy",
+      "artist": "Fischerspooner",
+      "bpm": "138",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 6 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Happy",
+      "jacket": "ddr_x/Happy.jpg"
     },
     {
       "id": "oo8DId90dbDliiQQlQPQQoIq6lPliqo9",
@@ -3619,7 +4032,18 @@
       "charts": [
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
         { "lvl": 6, "style": "single", "diffClass": "basic" },
-        { "lvl": 8, "style": "single", "diffClass": "difficult" },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 8,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 10, "style": "single", "diffClass": "expert" },
         {
           "lvl": 8,
@@ -3628,7 +4052,18 @@
           "flags": ["shock"]
         },
         { "lvl": 6, "style": "double", "diffClass": "basic" },
-        { "lvl": 8, "style": "double", "diffClass": "difficult" },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 8,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 10, "style": "double", "diffClass": "expert" },
         {
           "lvl": 8,
@@ -3659,6 +4094,25 @@
       "jacket": "ddr_max-ext/Heaven is a '57 metallic gray ～gimmix～.png"
     },
     {
+      "id": "02bce83ac4aabb21",
+      "name": "Here It Goes Again",
+      "artist": "OK Go",
+      "bpm": "146",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 6 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 11 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Here_It_Goes_Again",
+      "jacket": "ddr_x/Here It Goes Again.jpg"
+    },
+    {
       "id": "6f5f07076918cf58",
       "name": "HERO",
       "artist": "PAPAYA",
@@ -3668,11 +4122,33 @@
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
         { "lvl": 6, "style": "single", "diffClass": "basic" },
         { "lvl": 8, "style": "single", "diffClass": "difficult" },
-        { "lvl": 10, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 9,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 10,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 8, "style": "single", "diffClass": "challenge" },
         { "lvl": 6, "style": "double", "diffClass": "basic" },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
-        { "lvl": 9, "style": "double", "diffClass": "expert" },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 9,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 10,
+          "flags": ["unavailableOnX2"]
+        },
         {
           "lvl": 8,
           "style": "double",
@@ -3771,7 +4247,18 @@
           "diffClass": "challenge",
           "flags": ["shock"]
         },
-        { "lvl": 5, "style": "double", "diffClass": "basic" },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 8, "style": "double", "diffClass": "difficult" },
         { "lvl": 14, "style": "double", "diffClass": "expert" },
         {
@@ -3949,6 +4436,37 @@
       "flags": ["unlock"],
       "remyLink": "https://remywiki.com/I%2FO",
       "jacket": "ddr_x3/I O.png"
+    },
+    {
+      "id": "82c0e15e47c8a2c4",
+      "name": "ICE ICE BABY",
+      "artist": "VANILLA ICE",
+      "bpm": "125",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
+        { "lvl": 2, "style": "single", "diffClass": "beginner" },
+        { "lvl": 4, "style": "single", "diffClass": "basic" },
+        { "lvl": 6, "style": "single", "diffClass": "difficult" },
+        { "lvl": 8, "style": "single", "diffClass": "expert" },
+        {
+          "lvl": 4,
+          "style": "single",
+          "diffClass": "challenge",
+          "flags": ["shock"]
+        },
+        { "lvl": 4, "style": "double", "diffClass": "basic" },
+        { "lvl": 6, "style": "double", "diffClass": "difficult" },
+        { "lvl": 8, "style": "double", "diffClass": "expert" },
+        {
+          "lvl": 4,
+          "style": "double",
+          "diffClass": "challenge",
+          "flags": ["shock"]
+        }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/ICE_ICE_BABY",
+      "jacket": "ddr_x2/ICE ICE BABY.jpg"
     },
     {
       "id": "52f167ee0add1da4",
@@ -4162,7 +4680,18 @@
         { "lvl": 5, "style": "single", "diffClass": "basic" },
         { "lvl": 7, "style": "single", "diffClass": "difficult" },
         { "lvl": 8, "style": "single", "diffClass": "expert" },
-        { "lvl": 4, "style": "double", "diffClass": "basic" },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 6, "style": "double", "diffClass": "difficult" },
         { "lvl": 9, "style": "double", "diffClass": "expert" }
       ],
@@ -4307,12 +4836,67 @@
       "folder": "DanceDanceRevolution X2",
       "charts": [
         { "lvl": 5, "style": "single", "diffClass": "beginner" },
-        { "lvl": 8, "style": "single", "diffClass": "basic" },
-        { "lvl": 12, "style": "single", "diffClass": "difficult" },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 8,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 15, "style": "single", "diffClass": "expert" },
-        { "lvl": 8, "style": "double", "diffClass": "basic" },
-        { "lvl": 13, "style": "double", "diffClass": "difficult" },
-        { "lvl": 16, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 8,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 13,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/KIMONO_PRINCESS",
       "jacket": "ddr_x2/KIMONO♥PRINCESS.png",
@@ -4521,7 +5105,18 @@
         { "lvl": 6, "style": "double", "diffClass": "basic" },
         { "lvl": 9, "style": "double", "diffClass": "difficult" },
         { "lvl": 12, "style": "double", "diffClass": "expert" },
-        { "lvl": 14, "style": "double", "diffClass": "challenge" }
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 14,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/La_libertad",
       "jacket": "ddr_x2/La libertad.png"
@@ -4688,7 +5283,18 @@
       "bpm": "123",
       "folder": "DanceDanceRevolution X",
       "charts": [
-        { "lvl": 3, "style": "single", "diffClass": "beginner" },
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 4, "style": "single", "diffClass": "basic" },
         { "lvl": 6, "style": "single", "diffClass": "difficult" },
         { "lvl": 10, "style": "single", "diffClass": "expert" },
@@ -5069,6 +5675,25 @@
       "jacket": "ddr_x3/MAKE_IT_BETTER_(So-REAL_Mix).png"
     },
     {
+      "id": "30d946c8acce053f",
+      "name": "Make Me Cry",
+      "artist": "Junk Circuit",
+      "bpm": "130",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Make_Me_Cry",
+      "jacket": "ddr_x/Make Me Cry.jpg"
+    },
+    {
       "id": "1Q9l881P1bq8bQQ9OOqQ10OioP68bQ8o",
       "name": "Malacca",
       "artist": "nc ft NRG factory",
@@ -5227,7 +5852,18 @@
         { "lvl": 5, "style": "single", "diffClass": "beginner" },
         { "lvl": 10, "style": "single", "diffClass": "basic" },
         { "lvl": 13, "style": "single", "diffClass": "difficult" },
-        { "lvl": 16, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 16,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 7, "style": "double", "diffClass": "basic" },
         { "lvl": 12, "style": "double", "diffClass": "difficult" },
         { "lvl": 15, "style": "double", "diffClass": "expert" }
@@ -5740,11 +6376,55 @@
       "charts": [
         { "lvl": 1, "style": "single", "diffClass": "beginner" },
         { "lvl": 2, "style": "single", "diffClass": "basic" },
-        { "lvl": 8, "style": "single", "diffClass": "difficult" },
-        { "lvl": 11, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 8,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 10,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 2, "style": "double", "diffClass": "basic" },
-        { "lvl": 8, "style": "double", "diffClass": "difficult" },
-        { "lvl": 11, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 8,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 10,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Oarfish",
       "jacket": "ddr_x2/oarfish.png"
@@ -5756,7 +6436,18 @@
       "bpm": "150",
       "folder": "DanceDanceRevolution X",
       "charts": [
-        { "lvl": 3, "style": "single", "diffClass": "beginner" },
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 7, "style": "single", "diffClass": "basic" },
         { "lvl": 11, "style": "single", "diffClass": "difficult" },
         { "lvl": 14, "style": "single", "diffClass": "expert" },
@@ -5806,7 +6497,18 @@
         },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
         { "lvl": 8, "style": "double", "diffClass": "difficult" },
-        { "lvl": 12, "style": "double", "diffClass": "expert" },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         {
           "lvl": 8,
           "style": "double",
@@ -6133,10 +6835,32 @@
         { "lvl": 4, "style": "single", "diffClass": "beginner" },
         { "lvl": 9, "style": "single", "diffClass": "basic" },
         { "lvl": 11, "style": "single", "diffClass": "difficult" },
-        { "lvl": 15, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 9, "style": "double", "diffClass": "basic" },
         { "lvl": 10, "style": "double", "diffClass": "difficult" },
-        { "lvl": 15, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/PARANOIA_survivor",
       "jacket": "ddr_max-ext/PARANOIA survivor.png"
@@ -6171,11 +6895,44 @@
       "charts": [
         { "lvl": 7, "style": "single", "diffClass": "beginner" },
         { "lvl": 11, "style": "single", "diffClass": "basic" },
-        { "lvl": 15, "style": "single", "diffClass": "difficult" },
-        { "lvl": 16, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 14,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 15,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 16,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 18, "style": "single", "diffClass": "challenge" },
         { "lvl": 12, "style": "double", "diffClass": "basic" },
-        { "lvl": 15, "style": "double", "diffClass": "difficult" },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 14,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 15,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 17, "style": "double", "diffClass": "expert" },
         { "lvl": 18, "style": "double", "diffClass": "challenge" }
       ],
@@ -6225,7 +6982,18 @@
         { "lvl": 4, "style": "single", "diffClass": "basic" },
         { "lvl": 6, "style": "single", "diffClass": "difficult" },
         { "lvl": 11, "style": "single", "diffClass": "expert" },
-        { "lvl": 5, "style": "double", "diffClass": "basic" },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 6, "style": "double", "diffClass": "difficult" },
         { "lvl": 10, "style": "double", "diffClass": "expert" }
       ],
@@ -6335,7 +7103,18 @@
       "charts": [
         { "lvl": 5, "style": "single", "diffClass": "beginner" },
         { "lvl": 12, "style": "single", "diffClass": "basic" },
-        { "lvl": 14, "style": "single", "diffClass": "difficult" },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 14,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 17, "style": "single", "diffClass": "expert" },
         { "lvl": 18, "style": "single", "diffClass": "challenge" },
         { "lvl": 12, "style": "double", "diffClass": "basic" },
@@ -6364,8 +7143,30 @@
           "flags": ["shock"]
         },
         { "lvl": 10, "style": "double", "diffClass": "basic" },
-        { "lvl": 15, "style": "double", "diffClass": "difficult" },
-        { "lvl": 18, "style": "double", "diffClass": "expert" },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 14,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 15,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 17,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 18,
+          "flags": ["unavailableOnX2"]
+        },
         {
           "lvl": 18,
           "style": "double",
@@ -6446,7 +7247,18 @@
         { "lvl": 10, "style": "double", "diffClass": "basic" },
         { "lvl": 14, "style": "double", "diffClass": "difficult" },
         { "lvl": 17, "style": "double", "diffClass": "expert" },
-        { "lvl": 19, "style": "double", "diffClass": "challenge" }
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 19,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/POSSESSION",
       "jacket": "ddr_x2/POSSESSION.png",
@@ -6488,6 +7300,25 @@
       "remyLink": "https://remywiki.com/Programmed_Universe",
       "jacket": "ddr_x3/Programmed Universe.png",
       "genre": "MORNING FULL ON"
+    },
+    {
+      "id": "1e27bfbca60f1484",
+      "name": "Put 'Em Up",
+      "artist": "Edun",
+      "bpm": "130",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Put_%27Em_Up",
+      "jacket": "ddr_x/Put 'Em Up.jpg"
     },
     {
       "id": "DQlQ1DlPbq900oqdOo8l0d6I1lIOl99l",
@@ -6700,6 +7531,25 @@
       "genre": "COLORFUL HARDCORE"
     },
     {
+      "id": "1b0336db89ac9c8d",
+      "name": "Reach Up",
+      "artist": "Alien Six",
+      "bpm": "150",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 11 },
+        { "style": "double", "diffClass": "basic", "lvl": 6 },
+        { "style": "double", "diffClass": "difficult", "lvl": 8 },
+        { "style": "double", "diffClass": "expert", "lvl": 11 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Reach_Up",
+      "jacket": "ddr_x/Reach Up.jpg"
+    },
+    {
       "id": "IDldD8o8P8dbIP6oiDo11i10lo6bP6oQ",
       "name": "real-high-SPEED",
       "artist": "Makoto feat. SK",
@@ -6872,8 +7722,30 @@
         { "lvl": 11, "style": "single", "diffClass": "difficult" },
         { "lvl": 15, "style": "single", "diffClass": "expert" },
         { "lvl": 8, "style": "double", "diffClass": "basic" },
-        { "lvl": 12, "style": "double", "diffClass": "difficult" },
-        { "lvl": 16, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Roppongi_EVOLVED",
       "jacket": "ddr_x2/roppongi EVOLVED ver.A.png"
@@ -6890,8 +7762,30 @@
         { "lvl": 11, "style": "single", "diffClass": "difficult" },
         { "lvl": 15, "style": "single", "diffClass": "expert" },
         { "lvl": 8, "style": "double", "diffClass": "basic" },
-        { "lvl": 12, "style": "double", "diffClass": "difficult" },
-        { "lvl": 16, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Roppongi_EVOLVED",
       "jacket": "ddr_x2/roppongi EVOLVED ver.B.png"
@@ -6908,8 +7802,30 @@
         { "lvl": 11, "style": "single", "diffClass": "difficult" },
         { "lvl": 15, "style": "single", "diffClass": "expert" },
         { "lvl": 8, "style": "double", "diffClass": "basic" },
-        { "lvl": 12, "style": "double", "diffClass": "difficult" },
-        { "lvl": 16, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Roppongi_EVOLVED",
       "jacket": "ddr_x2/roppongi EVOLVED ver.C.png"
@@ -6926,8 +7842,30 @@
         { "lvl": 11, "style": "single", "diffClass": "difficult" },
         { "lvl": 15, "style": "single", "diffClass": "expert" },
         { "lvl": 8, "style": "double", "diffClass": "basic" },
-        { "lvl": 12, "style": "double", "diffClass": "difficult" },
-        { "lvl": 16, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Roppongi_EVOLVED",
       "jacket": "ddr_x2/roppongi EVOLVED ver.D.png"
@@ -7037,7 +7975,18 @@
         { "lvl": 14, "style": "single", "diffClass": "expert" },
         { "lvl": 8, "style": "double", "diffClass": "basic" },
         { "lvl": 10, "style": "double", "diffClass": "difficult" },
-        { "lvl": 15, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Sakura_Sunrise",
       "jacket": "ddr_x2/Sakura Sunrise.png",
@@ -7130,7 +8079,18 @@
         { "lvl": 11, "style": "single", "diffClass": "expert" },
         { "lvl": 14, "style": "single", "diffClass": "challenge" },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
-        { "lvl": 9, "style": "double", "diffClass": "difficult" },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 8,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 9,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 11, "style": "double", "diffClass": "expert" },
         { "lvl": 14, "style": "double", "diffClass": "challenge" }
       ],
@@ -7291,10 +8251,32 @@
         { "lvl": 3, "style": "single", "diffClass": "beginner" },
         { "lvl": 5, "style": "single", "diffClass": "basic" },
         { "lvl": 7, "style": "single", "diffClass": "difficult" },
-        { "lvl": 12, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
-        { "lvl": 12, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/She_is_my_wife",
       "jacket": "ddr_x2/She is my wife.png",
@@ -7308,14 +8290,102 @@
       "folder": "DanceDanceRevolution X2",
       "charts": [
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
-        { "lvl": 4, "style": "single", "diffClass": "basic" },
-        { "lvl": 6, "style": "single", "diffClass": "difficult" },
-        { "lvl": 9, "style": "single", "diffClass": "expert" },
-        { "lvl": 12, "style": "single", "diffClass": "challenge" },
-        { "lvl": 4, "style": "double", "diffClass": "basic" },
-        { "lvl": 7, "style": "double", "diffClass": "difficult" },
-        { "lvl": 9, "style": "double", "diffClass": "expert" },
-        { "lvl": 12, "style": "double", "diffClass": "challenge" }
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 3,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 4,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 5,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 6,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 9,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 3,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 6,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 7,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 7,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 9,
+          "flags": ["unavailableOnX2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Shine",
       "jacket": "ddr_x2/Shine.png"
@@ -7466,7 +8536,18 @@
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
         { "lvl": 5, "style": "single", "diffClass": "basic" },
         { "lvl": 9, "style": "single", "diffClass": "difficult" },
-        { "lvl": 12, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
         { "lvl": 9, "style": "double", "diffClass": "difficult" },
         { "lvl": 11, "style": "double", "diffClass": "expert" }
@@ -7555,7 +8636,18 @@
         },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
-        { "lvl": 12, "style": "double", "diffClass": "expert" },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         {
           "lvl": 10,
           "style": "double",
@@ -7924,7 +9016,18 @@
       "folder": "DanceDanceRevolution X2",
       "charts": [
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
-        { "lvl": 5, "style": "single", "diffClass": "basic" },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 5,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 9, "style": "single", "diffClass": "difficult" },
         { "lvl": 12, "style": "single", "diffClass": "expert" },
         { "lvl": 6, "style": "double", "diffClass": "basic" },
@@ -8023,6 +9126,25 @@
       "remyLink": "https://remywiki.com/Sweet_Sweet_Love_Magic",
       "jacket": "ddr_max-ext/Sweet Sweet ♥ Magic.png",
       "genre": "HAPPY HARDCORE/ハッピーハードコア"
+    },
+    {
+      "id": "09d3553cfb2580b0",
+      "name": "Swingin'",
+      "artist": "Bill Hamel & Naughty G.",
+      "bpm": "105",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Swingin%27",
+      "jacket": "ddr_x/Swingin'.jpg"
     },
     {
       "id": "9bo00PqOIDoDbO6P1116b9obolOiqPo1",
@@ -8413,7 +9535,18 @@
         { "lvl": 5, "style": "single", "diffClass": "basic" },
         { "lvl": 7, "style": "single", "diffClass": "difficult" },
         { "lvl": 10, "style": "single", "diffClass": "expert" },
-        { "lvl": 5, "style": "double", "diffClass": "basic" },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
         { "lvl": 9, "style": "double", "diffClass": "expert" }
       ],
@@ -9036,6 +10169,25 @@
       "jacket": "ddr_x3/TWINKLE♡HEART.png"
     },
     {
+      "id": "8d217e0480fc254b",
+      "name": "U Can't Touch This",
+      "artist": "MC Hammer",
+      "bpm": "133",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/U_Can%27t_Touch_This",
+      "jacket": "ddr_x/U Can't Touch This.jpg"
+    },
+    {
       "id": "99P8bDO1PqlddQqo81QOIPO60lPQqlO8",
       "name": "un deux trois",
       "artist": "SDMS",
@@ -9199,10 +10351,32 @@
       "charts": [
         { "lvl": 4, "style": "single", "diffClass": "beginner" },
         { "lvl": 7, "style": "single", "diffClass": "basic" },
-        { "lvl": 11, "style": "single", "diffClass": "difficult" },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 16, "style": "single", "diffClass": "expert" },
         { "lvl": 7, "style": "double", "diffClass": "basic" },
-        { "lvl": 12, "style": "double", "diffClass": "difficult" },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 16, "style": "double", "diffClass": "expert" }
       ],
       "remyLink": "https://remywiki.com/VANESSA",
@@ -9331,6 +10505,44 @@
       ],
       "remyLink": "https://remywiki.com/Waiting_4_u",
       "jacket": "ddr_x/Waiting 4 u.png"
+    },
+    {
+      "id": "a0705fa87f6aa19b",
+      "name": "We Come Alive",
+      "artist": "Alien Six",
+      "bpm": "126",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 11 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/We_Come_Alive",
+      "jacket": "ddr_x/We Come Alive.jpg"
+    },
+    {
+      "id": "f19e3d3959d7fa51",
+      "name": "We've Got To Make It Tonight",
+      "artist": "Babamars",
+      "bpm": "127",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/We%27ve_Got_To_Make_It_Tonight",
+      "jacket": "ddr_x/We've Got To Make It Tonight.jpg"
     },
     {
       "id": "QQbiq1qQd8d1blOldi889OdQd9P1106Q",
@@ -9625,7 +10837,18 @@
         { "lvl": 7, "style": "double", "diffClass": "basic" },
         { "lvl": 13, "style": "double", "diffClass": "difficult" },
         { "lvl": 17, "style": "double", "diffClass": "expert" },
-        { "lvl": 18, "style": "double", "diffClass": "challenge" }
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/DeltaMAX",
       "jacket": "ddr_x2/ΔMAX.png",
@@ -9797,6 +11020,27 @@
       "genre": "CUBAN GROOVE/キューバングルーブ"
     },
     {
+      "id": "7cfcf0afbcf956b8",
+      "name": "スキ☆メロ",
+      "name_translation": "Suki☆Melo",
+      "artist": "小倉優子",
+      "artist_translation": "Ogura Yuko",
+      "bpm": "180",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 6 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 8 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Suki_melo",
+      "jacket": "ddr_x/スキ☆メロ.jpg"
+    },
+    {
       "id": "I9iODl9bl1d8PilOilii9Dd19PP6QI66",
       "name": "チカラ",
       "name_translation": "CHIKARA",
@@ -9930,15 +11174,57 @@
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
         { "lvl": 6, "style": "single", "diffClass": "basic" },
         { "lvl": 9, "style": "single", "diffClass": "difficult" },
-        { "lvl": 14, "style": "single", "diffClass": "expert" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
         { "lvl": 8, "style": "double", "diffClass": "difficult" },
-        { "lvl": 14, "style": "double", "diffClass": "expert" }
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14,
+          "flags": ["unavailableOnX2"]
+        }
       ],
       "remyLink": "https://remywiki.com/Fuchinkan_CANDY",
       "jacket": "ddr_x2/Fuchinkan CANDY.png",
       "genre": "HARDCORE",
       "search_hint": "Fuchinkan CANDY/ふちんかんCANDY"
+    },
+    {
+      "id": "0bf1128f66b809f1",
+      "name": "世界は踊る",
+      "name_translation": "SEKAI HA ODORU",
+      "artist": "BREAKERZ",
+      "bpm": "110",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 2 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Sekai_wa_odoru",
+      "jacket": "ddr_x/世界は踊る.jpg"
     },
     {
       "id": "iqiqod1l08DlDql98QOi10oibldd8b86",
@@ -9954,7 +11240,18 @@
         { "lvl": 16, "style": "single", "diffClass": "expert" },
         { "lvl": 18, "style": "single", "diffClass": "challenge" },
         { "lvl": 7, "style": "double", "diffClass": "basic" },
-        { "lvl": 12, "style": "double", "diffClass": "difficult" },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "flags": ["unavailableOnX3"]
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "flags": ["unavailableOnX2"]
+        },
         { "lvl": 15, "style": "double", "diffClass": "expert" },
         { "lvl": 18, "style": "double", "diffClass": "challenge" }
       ],
@@ -10122,6 +11419,27 @@
       "remyLink": "https://remywiki.com/Rensen_ryouran",
       "jacket": "ddr_x3/Rensen Ryouran.png",
       "genre": "華恋ロック"
+    },
+    {
+      "id": "5ed0d5089e71af62",
+      "name": "旅人",
+      "name_translation": "Tabibito",
+      "artist": "高杉さと美",
+      "artist_translation": "Satomi Takasugi",
+      "bpm": "109",
+      "folder": "DanceDanceRevolution X",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "flags": ["licensed", "unavailableOnX3"],
+      "remyLink": "https://remywiki.com/Tabibito",
+      "jacket": "ddr_x/旅人.jpg"
     },
     {
       "id": "qiDOD0iidOli9l0qbP6IbOD19OQ8D8Po",

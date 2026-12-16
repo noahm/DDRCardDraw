@@ -680,14 +680,11 @@ export const DDR_A20_PLUS: DDRSourceMeta = {
   copyFrom: DDR_A3.copyFrom,
 };
 
+/** DDR X2 & X3 */
 export const DDR_X3: DDRSourceMeta = {
   filename: "ddr_x3.json",
   jacketPrefix: "ddr_x3/",
   sortSongs: true,
-  ziv: {
-    url: "https://zenius-i-vanisher.com/v5.2/gamedb.php?gameid=347&show_notecounts=1&sort=&sort_order=asc",
-    correctionMap: DDR_WORLD.ziv?.correctionMap,
-  },
   remy: "https://remywiki.com/AC_DDR_X3",
   copyFrom: {
     file: "ddr_world.json",
