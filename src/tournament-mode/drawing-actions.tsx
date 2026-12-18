@@ -358,7 +358,10 @@ export function DrawingActions() {
             onClose={() => setScoringOpen(false)}
             isOpen={scoringOpen}
             title="Score Editor"
-            style={{ width: "auto" }}
+            // escape cancels a cell edit, and shouldn't take the whole grid
+            // down with it
+            canEscapeKeyClose={false}
+            style={{ width: "90vw", maxWidth: "70em" }}
           >
             <DialogBody>
               <Suspense fallback={<DelayedSpinner />}>
