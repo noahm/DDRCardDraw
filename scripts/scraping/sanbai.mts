@@ -168,11 +168,15 @@ type SanbaiSongData = Pick<
 export class SanbaiSongImporter implements DDRSongImporter<SanbaiSongData> {
   /** Flags to preserve */
   readonly #unmanagedFlags: string[];
+  /** Whether to update `sanbaiTier` or not */
+  readonly #updateTier: boolean;
   /**
    * @param unmanagedFlags Flags to preserve
+   * @param updateTier Whether to update `sanbaiTier` or not
    */
-  constructor(unmanagedFlags: string[] = []) {
+  constructor(unmanagedFlags: string[] = [], updateTier: boolean = true) {
     this.#unmanagedFlags = unmanagedFlags;
+    this.#updateTier = updateTier;
   }
 
   /**
@@ -342,7 +346,11 @@ export class SanbaiSongImporter implements DDRSongImporter<SanbaiSongData> {
         hasUpdates = true;
       }
       // Update sanbaiTier if different
-      if (chart.sanbaiTier && chart.sanbaiTier !== existingChart.sanbaiTier) {
+      if (
+        this.#updateTier &&
+        chart.sanbaiTier &&
+        chart.sanbaiTier !== existingChart.sanbaiTier
+      ) {
         console.log(
           `Updated "${existingSong.name}" [${chart.style}/${chart.diffClass}] sanbaiTier: ${existingChart.sanbaiTier} -> ${chart.sanbaiTier}`,
         );
