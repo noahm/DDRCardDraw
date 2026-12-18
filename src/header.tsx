@@ -15,6 +15,7 @@ import {
   Control,
   Import,
   Pulse,
+  Layers,
 } from "@blueprintjs/icons";
 import { JSX, useCallback, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
@@ -81,6 +82,8 @@ export function HamburgerMenu() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const dashHref = useHref("dash", { relative: "route" });
+  const drawingsPath = `/e/${roomName}`;
+  const drawingsHref = useHref(drawingsPath);
   const clearDrawings = useCallback(
     () => dispatch(drawingsSlice.actions.clearDrawings()),
     [dispatch],
@@ -90,6 +93,17 @@ export function HamburgerMenu() {
 
   const menu = (
     <Menu>
+      <EventModeGated>
+        <MenuItem
+          icon={<Layers />}
+          text="Drawings"
+          href={drawingsHref}
+          onClick={(e) => {
+            e.preventDefault();
+            navigate(drawingsPath);
+          }}
+        />
+      </EventModeGated>
       <MenuItem
         icon={<Control />}
         text="Stream Dashboard"
