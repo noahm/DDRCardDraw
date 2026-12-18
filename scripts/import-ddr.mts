@@ -3,12 +3,13 @@
  * Usage: `node scripts/import-ddr.mts --skip-eagate`
  * (Note: This script is registered in npm script, so you can also call it with `yarn import:ddr`)
  * Arguments: [skip-eagate] (optional) - whether to skip fetching songs from e-amusement GATE
+ *            [--skip-tier] (optional) - whether to skip updating `sanbaiTier`
  *
  * If you want to import a different series (ex. DDR EXTREME), change the `MIX_META` import from `./scraping/ddr-sources.mts`.
  */
-import * as path from "path";
-import { readFile } from "fs/promises";
-import { fileURLToPath } from "url";
+import * as path from "node:path";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 import type { GameData, Song } from "../src/models/SongData.ts";
 import {
@@ -30,8 +31,12 @@ import { SanbaiSongImporter } from "./scraping/sanbai.mts";
 import { ZivSongImporter } from "./scraping/ziv.mts";
 import { GrandPrixSongImporter } from "./scraping/grand-prix.mts";
 
+// #region Arguments
 /** Fetch songs from e-amusement GATE or not */
 const skipEagate = process.argv.includes("--skip-eagate");
+/** Skip updating `sanbaiTier` or not */
+const skipTier = process.argv.includes("--skip-tier");
+// #endregion Arguments
 
 for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
   setJacketPrefix(MIX_META.jacketPrefix);
@@ -168,7 +173,10 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
 
     if (MIX_META.sanbai) {
       // Fetch 3icecream data using SanbaiSongImporter
-      const importer = new SanbaiSongImporter(MIX_META.unmanagedFlags ?? []);
+      const importer = new SanbaiSongImporter(
+        MIX_META.unmanagedFlags ?? [],
+        !skipTier,
+      );
       const fetchedSongs = await importer.fetchSongs();
 
       // Merge with existing data

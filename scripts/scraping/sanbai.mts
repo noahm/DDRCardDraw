@@ -106,6 +106,22 @@ const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
     id,
     { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
   ]),
+  // EXTRA SAVIOR WORLD (BOMBERMAN)
+  [
+    new Date("2027-01-07T15:00:00+09:00"),
+    "lq6DqO1o99Q1OdbDPl9loO0P0O8d8loO", // Amazing Bomberman
+    { lock_types: [1000, 1000, 1000, 1000, 0, 1000, 1000, 1000, 0] },
+  ],
+  // EXTRA SAVIOR WORLD (The 1st MUSIC CREATOR AUDITION)
+  ...[
+    "dD6DOI1lDI8o90iO006Dl96D1doDdQ69", // 愛氏AIされ
+    "0QlIdbiPq11Q0IPoQDI60Dq8Ib66o988", // Funky Flux Fusion
+    "odlOiO6di119680QOoOo8dO8IO0DliI9", // No More Love
+  ].map<(typeof timedCorrections)[number]>((id) => [
+    new Date("2027-01-14T15:00:00+09:00"),
+    id,
+    { lock_types: [1000, 1000, 1000, 1000, 0, 1000, 1000, 1000, 0] },
+  ]),
   // BPL S5楽曲パック
   ...[
     "b9Qbd61bPOPiDIPdIO9oqqo9D1Q6qdoQ", // Astra Blaze
@@ -133,86 +149,6 @@ const invalidDataOnSanbai = new Map<string, Partial<SanbaiSong>>([
     "dbod1o098DoibO0PoiPIiQ11Pdlqdoo9", // テレキャスタービーボーイ
     { deleted: 1 },
   ],
-  // #region EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
-  [
-    "oQqbD9qd89ob11qiD0Pl1oD1DdID1bid", // Black or Red?
-    {
-      ratings: [2, 6, 10, 14, 16, 6, 11, 14, 16],
-      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
-    },
-  ],
-  [
-    "IqOb1b8P8o1qOq6ilQ1l1o8P6OOO161b", // Butterfly Twist
-    {
-      ratings: [2, 7, 9, 14, 17, 7, 10, 14, 17],
-      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
-    },
-  ],
-  [
-    "bOoqllIdOP9QOIo99olO6P89iPOdQ8Ol", // CARNIVOROUS
-    {
-      ratings: [2, 6, 11, 15, 0, 6, 11, 15, 0],
-      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
-    },
-  ],
-  [
-    "illibQiIld8i6Ii0DI9dDd18oblliPPQ", // Damage Per Second
-    {
-      ratings: [4, 8, 11, 15, 16, 8, 11, 15, 16],
-      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
-    },
-  ],
-  [
-    "lO1IdOi66o6Q988d8PI1I9lP06dob68q", // Dear Deer
-    {
-      ratings: [3, 7, 10, 14, 17, 7, 10, 14, 17],
-      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
-    },
-  ],
-  [
-    "0oqoDqDI0900QoQ9Q888Q1D19qiii898", // JOK3R
-    {
-      ratings: [3, 6, 12, 15, 0, 6, 12, 15, 0],
-      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
-    },
-  ],
-  [
-    "8QPQdIIo8qdd96l9dbo6iob06b008D6o", // Lo-Fi-M
-    {
-      ratings: [2, 6, 10, 14, 0, 7, 10, 14, 0],
-      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
-    },
-  ],
-  [
-    "qdloI806690I8IbD6qIdiD96PO9O8q1b", // Midnight City Warfare
-    {
-      ratings: [4, 8, 12, 16, 17, 8, 12, 16, 18],
-      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
-    },
-  ],
-  [
-    "PP1O1PDboi1lq9Plo0DI6Q1boIIDDbb0", // Paradission
-    {
-      ratings: [3, 8, 12, 16, 0, 8, 12, 16, 0],
-      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
-    },
-  ],
-  [
-    "ldDiI6dOPDId0l0DiQq1OoObdi6ld1b0", // Sulk
-    {
-      ratings: [3, 5, 10, 14, 0, 5, 9, 14, 0],
-      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
-    },
-  ],
-  // #endregion EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
-  // WORLD LEAGUE #15
-  [
-    "Io911qQd6QO1O018P1POl9d0bbP1lo0l", // クラクる♥
-    {
-      ratings: [2, 4, 9, 13, 0, 4, 9, 13, 0],
-      lock_types: [270, 270, 270, 270, 0, 270, 270, 270, 0],
-    },
-  ],
   ...timedCorrections
     .filter(([time]) => _currentDate >= time)
     .map(([, id, data]) => [id, data] as const),
@@ -232,11 +168,15 @@ type SanbaiSongData = Pick<
 export class SanbaiSongImporter implements DDRSongImporter<SanbaiSongData> {
   /** Flags to preserve */
   readonly #unmanagedFlags: string[];
+  /** Whether to update `sanbaiTier` or not */
+  readonly #updateTier: boolean;
   /**
    * @param unmanagedFlags Flags to preserve
+   * @param updateTier Whether to update `sanbaiTier` or not
    */
-  constructor(unmanagedFlags: string[] = []) {
+  constructor(unmanagedFlags: string[] = [], updateTier: boolean = true) {
     this.#unmanagedFlags = unmanagedFlags;
+    this.#updateTier = updateTier;
   }
 
   /**
@@ -406,7 +346,11 @@ export class SanbaiSongImporter implements DDRSongImporter<SanbaiSongData> {
         hasUpdates = true;
       }
       // Update sanbaiTier if different
-      if (chart.sanbaiTier && chart.sanbaiTier !== existingChart.sanbaiTier) {
+      if (
+        this.#updateTier &&
+        chart.sanbaiTier &&
+        chart.sanbaiTier !== existingChart.sanbaiTier
+      ) {
         console.log(
           `Updated "${existingSong.name}" [${chart.style}/${chart.diffClass}] sanbaiTier: ${existingChart.sanbaiTier} -> ${chart.sanbaiTier}`,
         );

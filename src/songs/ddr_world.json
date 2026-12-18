@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1796877720732
+    "lastUpdated": 1797522777427
   },
   "defaults": {
     "style": "single",
@@ -16418,18 +16418,20 @@
       "id": "lO1IdOi66o6Q988d8PI1I9lP06dob68q",
       "name": "Dear Deer",
       "artist": "Hylen",
-      "bpm": "185",
+      "bpm": "93-185",
       "folder": "DanceDanceRevolution World",
       "charts": [
         {
           "style": "single",
           "diffClass": "beginner",
+          "bpm": "185",
           "lvl": 3,
           "maxScore": 288
         },
         {
           "style": "single",
           "diffClass": "basic",
+          "bpm": "185",
           "lvl": 7,
           "maxScore": 774
         },
@@ -16455,6 +16457,7 @@
         {
           "style": "double",
           "diffClass": "basic",
+          "bpm": "185",
           "lvl": 7,
           "maxScore": 771
         },
@@ -18585,6 +18588,13 @@
           "maxScore": 1494
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"],
+          "maxScore": 1902
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -18604,6 +18614,12 @@
           "diffClass": "expert",
           "sanbaiTier": 12.35,
           "maxScore": 1392
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"]
         }
       ],
       "jacket": "ddr_world/Dozen Flower.jpg",
@@ -29775,6 +29791,13 @@
           "maxScore": 1380
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["unlock"],
+          "maxScore": 1773
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -29793,6 +29816,12 @@
           "diffClass": "expert",
           "sanbaiTier": 13.1,
           "maxScore": 1395
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["unlock"]
         }
       ],
       "jacket": "ddr_world/Heavy Rain.jpg",
@@ -46333,6 +46362,13 @@
           "maxScore": 1641
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["unlock"],
+          "maxScore": 2433
+        },
+        {
           "lvl": 6,
           "style": "double",
           "diffClass": "basic",
@@ -46352,6 +46388,12 @@
           "diffClass": "expert",
           "sanbaiTier": 14.1,
           "maxScore": 1677
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["unlock"]
         }
       ],
       "jacket": "ddr_world/Origin Pulsation.jpg",
@@ -63998,6 +64040,13 @@
           "maxScore": 1608
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"],
+          "maxScore": 2052
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -64017,6 +64066,12 @@
           "diffClass": "expert",
           "sanbaiTier": 14.45,
           "maxScore": 1506
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"]
         }
       ],
       "jacket": "ddr_world/Sweetin' Fruity.jpg",
@@ -65260,6 +65315,13 @@
           "maxScore": 1389
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock", "unlock"],
+          "maxScore": 1812
+        },
+        {
           "lvl": 4,
           "style": "double",
           "diffClass": "basic",
@@ -65279,6 +65341,12 @@
           "diffClass": "expert",
           "sanbaiTier": 13.2,
           "maxScore": 1353
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock", "unlock"]
         }
       ],
       "jacket": "ddr_world/The 88's Instigation.jpg",
@@ -79461,39 +79529,47 @@
         {
           "style": "single",
           "diffClass": "beginner",
-          "lvl": 2
+          "lvl": 2,
+          "maxScore": 213
         },
         {
           "style": "single",
           "diffClass": "basic",
-          "lvl": 4
+          "lvl": 4,
+          "maxScore": 495
         },
         {
           "style": "single",
           "diffClass": "difficult",
-          "lvl": 9
+          "lvl": 9,
+          "maxScore": 912
         },
         {
           "style": "single",
           "diffClass": "expert",
-          "lvl": 13
+          "lvl": 13,
+          "maxScore": 1404
         },
         {
           "style": "double",
           "diffClass": "basic",
-          "lvl": 4
+          "lvl": 4,
+          "maxScore": 489
         },
         {
           "style": "double",
           "diffClass": "difficult",
-          "lvl": 9
+          "lvl": 9,
+          "maxScore": 882
         },
         {
           "style": "double",
           "diffClass": "expert",
-          "lvl": 13
+          "lvl": 13,
+          "maxScore": 1401
         }
       ],
+      "flags": ["worldLeague"],
       "jacket": "ddr_world/クラクる.jpg"
     },
     {
