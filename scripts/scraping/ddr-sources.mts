@@ -87,33 +87,33 @@ export class JsonDDRSongImporter implements DDRSongImporter<Song> {
       if (isChartKey(key)) {
         const chartKey = key.slice(7) as keyof Chart;
         for (const fetchedChart of fetchedSong.charts) {
-          const existingChart = existingSong.charts.find(
+          const existingCharts = existingSong.charts.filter(
             (c) =>
               c.style === fetchedChart.style &&
               c.diffClass === fetchedChart.diffClass,
           );
-          if (!existingChart) continue;
-
-          if (chartKey === "flags") {
-            const mergedFlags = this.#mergeFlags(
-              existingChart.flags,
-              fetchedChart.flags,
-            );
-            if (!this.#flagsEqual(existingChart.flags, mergedFlags)) {
-              if (mergedFlags?.length) {
-                existingChart.flags = mergedFlags;
-              } else {
-                delete existingChart.flags;
+          for (const existingChart of existingCharts) {
+            if (chartKey === "flags") {
+              const mergedFlags = this.#mergeFlags(
+                existingChart.flags,
+                fetchedChart.flags,
+              );
+              if (!this.#flagsEqual(existingChart.flags, mergedFlags)) {
+                if (mergedFlags?.length) {
+                  existingChart.flags = mergedFlags;
+                } else {
+                  delete existingChart.flags;
+                }
+                updated = true;
               }
+              continue;
+            }
+
+            if (existingChart[chartKey] !== fetchedChart[chartKey]) {
+              (existingChart as unknown as Record<string, unknown>)[chartKey] =
+                fetchedChart[chartKey];
               updated = true;
             }
-            continue;
-          }
-
-          if (existingChart[chartKey] !== fetchedChart[chartKey]) {
-            (existingChart as unknown as Record<string, unknown>)[chartKey] =
-              fetchedChart[chartKey];
-            updated = true;
           }
         }
       } else if (key === "flags") {
@@ -689,7 +689,7 @@ export const DDR_X3: DDRSourceMeta = {
   copyFrom: {
     file: "ddr_world.json",
     // 2ndMIX cross over song's jackets are different from current version, so don't copy jackets
-    keys: ["search_hint", "genre", "remyLink"],
+    keys: ["search_hint", "genre", "remyLink", "charts.maxScore"],
   },
 };
 
