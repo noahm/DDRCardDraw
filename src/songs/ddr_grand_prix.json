@@ -61,7 +61,7 @@
       "extraOnly"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1797092808615
+    "lastUpdated": 1797522777427
   },
   "defaults": {
     "style": "single",
@@ -17090,6 +17090,12 @@
           "maxScore": 1494
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 1902
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 7,
@@ -17109,6 +17115,11 @@
           "lvl": 12,
           "sanbaiTier": 12.35,
           "maxScore": 1392
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16
         }
       ],
       "flags": ["grandPrixPack"],
@@ -27158,6 +27169,12 @@
           "maxScore": 1380
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "maxScore": 1773
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 7,
@@ -27176,6 +27193,11 @@
           "lvl": 13,
           "sanbaiTier": 13.1,
           "maxScore": 1395
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15
         }
       ],
       "flags": ["grandPrixPack"],
@@ -42238,6 +42260,12 @@
           "maxScore": 1641
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "maxScore": 2433
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 6,
@@ -42257,6 +42285,11 @@
           "lvl": 14,
           "sanbaiTier": 14.1,
           "maxScore": 1677
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17
         }
       ],
       "flags": ["grandPrixPack"],
@@ -57969,6 +58002,12 @@
           "maxScore": 1608
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 2052
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 7,
@@ -57988,6 +58027,11 @@
           "lvl": 14,
           "sanbaiTier": 14.45,
           "maxScore": 1506
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16
         }
       ],
       "flags": ["grandPrixPack"],
@@ -59174,6 +59218,13 @@
           "maxScore": 1389
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock"],
+          "maxScore": 1812
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 4,
@@ -59193,6 +59244,12 @@
           "lvl": 13,
           "sanbaiTier": 13.2,
           "maxScore": 1353
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock"]
         }
       ],
       "flags": ["grandPrixPack"],

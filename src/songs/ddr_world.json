@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1797092808615
+    "lastUpdated": 1797522777427
   },
   "defaults": {
     "style": "single",
@@ -18588,6 +18588,13 @@
           "maxScore": 1494
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"],
+          "maxScore": 1902
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -18607,6 +18614,12 @@
           "diffClass": "expert",
           "sanbaiTier": 12.35,
           "maxScore": 1392
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"]
         }
       ],
       "jacket": "ddr_world/Dozen Flower.jpg",
@@ -29778,6 +29791,13 @@
           "maxScore": 1380
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["unlock"],
+          "maxScore": 1773
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -29796,6 +29816,12 @@
           "diffClass": "expert",
           "sanbaiTier": 13.1,
           "maxScore": 1395
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["unlock"]
         }
       ],
       "jacket": "ddr_world/Heavy Rain.jpg",
@@ -46336,6 +46362,13 @@
           "maxScore": 1641
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["unlock"],
+          "maxScore": 2433
+        },
+        {
           "lvl": 6,
           "style": "double",
           "diffClass": "basic",
@@ -46355,6 +46388,12 @@
           "diffClass": "expert",
           "sanbaiTier": 14.1,
           "maxScore": 1677
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["unlock"]
         }
       ],
       "jacket": "ddr_world/Origin Pulsation.jpg",
@@ -64001,6 +64040,13 @@
           "maxScore": 1608
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"],
+          "maxScore": 2052
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -64020,6 +64066,12 @@
           "diffClass": "expert",
           "sanbaiTier": 14.45,
           "maxScore": 1506
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"]
         }
       ],
       "jacket": "ddr_world/Sweetin' Fruity.jpg",
@@ -65263,6 +65315,13 @@
           "maxScore": 1389
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock", "unlock"],
+          "maxScore": 1812
+        },
+        {
           "lvl": 4,
           "style": "double",
           "diffClass": "basic",
@@ -65282,6 +65341,12 @@
           "diffClass": "expert",
           "sanbaiTier": 13.2,
           "maxScore": 1353
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock", "unlock"]
         }
       ],
       "jacket": "ddr_world/The 88's Instigation.jpg",
