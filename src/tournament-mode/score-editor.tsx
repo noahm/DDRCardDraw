@@ -24,6 +24,8 @@ import { inferShortname } from "../controls/player-names";
 import { useDispatch } from "react-redux";
 import { drawingsSlice } from "../state/drawings.slice";
 import { ScoreSortableColumn } from "./sortable-columns";
+import { formatScore, parseScoreInput } from "../models/score-entry";
+import { useEventSettings } from "../state/hooks";
 
 type FocusedRegion = NonNullable<Table2Props["focusedRegion"]>;
 
@@ -71,6 +73,7 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
   );
 
   const players = meta.players;
+  const scoreEntryType = useEventSettings((s) => s.scoreEntryType);
   const [containerRef, columnSpace] = useColumnSpace<HTMLDivElement>();
 
   // share the table's width between the player column and one column per
@@ -232,18 +235,21 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
     }
   }
 
+  // how many times each cell has had an entry confirmed; see
+  // playerScoreRenderer
+  const [revisions, setRevisions] = useState<Record<string, number>>({});
+  const revisionKey = (playerId: string, chartId: string) =>
+    `${playerId}:${chartId}`;
+
   function updateScore(playerIdx: number, chartId: string, rawInput: string) {
     const playerId = players[playerIdx].id;
-    // the cell shows scores with locale digit grouping, so drop separators
-    const digits = rawInput.replace(/[^\d-]/g, "");
-    let score: number | undefined;
-    if (digits) {
-      score = Number.parseInt(digits, 10);
-      if (!Number.isSafeInteger(score)) {
-        return;
-      }
-    } else if (rawInput.trim()) {
-      // non-numeric junk: ignore rather than wipe the existing score
+    // whatever happens to the entry, the cell goes back to showing the
+    // stored score, formatted
+    const key = revisionKey(playerId, chartId);
+    setRevisions((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
+    const score = parseScoreInput(rawInput, scoreEntryType);
+    if (score === null) {
+      // can't be read as a score: ignore it rather than wipe what's there
       return;
     }
     dispatch(
@@ -270,13 +276,23 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
 
   function playerScoreRenderer(displayIdx: number, chartId: string) {
     const playerIdx = playerOrderMap[displayIdx];
-    const score = getPlayerScore(displayIdx, chartId)?.toLocaleString();
+    const scoreNum = getPlayerScore(displayIdx, chartId);
+    const score =
+      scoreNum === undefined
+        ? undefined
+        : formatScore(scoreNum, scoreEntryType);
     return (
       <EditableCell2
         style={{ textAlign: "right" }}
         // an empty string rather than undefined: the cell ignores a value
         // going missing, so a cleared score would otherwise linger on screen
         value={score ?? ""}
+        // the cell keeps showing exactly what was typed until one of its
+        // props changes, which a rejected entry or the same score typed again
+        // wouldn't do; this changes every time instead
+        data-revision={
+          revisions[revisionKey(players[playerIdx].id, chartId)] ?? 0
+        }
         onConfirm={(value) => updateScore(playerIdx, chartId, value)}
       />
     );
@@ -323,6 +339,8 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
             bans,
             pocketPicks,
             meta.scoresByEntrant,
+            scoreEntryType,
+            revisions,
           ]}
         >
           {chartCols}
