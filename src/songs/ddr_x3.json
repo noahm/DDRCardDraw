@@ -1779,13 +1779,6 @@
           "lvl": 10,
           "maxScore": 837
         },
-        {
-          "style": "single",
-          "diffClass": "challenge",
-          "lvl": 8,
-          "flags": ["shock"],
-          "maxScore": 606
-        },
         { "style": "double", "diffClass": "basic", "lvl": 4, "maxScore": 369 },
         {
           "style": "double",
@@ -1798,13 +1791,6 @@
           "diffClass": "expert",
           "lvl": 11,
           "maxScore": 828
-        },
-        {
-          "style": "double",
-          "diffClass": "challenge",
-          "lvl": 8,
-          "flags": ["shock"],
-          "maxScore": 621
         }
       ],
       "remyLink": "https://remywiki.com/BALLAD_THE_FEATHERS",
@@ -7381,13 +7367,6 @@
           "flags": ["unavailableOnX3"],
           "maxScore": 1473
         },
-        {
-          "style": "single",
-          "diffClass": "challenge",
-          "lvl": 11,
-          "flags": ["shock"],
-          "maxScore": 1194
-        },
         { "style": "double", "diffClass": "basic", "lvl": 7, "maxScore": 828 },
         {
           "style": "double",
@@ -7408,6 +7387,24 @@
           "lvl": 14,
           "flags": ["unavailableOnX3"],
           "maxScore": 1467
+        }
+      ],
+      "remyLink": "https://remywiki.com/Going_up",
+      "jacket": "ddr_x2/going up.png"
+    },
+    {
+      "id": "dfd1619718bc43da",
+      "name": "going up",
+      "artist": "色彩乃夢",
+      "bpm": "212",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 11,
+          "flags": ["shock"],
+          "maxScore": 1194
         },
         {
           "style": "double",
@@ -9164,12 +9161,6 @@
           "lvl": 12,
           "maxScore": 912
         },
-        {
-          "style": "single",
-          "diffClass": "challenge",
-          "lvl": 13,
-          "maxScore": 1083
-        },
         { "style": "double", "diffClass": "basic", "lvl": 5, "maxScore": 498 },
         {
           "style": "double",
@@ -9182,12 +9173,6 @@
           "diffClass": "expert",
           "lvl": 11,
           "maxScore": 906
-        },
-        {
-          "style": "double",
-          "diffClass": "challenge",
-          "lvl": 13,
-          "maxScore": 1083
         }
       ],
       "remyLink": "https://remywiki.com/IFUTURELIST(DDR_VERSION)",
@@ -10497,12 +10482,6 @@
           "lvl": 11,
           "maxScore": 942
         },
-        {
-          "style": "single",
-          "diffClass": "challenge",
-          "lvl": 13,
-          "maxScore": 1200
-        },
         { "style": "double", "diffClass": "basic", "lvl": 5, "maxScore": 570 },
         {
           "style": "double",
@@ -10510,11 +10489,24 @@
           "lvl": 8,
           "maxScore": 732
         },
+        { "style": "double", "diffClass": "expert", "lvl": 11, "maxScore": 918 }
+      ],
+      "remyLink": "https://remywiki.com/Leaving...",
+      "jacket": "ddr_x2/Leaving….png",
+      "genre": "SYMPHONIC EURO"
+    },
+    {
+      "id": "7e7e15c77d30360d",
+      "name": "Leaving...",
+      "artist": "seiya-murai",
+      "bpm": "145",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
         {
-          "style": "double",
-          "diffClass": "expert",
-          "lvl": 11,
-          "maxScore": 918
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "maxScore": 1200
         },
         {
           "style": "double",
@@ -10524,7 +10516,7 @@
         }
       ],
       "remyLink": "https://remywiki.com/Leaving...",
-      "jacket": "ddr_x2/Leaving….png",
+      "jacket": "ddr_x2/Leaving...(Chinese).jpg",
       "genre": "SYMPHONIC EURO"
     },
     {
@@ -11767,12 +11759,6 @@
           "lvl": 11,
           "maxScore": 1371
         },
-        {
-          "style": "single",
-          "diffClass": "challenge",
-          "lvl": 13,
-          "maxScore": 1650
-        },
         { "style": "double", "diffClass": "basic", "lvl": 7, "maxScore": 924 },
         {
           "style": "double",
@@ -11785,12 +11771,6 @@
           "diffClass": "expert",
           "lvl": 11,
           "maxScore": 1380
-        },
-        {
-          "style": "double",
-          "diffClass": "challenge",
-          "lvl": 13,
-          "maxScore": 1602
         }
       ],
       "remyLink": "https://remywiki.com/MAX_LOVE",
@@ -11940,13 +11920,6 @@
           "lvl": 10,
           "maxScore": 1128
         },
-        {
-          "style": "single",
-          "diffClass": "challenge",
-          "lvl": 11,
-          "flags": ["shock"],
-          "maxScore": 1140
-        },
         { "style": "double", "diffClass": "basic", "lvl": 5, "maxScore": 612 },
         {
           "style": "double",
@@ -11959,6 +11932,25 @@
           "diffClass": "expert",
           "lvl": 11,
           "maxScore": 1134
+        }
+      ],
+      "remyLink": "https://remywiki.com/Melody_Life",
+      "jacket": "ddr_x2/Melody Life.png",
+      "genre": "NEW ACOUSTIC"
+    },
+    {
+      "id": "7422da1b01d6511c",
+      "name": "Melody Life",
+      "artist": "张馨予",
+      "bpm": "172",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 11,
+          "flags": ["shock"],
+          "maxScore": 1140
         },
         {
           "style": "double",
@@ -11969,7 +11961,7 @@
         }
       ],
       "remyLink": "https://remywiki.com/Melody_Life",
-      "jacket": "ddr_x2/Melody Life.png",
+      "jacket": "ddr_x2/Melody Life(Chinese).jpg",
       "genre": "NEW ACOUSTIC"
     },
     {
@@ -22755,6 +22747,29 @@
       "genre": "BRASS ROCK/ブラスロック"
     },
     {
+      "id": "b67047ab46299573",
+      "name": "不帅之歌(DDR VERSION)",
+      "artist": "王砾鹏",
+      "bpm": "150",
+      "folder": "DanceDanceRevolution SuperNOVA",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "maxScore": 1083
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "maxScore": 1083
+        }
+      ],
+      "remyLink": "https://remywiki.com/IFUTURELIST(DDR_VERSION)",
+      "jacket": "ddr_x2/不帅之歌(DDR VERSION).jpg"
+    },
+    {
       "id": "i8O81i0iQdqiI8qqP0oo8IPl9IoId1bO",
       "name": "不沈艦CANDY",
       "name_translation": "Yellow CANDY",
@@ -22966,6 +22981,30 @@
       "remyLink": "https://remywiki.com/Rin_to_shite_saku_hana_no_gotoku",
       "jacket": "ddr_x/Rin To Shite Saku Hana No Gotoku.png",
       "genre": "撫子ロック"
+    },
+    {
+      "id": "be63bf6425ae8b90",
+      "name": "功夫LOVE",
+      "artist": "DJ YOSHITAKA feat 張瑶",
+      "bpm": "180",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "maxScore": 1650
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 13,
+          "maxScore": 1602
+        }
+      ],
+      "remyLink": "https://remywiki.com/MAX_LOVE",
+      "jacket": "ddr_x2/功夫LOVE.jpg",
+      "genre": "LOVELY BUCHIAGE POP"
     },
     {
       "id": "DQO6qbiP6dldo6IIqlob9i8dqiqOio6o",
@@ -23603,6 +23642,32 @@
       "remyLink": "https://remywiki.com/Ryouran_hit_chart",
       "jacket": "ddr_x3/Ryouran Hit Chart.png",
       "genre": "NEGAME ROCK/ネガメロック"
+    },
+    {
+      "id": "ca3229987d392e34",
+      "name": "羽之谣",
+      "artist": "SHIN SOUND DESIGN feat.罗斓",
+      "bpm": "132",
+      "folder": "DanceDanceRevolution X2",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 8,
+          "flags": ["shock"],
+          "maxScore": 606
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 8,
+          "flags": ["shock"],
+          "maxScore": 621
+        }
+      ],
+      "remyLink": "https://remywiki.com/BALLAD_THE_FEATHERS",
+      "jacket": "ddr_x2/羽之谣.jpg",
+      "genre": "CELTIC REEL"
     },
     {
       "id": "6iq1dqQ1PDQlDO0bio0l89oDDDi6b0oD",
