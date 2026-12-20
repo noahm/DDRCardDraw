@@ -22,3 +22,27 @@
 .globalEntry {
   margin-bottom: 0.5rem;
 }
+
+/* the draggable configs, spaced like the rest of the list they sit in */
+.configs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* drag handle on the left, the config's details beside it */
+.configEntry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.configEntryBody {
+  flex: 1;
+  min-width: 0;
+}
+
+/* marks a config left out of the config selector when creating draws */
+.hiddenTag {
+  margin-top: 0.4em;
+}

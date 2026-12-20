@@ -5,9 +5,13 @@ import React, { useEffect } from "react";
 import { FormattedMessage } from "react-intl";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { IconCircleArrowLeft } from "@tabler/icons-react";
-import { Input, TextInput } from "@mantine/core";
+import { Checkbox, Input, TextInput } from "@mantine/core";
 import { useAppDispatch, useAppState } from "../state/store";
-import { configSlice, ConfigState } from "../state/config.slice";
+import {
+  configSlice,
+  ConfigState,
+  isConfigHidden,
+} from "../state/config.slice";
 import { GameDataSelect } from "../version-select";
 import { useLastConfigSelected } from "../state/config.atoms";
 import { changeGameKeyForConfig } from "../state/thunks";
@@ -97,6 +101,10 @@ function ConfigCoreFields({ configId }: { configId: string | null }) {
   const gameKey = useAppState(
     (s) => configId && s.config.entities[configId]?.gameKey,
   );
+  const hidden = useAppState((s) => {
+    const config = configId && s.config.entities[configId];
+    return !!config && isConfigHidden(config);
+  });
   const dispatch = useAppDispatch();
   if (!configId) return null;
   const updateConfig = (changes: Partial<ConfigState>) => {
@@ -114,6 +122,16 @@ function ConfigCoreFields({ configId }: { configId: string | null }) {
         mb="sm"
         value={name || ""}
         onChange={(e) => updateConfig({ name: e.currentTarget.value })}
+      />
+      <Checkbox
+        label="Hide in config selector when creating draws"
+        mb="sm"
+        checked={hidden}
+        onChange={(e) =>
+          updateConfig({
+            visibility: e.currentTarget.checked ? "hide" : "show",
+          })
+        }
       />
       <Input.Wrapper label="Game Data" mb="sm">
         <GameDataSelect

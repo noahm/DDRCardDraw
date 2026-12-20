@@ -1,8 +1,9 @@
 import { ActionIcon, Button, TextInput } from "@mantine/core";
-import { IconGripVertical, IconPlus, IconX } from "@tabler/icons-react";
+import { IconPlus, IconX } from "@tabler/icons-react";
 import { useRef } from "react";
 import { List, arrayMove } from "react-movable";
 import { Player, newPlayer } from "../models/Drawing";
+import { DragHandle } from "../common-components/drag-handle";
 
 /**
  * Cap on the height of the scrollable list region. Once enough players are
@@ -83,16 +84,7 @@ export function PlayerListInput(props: {
                 zIndex: isDragged ? 9999 : rest.style?.zIndex,
               }}
             >
-              <span
-                data-movable-handle
-                style={{
-                  display: "flex",
-                  cursor: isDragged ? "grabbing" : "grab",
-                  padding: "0 2px",
-                }}
-              >
-                <IconGripVertical size={16} />
-              </span>
+              <DragHandle isDragged={isDragged} />
               <TextInput
                 style={{ flex: "1 1 auto" }}
                 value={value.name}

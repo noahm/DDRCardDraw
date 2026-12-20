@@ -536,6 +536,10 @@ export function createNewConfig(
       id: nanoid(10),
       name: basisConfig.name ? `copy of ${basisConfig.name}` : "new config",
       gameKey,
+      // a copy starts out offered when creating draws, even when made from a
+      // config that's been hidden: a new card nobody can draw from, with only
+      // a small tag to say why, reads as a bug rather than a choice
+      visibility: undefined,
     };
     dispatch(configSlice.actions.addOne(newConfig));
     return newConfig;
