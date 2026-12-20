@@ -87,33 +87,33 @@ export class JsonDDRSongImporter implements DDRSongImporter<Song> {
       if (isChartKey(key)) {
         const chartKey = key.slice(7) as keyof Chart;
         for (const fetchedChart of fetchedSong.charts) {
-          const existingChart = existingSong.charts.find(
+          const existingCharts = existingSong.charts.filter(
             (c) =>
               c.style === fetchedChart.style &&
               c.diffClass === fetchedChart.diffClass,
           );
-          if (!existingChart) continue;
-
-          if (chartKey === "flags") {
-            const mergedFlags = this.#mergeFlags(
-              existingChart.flags,
-              fetchedChart.flags,
-            );
-            if (!this.#flagsEqual(existingChart.flags, mergedFlags)) {
-              if (mergedFlags?.length) {
-                existingChart.flags = mergedFlags;
-              } else {
-                delete existingChart.flags;
+          for (const existingChart of existingCharts) {
+            if (chartKey === "flags") {
+              const mergedFlags = this.#mergeFlags(
+                existingChart.flags,
+                fetchedChart.flags,
+              );
+              if (!this.#flagsEqual(existingChart.flags, mergedFlags)) {
+                if (mergedFlags?.length) {
+                  existingChart.flags = mergedFlags;
+                } else {
+                  delete existingChart.flags;
+                }
+                updated = true;
               }
+              continue;
+            }
+
+            if (existingChart[chartKey] !== fetchedChart[chartKey]) {
+              (existingChart as unknown as Record<string, unknown>)[chartKey] =
+                fetchedChart[chartKey];
               updated = true;
             }
-            continue;
-          }
-
-          if (existingChart[chartKey] !== fetchedChart[chartKey]) {
-            (existingChart as unknown as Record<string, unknown>)[chartKey] =
-              fetchedChart[chartKey];
-            updated = true;
           }
         }
       } else if (key === "flags") {
@@ -680,19 +680,16 @@ export const DDR_A20_PLUS: DDRSourceMeta = {
   copyFrom: DDR_A3.copyFrom,
 };
 
+/** DDR X2 & X3 */
 export const DDR_X3: DDRSourceMeta = {
   filename: "ddr_x3.json",
   jacketPrefix: "ddr_x3/",
   sortSongs: true,
-  ziv: {
-    url: "https://zenius-i-vanisher.com/v5.2/gamedb.php?gameid=347&show_notecounts=1&sort=&sort_order=asc",
-    correctionMap: DDR_WORLD.ziv?.correctionMap,
-  },
   remy: "https://remywiki.com/AC_DDR_X3",
   copyFrom: {
     file: "ddr_world.json",
     // 2ndMIX cross over song's jackets are different from current version, so don't copy jackets
-    keys: ["search_hint", "genre", "remyLink"],
+    keys: ["search_hint", "genre", "remyLink", "charts.maxScore"],
   },
 };
 
@@ -711,12 +708,35 @@ export const DDR_X: DDRSourceMeta = {
   },
 };
 
+/** DDR SuperNOVA & SuperNOVA2 */
 export const DDR_SN: DDRSourceMeta = {
   filename: "ddr_sn.json",
   jacketPrefix: "banner/ddr_sn/",
   sortSongs: true,
   ziv: {
-    url: "https://zenius-i-vanisher.com/v5.2/gamedb.php?gameid=238&show_notecounts=1&sort=&sort_order=asc",
+    url: "https://zenius-i-vanisher.com/v5.2/gamedb.php?gameid=89&show_notecounts=1&sort=&sort_order=asc",
+    correctionMap: [
+      // #region DDR SuperNOVA2
+      [
+        "Blind Justice ～Torn souls, Hurt Faiths～",
+        { name_translation: undefined },
+      ],
+      ["PARANOiA ～HADES～", { name_translation: undefined }],
+      // #endregion DDR SuperNOVA2
+      // #region DDR SuperNOVA
+      ["HAPPY☆ANGEL", { name_translation: undefined }],
+      ["HONEY♂PUNCH", { name_translation: undefined }],
+      ["KI・SE・KI (DDR edit)", { name_translation: undefined }],
+      ["TRUE♥LOVE", { name_translation: undefined }],
+      // #endregion DDR SuperNOVA
+      // #region DDRMAX2
+      ["BRE∀K DOWN!", { name_translation: undefined }],
+      // #endregion DDRMAX2
+      // #region DDR 3rdMIX
+      ["La Señorita", { name_translation: undefined }],
+      ["La Señorita Virtual", { name_translation: undefined }],
+      // #endregion DDR 3rdMIX
+    ],
   },
   remy: "https://remywiki.com/AC_DDR_SuperNOVA",
   copyFrom: DDR_X.copyFrom,

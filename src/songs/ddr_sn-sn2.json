@@ -10,19 +10,44 @@
       { "key": "expert", "color": "#72cc6e" },
       { "key": "challenge", "color": "#cc71e8" }
     ],
-    "flags": ["jp_only", "licensed"],
-    "lastUpdated": 1795052608168
+    "folders": [
+      "DDR 1st",
+      "DDR 2ndMix",
+      "DDR 3rdMix",
+      "DDR 4thMix",
+      "DDR 5thMix",
+      "DDRMAX",
+      "DDRMAX2",
+      "DDR EXTREME",
+      "DDR SuperNOVA",
+      "DDR SuperNOVA2",
+      "DDR Solo",
+      "DDR Club Ver.",
+      "CS DDR",
+      "DDR ULTRAMIX",
+      "beatmania",
+      "beatmaniaIIDX",
+      "beatmaniaIII",
+      "pop'n music",
+      "GUITAR FREAKS & drummania",
+      "KEYBOARDMANIA",
+      "Dance ManiaX",
+      "ParaParaParadise",
+      "Mambo A Go Go"
+    ],
+    "flags": ["jpOnly", "licensed", "unavailableOnNOVA", "unavailableOnNOVA2"],
+    "lastUpdated": 1796877720732
   },
   "defaults": {
     "style": "single",
     "difficulties": ["expert", "challenge"],
-    "flags": ["licensed"],
+    "flags": ["licensed", "unavailableOnNOVA"],
     "lowerLvlBound": 7,
     "upperLvlBound": 10
   },
   "i18n": {
     "en": {
-      "name": "DDR SuperNOVA",
+      "name": "DDR SuperNOVA/SuperNOVA2",
       "single": "Single",
       "double": "Double",
       "beginner": "Beginner",
@@ -30,8 +55,10 @@
       "difficult": "Difficult",
       "expert": "Expert",
       "challenge": "Challenge",
-      "jp_only": "Japan-only Songs",
+      "jpOnly": "Japan-only Songs",
       "licensed": "Licensed Songs",
+      "unavailableOnNOVA": "Unavailable on DDR SuperNOVA",
+      "unavailableOnNOVA2": "Unavailable on DDR SuperNOVA2",
       "$abbr": {
         "beginner": "Beg",
         "basic": "Bas",
@@ -41,7 +68,7 @@
       }
     },
     "ja": {
-      "name": "DDR SuperNOVA",
+      "name": "DDR SuperNOVA/SuperNOVA2",
       "single": "Single",
       "double": "Double",
       "beginner": "Beginner",
@@ -49,8 +76,10 @@
       "difficult": "Difficult",
       "expert": "Expert",
       "challenge": "Challenge",
-      "jp_only": "イベント限定配信曲",
+      "jpOnly": "イベント限定配信曲",
       "licensed": "版権楽曲",
+      "unavailableOnNOVA": "DDR SuperNOVAに未収録",
+      "unavailableOnNOVA2": "DDR SuperNOVA2に未収録",
       "$abbr": {
         "beginner": "Beg",
         "basic": "Bas",
@@ -114,6 +143,7 @@
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
         { "lvl": 9, "style": "double", "diffClass": "expert" }
       ],
+      "flags": ["unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/20,november",
       "jacket": "banner/ddr_2nd/20,november.png",
       "genre": "HOUSE/ハウス"
@@ -215,6 +245,24 @@
       "jacket": "banner/ddr_sn/A Stupid Barber.jpg"
     },
     {
+      "id": "O0O1lPoIIIQ9lbOi90odI0Di80qq16lo",
+      "name": "A thing called LOVE",
+      "artist": "D-crew 2 US",
+      "bpm": "160",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/A_thing_called_LOVE",
+      "jacket": "banner/ddr_sn2/A thing called LOVE.jpg"
+    },
+    {
       "id": "0DDo1ilPDQoIoPd8ol9OPO1IPbi9ii6d",
       "name": "AA",
       "artist": "D.J.Amuro",
@@ -260,7 +308,18 @@
       "folder": "beatmaniaIIDX",
       "charts": [
         { "lvl": 1, "style": "single", "diffClass": "beginner" },
-        { "lvl": 2, "style": "single", "diffClass": "basic" },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 2,
+          "flags": ["unavailableOnNOVA2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 3,
+          "flags": ["unavailableOnNOVA"]
+        },
         { "lvl": 5, "style": "single", "diffClass": "difficult" },
         { "lvl": 7, "style": "single", "diffClass": "expert" },
         { "lvl": 3, "style": "double", "diffClass": "basic" },
@@ -360,6 +419,25 @@
       "jacket": "banner/ddr_3rd/AFTER THE GAME OF LOVE.png"
     },
     {
+      "id": "a5630fa553125f15",
+      "name": "AIN'T NO MOUNTAIN HIGH ENOUGH",
+      "artist": "SLOTH MUSIC PROJECT feat. MALAYA",
+      "bpm": "120",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/AIN%27T_NO_MOUNTAIN_HIGH_ENOUGH",
+      "jacket": "banner/ddr_sn2/AIN'T NO MOUNTAIN HIGH ENOUGH.jpg"
+    },
+    {
       "id": "il6PIiDq11dD1981dQ00918D96lPQ0iQ",
       "name": "air",
       "artist": "DJ SIMON",
@@ -415,6 +493,19 @@
       "jacket": "banner/ddr_ext/AM-3P (303 BASS MIX).png"
     },
     {
+      "id": "Oo91QPdQDd1Od1oQI6IIldbQ1lQ88bO0",
+      "name": "AM-3P(\"CHAOS\" Special)",
+      "artist": "KTz",
+      "bpm": "130",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "challenge", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/AM-3P",
+      "jacket": "banner/ddr_sn2/AM-3P(CHAOS Special).jpg"
+    },
+    {
       "id": "808dq8OIq16PP19i1bP0IDP1OqPOlo6q",
       "name": "AM-3P(AM EAST mix)",
       "artist": "KTz",
@@ -426,6 +517,47 @@
       ],
       "remyLink": "https://remywiki.com/AM-3P(AM_EAST_mix)",
       "jacket": "banner/ddrmax2/AM-3P (AM EAST mix).png"
+    },
+    {
+      "id": "02baf6b69df527e1",
+      "name": "ANGELUS -アンジェラス-",
+      "name_translation": "ANGELUS",
+      "artist": "島谷ひとみ",
+      "artist_translation": "Hitomi Shimatani",
+      "bpm": "131",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/ANGELUS",
+      "jacket": "banner/ddr_sn2/ANGELUS -アンジェラス-.jpg"
+    },
+    {
+      "id": "6bdDP91o1II60Qo99D60QI81o6oPlI80",
+      "name": "Arrabbiata",
+      "artist": "Reven-G改",
+      "artist_translation": "Reven-G alterative",
+      "bpm": "225",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 7 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 7 },
+        { "style": "double", "diffClass": "difficult", "lvl": 8 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/Arrabbiata",
+      "jacket": "banner/ddr_sn2/Arrabbiata.jpg",
+      "genre": "サイバーアラビアン/CYBER ARABIAN"
     },
     {
       "id": "6Qq1q91q8iIPlI89qDq96bO8QDD0qOql",
@@ -458,6 +590,20 @@
       ],
       "remyLink": "https://remywiki.com/B4U(B4_ZA_BEAT_MIX)",
       "jacket": "banner/ddrmax2/B4U (B4 ZA BEAT MIX).png"
+    },
+    {
+      "id": "6boDb6Pdd6QDP1oPdlQ0Qo1ld0lQb6P6",
+      "name": "B4U(\"VOLTAGE\" Special)",
+      "artist": "NAOKI",
+      "bpm": "155",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "challenge", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/B4U",
+      "jacket": "banner/ddr_sn2/B4U(VOLTAGE Special).jpg",
+      "genre": "SPEED RAVE"
     },
     {
       "id": "P8P1dlqi9D111iIDPOP0l9DIO1l6lqO9",
@@ -494,6 +640,24 @@
       ],
       "remyLink": "https://remywiki.com/Baby%27s_Tears",
       "jacket": "banner/ddr_sn/Baby's Tears.jpg"
+    },
+    {
+      "id": "f5950585f786ec2e",
+      "name": "Baby's Tears (スカイガールズ・オープニングテーマ)",
+      "artist": "小坂りゆ",
+      "bpm": "125-170",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/Baby%27s_Tears_(SKY_GIRLS_opening_theme)",
+      "jacket": "banner/ddr_sn2/Baby's Tears (スカイガールズ・オープニングテーマ).jpg"
     },
     {
       "id": "d0q8IDbqDI686q9Dl09ll0Id6bIio9Pd",
@@ -625,6 +789,7 @@
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
         { "lvl": 9, "style": "double", "diffClass": "expert" }
       ],
+      "flags": ["unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/Be_in_my_paradise",
       "jacket": "banner/ddr_2nd/Be in my paradise.png",
       "genre": "SOUL CLASSIC BALLAD"
@@ -663,9 +828,47 @@
         { "lvl": 3, "style": "double", "diffClass": "difficult" },
         { "lvl": 7, "style": "double", "diffClass": "expert" }
       ],
-      "flags": ["jp_only"],
+      "flags": ["jpOnly", "unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/Beautiful_Life_(ARIA)",
       "jacket": "banner/ddr_sn/Beautiful Life.jpg"
+    },
+    {
+      "id": "PP9QDQ0IQQID00P61d8qdDdP09b19iiI",
+      "name": "Blind Justice ～Torn souls, Hurt Faiths～",
+      "artist": "Zektbach",
+      "bpm": "137-165",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Blind_Justice_~Torn_souls,_Hurt_Faiths~",
+      "jacket": "banner/ddr_sn2/Blind Justice ～Torn souls, Hurt Faiths～.jpg",
+      "genre": "EPIC POETRY/エピックポエトリー"
+    },
+    {
+      "id": "oQ0bqIQ8DdPlilO000DQloOo6Od8IdQ6",
+      "name": "Bloody Tears(IIDX EDITION)",
+      "artist": "DJ YOSHITAKA",
+      "bpm": "170",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 2 },
+        { "style": "single", "diffClass": "difficult", "lvl": 4 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 2 },
+        { "style": "double", "diffClass": "difficult", "lvl": 4 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Bloody_Tears(IIDX_EDITION)",
+      "jacket": "banner/ddr_sn2/Bloody Tears(IIDX EDITION).jpg",
+      "genre": "HARD RENAISSANCE"
     },
     {
       "id": "D0dI08oDqi11Oo819D6ob1dlDbPlIPl0",
@@ -740,6 +943,20 @@
       "jacket": "banner/ddrmax2/BRILLIANT 2U (K.O.G G3 MIX).png"
     },
     {
+      "id": "d11l6160iiP1bDbQPQl0Pi8lddlld80i",
+      "name": "BRILLIANT 2U(\"STREAM\" Special)",
+      "artist": "NAOKI",
+      "bpm": "150",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "challenge", "lvl": 9 },
+        { "style": "double", "diffClass": "challenge", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/BRILLIANT_2U",
+      "jacket": "banner/ddr_sn2/BRILLIANT 2U(STREAM Special).jpg",
+      "genre": "EURO GROOVE"
+    },
+    {
       "id": "DbPodlqiOQdD88bo8lPO9D6iql1DO8P0",
       "name": "BRILLIANT 2U(Orchestra Groove)",
       "artist": "NAOKI",
@@ -795,6 +1012,25 @@
       "remyLink": "https://remywiki.com/BROKEN_MY_HEART",
       "jacket": "banner/ddr_5th/BROKEN MY HEART.png",
       "genre": "HYPER EUROBEAT"
+    },
+    {
+      "id": "c8a02d757ddee956",
+      "name": "Burn Baby Burn",
+      "artist": "SLOTH MUSIC PROJECT feat. ANDY L",
+      "bpm": "156",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/Burn_Baby_Burn",
+      "jacket": "banner/ddr_sn2/Burn Baby Burn.jpg"
     },
     {
       "id": "ii6Oooool0IoOqi1qdDo96QIil6IoOq0",
@@ -977,6 +1213,26 @@
       "genre": "CANDY POP/キャンディポップ"
     },
     {
+      "id": "Iqo9PQiPbq8Q0I6io6lPIDi608lQqbbq",
+      "name": "CaptivAte～誓い～",
+      "name_translation": "CaptivAte～CHIKAI～",
+      "artist": "DJ YOSHITAKA feat.A/I",
+      "bpm": "160",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/CaptivAte~chikai~",
+      "jacket": "banner/ddr_sn2/CaptivAte～誓い～.jpg",
+      "genre": "NOSTALISH REQUIEM"
+    },
+    {
       "id": "796cf9919080e11a",
       "name": "celebrate",
       "artist": "JJ COMPANY",
@@ -991,6 +1247,7 @@
         { "lvl": 8, "style": "double", "diffClass": "difficult" },
         { "lvl": 8, "style": "double", "diffClass": "expert" }
       ],
+      "flags": ["unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/Celebrate",
       "jacket": "banner/ddr_2nd/celebrate.png",
       "genre": "SOUL CLASSIC"
@@ -1106,6 +1363,25 @@
       "genre": "TRANCE/トランス"
     },
     {
+      "id": "275039e639a02a4b",
+      "name": "COME CLEAN",
+      "artist": "NM featuring Susan Z",
+      "bpm": "108",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/COME_CLEAN",
+      "jacket": "banner/ddr_sn2/COME CLEAN.jpg"
+    },
+    {
       "id": "e270e5d141e3eef0",
       "name": "CRASH!",
       "artist": "mr.BRIAN & THE FINAL BAND",
@@ -1198,6 +1474,20 @@
       "genre": "HYPER ROCK BEAT"
     },
     {
+      "id": "1O9P1DqQQqObOQPP6Il989qDqi0bQ8Qb",
+      "name": "D2R(\"FREEZE\" Special)",
+      "artist": "NAOKI",
+      "bpm": "160",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "challenge", "lvl": 8 },
+        { "style": "double", "diffClass": "challenge", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/D2R",
+      "jacket": "banner/ddr_sn2/D2R(FREEZE Special).jpg",
+      "genre": "HYPER ROCK BEAT"
+    },
+    {
       "id": "6c65eaa1aee0a23b",
       "name": "DA CAPO",
       "artist": "ACE OF BASE",
@@ -1253,6 +1543,19 @@
       ],
       "remyLink": "https://remywiki.com/DEAD_END",
       "jacket": "banner/ddr_3rd/DEAD END.png"
+    },
+    {
+      "id": "PooiIP8qP0IPd9D1Ibi6l9bDoqdi9P8O",
+      "name": "DEAD END(\"GROOVE RADAR\" Special)",
+      "artist": "N&S",
+      "bpm": "95-380",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "challenge", "lvl": 10 }
+      ],
+      "remyLink": "https://remywiki.com/DEAD_END",
+      "jacket": "banner/ddr_sn2/DEAD END(GROOVE RADAR Special).jpg"
     },
     {
       "id": "98q8616ddDIqdo1dbqbO0Po96oldo1Oo",
@@ -1439,6 +1742,7 @@
         { "lvl": 5, "style": "double", "diffClass": "difficult" },
         { "lvl": 6, "style": "double", "diffClass": "expert" }
       ],
+      "flags": ["unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/Dr.LOVE",
       "jacket": "banner/ddr_2nd/Dr.LOVE.png",
       "genre": "DANCE POP"
@@ -1460,6 +1764,24 @@
       ],
       "remyLink": "https://remywiki.com/Dragon_Blade",
       "jacket": "banner/ddr_sn/Dragon Blade.jpg"
+    },
+    {
+      "id": "ii119ll8dOQ8IQqi1IOP1o8DIQbqo8Pi",
+      "name": "dream of love",
+      "artist": "Kaori Nishina",
+      "bpm": "114",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 2 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 6 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/Dream_of_love",
+      "jacket": "banner/ddr_sn2/dream of love.jpg"
     },
     {
       "id": "7757359f6b90c86c",
@@ -1593,7 +1915,7 @@
       "name": "DYNAMITE RAVE (B4 ZA BEAT MIX)",
       "artist": "NAOKI",
       "bpm": "170",
-      "folder": "DDRMAX2",
+      "folder": "Dance ManiaX",
       "charts": [
         { "lvl": 7, "style": "single", "diffClass": "challenge" },
         { "lvl": 8, "style": "double", "diffClass": "challenge" }
@@ -1636,6 +1958,20 @@
       ],
       "remyLink": "https://remywiki.com/DYNAMITE_RAVE_(super_euro_version)",
       "jacket": "banner/ddr_sn/DYNAMITE RAVE (super euro version).jpg"
+    },
+    {
+      "id": "dd8loQPD0I86DiIql8b8o9qbO8l0d9Q9",
+      "name": "DYNAMITE RAVE(\"AIR\" Special)",
+      "artist": "NAOKI",
+      "bpm": "155",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "challenge", "lvl": 6 },
+        { "style": "double", "diffClass": "challenge", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/DYNAMITE_RAVE",
+      "jacket": "banner/ddr_sn2/DYNAMITE RAVE(AIR Special).jpg",
+      "genre": "SPEED RAVE"
     },
     {
       "id": "8liDbidQoI6Q01lO9iibIdboIiDl66Qo",
@@ -1686,6 +2022,25 @@
       ],
       "remyLink": "https://remywiki.com/ECSTASY_(midnight_blue_mix)",
       "jacket": "banner/ddrmax2/ECSTASY (midnight blue mix).png"
+    },
+    {
+      "id": "9d0oQdIolIb0Po9b06QOiOP60IQlb8qO",
+      "name": "Electrified",
+      "artist": "SySF.",
+      "bpm": "140",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Electrified",
+      "jacket": "banner/ddr_sn2/Electrified.jpg",
+      "genre": "ELECTRO"
     },
     {
       "id": "IPi69l86oqdDd8qoll61166D8969869I",
@@ -1763,6 +2118,24 @@
       "jacket": "banner/ddrmax2/ever snow.png"
     },
     {
+      "id": "61Q6Q8OOiiQIbIi0l6l10qQ0Ii8P0Qb6",
+      "name": "Every Day, Every Night(NM STYLE)",
+      "artist": "LEA DROP feat. Ant Johnston",
+      "bpm": "90",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/Every_Day,_Every_Night(NM_STYLE)",
+      "jacket": "banner/ddr_sn2/Every Day, Every Night(NM STYLE).jpg"
+    },
+    {
       "id": "iOPbIi1b99819b9QiD8QbdPbq0DqO0DO",
       "name": "exotic ethnic",
       "artist": "RevenG",
@@ -1779,6 +2152,25 @@
       ],
       "remyLink": "https://remywiki.com/Exotic_ethnic",
       "jacket": "banner/ddrmax/exotic ethnic.png"
+    },
+    {
+      "id": "8d4b6fe81a55e8ac",
+      "name": "FAINT",
+      "artist": "PEGASUS",
+      "bpm": "135",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/FAINT",
+      "jacket": "banner/ddr_sn2/FAINT.jpg"
     },
     {
       "id": "O6llIdODQD6oDQ6QiPQDOlob9i8l6qib",
@@ -1841,6 +2233,24 @@
       "genre": "HOUSE/ハウス"
     },
     {
+      "id": "98PiPl8P0qlq8dd8P60Iq6dq899lbQDI",
+      "name": "Feelings Won't Fade (Extend Trance Mix)",
+      "artist": "SySF.",
+      "bpm": "144",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Feelings_Won%27t_Fade(Extend_Trance_Mix)",
+      "jacket": "banner/ddr_sn2/Feelings Won't Fade (Extend Trance Mix).jpg"
+    },
+    {
       "id": "86c7dafb6a596c64",
       "name": "FEELS JUST LIKE IT SHOULD",
       "artist": "LH MUSIC CREATION",
@@ -1858,6 +2268,25 @@
       "flags": ["licensed"],
       "remyLink": "https://remywiki.com/Feels_Just_Like_It_Should",
       "jacket": "banner/ddr_sn/FEELS JUST LIKE IT SHOULD.jpg"
+    },
+    {
+      "id": "PlqI9Q1I6qdqb0IolOl1qP0bOQP0ibPP",
+      "name": "FIRE",
+      "artist": "泉 陸奥彦",
+      "artist_translation": "Mutsuhiko Izumi",
+      "bpm": "184",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 2 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/FIRE",
+      "jacket": "banner/ddr_sn2/FIRE.jpg"
     },
     {
       "id": "f85a6af2b4292671",
@@ -1895,6 +2324,24 @@
       "remyLink": "https://remywiki.com/Flow_(Scotty_D._revisits_U1)",
       "jacket": "banner/ddr_sn/Flow.jpg",
       "genre": "Orbitalic Techno/オービタリックテクノ"
+    },
+    {
+      "id": "O111bDqd0oQ1O8IqiIDQq091l1IDO8oI",
+      "name": "Flow (Jammin' Ragga Mix)",
+      "artist": "Scotty D. revisits U1",
+      "bpm": "70-140",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Flow_(Jammin%27_Ragga_Mix)",
+      "jacket": "banner/ddr_sn2/Flow(Jammin' Ragga Mix).jpg"
     },
     {
       "id": "0D096II0i9l0doPlbPQbiPo1IQDDoOP0",
@@ -1936,6 +2383,24 @@
       "jacket": "banner/ddr_sn/Fly away.jpg"
     },
     {
+      "id": "DQI8O1bD9Oi9i90i0DqqOqbll91IiQI1",
+      "name": "Fly away -mix del matador-",
+      "artist": "Shawn the Horny Master feat. ChiyoTia",
+      "bpm": "130",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Fly_away_-mix_del_matador-",
+      "jacket": "banner/ddr_sn2/Fly away -mix del matador-.jpg"
+    },
+    {
       "id": "Q8Ioq8POo69ol8bPiOPQPq61oqoPo0DO",
       "name": "Forever Sunshine",
       "artist": "Chel.Y",
@@ -1970,6 +2435,25 @@
       ],
       "remyLink": "https://remywiki.com/Freedom",
       "jacket": "banner/ddr_sn/Freedom.jpg"
+    },
+    {
+      "id": "dd8PodO0ilIQQb0P0OQPDiodI9biP91d",
+      "name": "Freeway Shuffle",
+      "artist": "dj TAKA",
+      "bpm": "145",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/Freeway_Shuffle",
+      "jacket": "banner/ddr_sn2/Freeway Shuffle.jpg",
+      "genre": "TRANCE"
     },
     {
       "id": "IQ9bDo1dPbIo0ODQiObbQ99iP1bOi8iI",
@@ -2060,8 +2544,29 @@
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
         { "lvl": 9, "style": "double", "diffClass": "expert" }
       ],
+      "flags": ["unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/Gentle_stress(SENSUAL_MIX)",
       "jacket": "banner/ddr_sn/gentle stress(SENSUAL MIX).png"
+    },
+    {
+      "id": "b8dqI0Iq60iQPPobiiQ8O6PiIqdodDiQ",
+      "name": "GIRIGILI門前雀羅",
+      "name_translation": "GIRIGILI Burning 24H!",
+      "artist": "Cheki-ROWS",
+      "bpm": "148",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/GIRIGILI_monzen_jakura",
+      "jacket": "banner/ddr_sn2/GIRIGILI門前雀羅.jpg",
+      "genre": "MIXTURENPON/ミクスチャンポン"
     },
     {
       "id": "68c1bf6b0d67fe4e",
@@ -2702,6 +3207,7 @@
         { "lvl": 7, "style": "double", "diffClass": "difficult" },
         { "lvl": 9, "style": "double", "diffClass": "expert" }
       ],
+      "flags": ["unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/Jam_jam_reggae",
       "jacket": "banner/ddr_2nd/Jam Jam Reggae.png"
     },
@@ -2720,6 +3226,7 @@
         { "lvl": 5, "style": "double", "diffClass": "difficult" },
         { "lvl": 8, "style": "double", "diffClass": "expert" }
       ],
+      "flags": ["unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/Jam_Jam_Reggae_~AMD_SWING_MIX~",
       "jacket": "banner/ddr_3rd/Jam Jam Reggae ~AMD SWING MIX~.png"
     },
@@ -2929,6 +3436,24 @@
       "remyLink": "https://remywiki.com/Knock_Out_Regrets",
       "jacket": "banner/ddr_sn/Knock Out Regrets.jpg",
       "genre": "パンキッシュガール/PUNKISH GIRL"
+    },
+    {
+      "id": "ddib8P601q0Oqdb0Pl8oqobq9DD608P1",
+      "name": "L'amour et la liberté(Darwin & DJ Silver remix)",
+      "artist": "NAOKI in the MERCURE",
+      "bpm": "70-140",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/L%27amour_et_la_liberte(Darwin_%26_DJ_Silver_remix)",
+      "jacket": "banner/ddr_sn2/L'amour et la liberté (Darwin & DJ Silver remix).jpg"
     },
     {
       "id": "8IIoIQQqlooiI6QD9ldIO6qidP98QP68",
@@ -3326,6 +3851,25 @@
       "genre": "EUROBEAT"
     },
     {
+      "id": "oOdl0d1IOo0bd008DOl91606Pd0PP86d",
+      "name": "MARS WAR 3",
+      "artist": "JET GIRL SPIN",
+      "bpm": "200",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/MARS_WAR_3",
+      "jacket": "banner/ddr_sn2/MARS WAR 3.jpg",
+      "genre": "TOY BRAKE CORE/トイブレークコア"
+    },
+    {
       "id": "6P18lOliIQqIO6Di0PP8iDlDQ01b0o0q",
       "name": "MAX 300",
       "artist": "Ω",
@@ -3399,6 +3943,25 @@
       ],
       "remyLink": "https://remywiki.com/MAXX_UNLIMITED",
       "jacket": "banner/ddrmax2/MAXX UNLIMITED.png"
+    },
+    {
+      "id": "6c4101af08bfd711",
+      "name": "ME AGAINST THE MUSIC",
+      "artist": "HELEN",
+      "bpm": "130",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/ME_AGAINST_THE_MUSIC",
+      "jacket": "banner/ddr_sn2/ME AGAINST THE MUSIC.jpg"
     },
     {
       "id": "e335eff27497fd1f",
@@ -3585,6 +4148,24 @@
       "genre": "AISYU-EURO/哀愁ユーロ"
     },
     {
+      "id": "olOOdb66Q0bP0dqQPdIdQ8IPQql8D6bi",
+      "name": "MOONSTER",
+      "artist": "kobo uniting Marsha & D.",
+      "bpm": "140",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/MOONSTER",
+      "jacket": "banner/ddr_sn2/MOONSTER.jpg"
+    },
+    {
       "id": "be33badcd0640828",
       "name": "Morning Glory",
       "artist": "BeForU",
@@ -3641,6 +4222,44 @@
       "genre": "CUDDLECORE/カドルコア"
     },
     {
+      "id": "i11d86DOOdOb8Pbb1QqIilQI9Idib8PP",
+      "name": "Music In The Rhythm",
+      "artist": "nc ft. 触電",
+      "artist_translation": "nc ft. Electric Touch",
+      "bpm": "155",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/Music_In_The_Rhythm",
+      "jacket": "banner/ddr_sn2/Music In The Rhythm.jpg"
+    },
+    {
+      "id": "b311552a91f15449",
+      "name": "My Favorite Things",
+      "artist": "SLOTH MUSIC PROJECT feat. ALISON WADE",
+      "bpm": "130",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/My_Favorite_Things_(SLOTH_MUSIC_PROJECT_feat._ALISON_WADE)",
+      "jacket": "banner/ddr_sn2/My Favorite Things.jpg"
+    },
+    {
       "id": "Io1661doQq6OQ8DoobPq1IQlbqoDD1q8",
       "name": "My Only Shining Star",
       "artist": "NAOKI feat.Becky Lucinda",
@@ -3689,6 +4308,27 @@
       ],
       "remyLink": "https://remywiki.com/MY_SUMMER_LOVE(TOMMY%27S_SMILE_MIX)",
       "jacket": "banner/ddrmax2/MY SUMMER LOVE (TOMMY'S SMILE MIX).png"
+    },
+    {
+      "id": "iP6qIl6lD809098io0OiPP08Ii18I6OI",
+      "name": "NGO",
+      "artist": "鍋島圭一",
+      "artist_translation": "Keiichi Nabeshima",
+      "bpm": "68-274",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 6 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "challenge", "lvl": 10 }
+      ],
+      "remyLink": "https://remywiki.com/NGO",
+      "jacket": "banner/ddr_sn2/NGO.jpg"
     },
     {
       "id": "81qibDQqq8idiD1lQqq0qdqD6i6q1QDb",
@@ -3912,6 +4552,27 @@
       "genre": "JUNGLE MIXTURE"
     },
     {
+      "id": "io1d1Dq80Di08O1Pb9bQ8DoP9d9Ooi90",
+      "name": "PARANOiA ～HADES～",
+      "artist": "αTYPE-300",
+      "bpm": "75-300",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 7 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 7 },
+        { "style": "double", "diffClass": "difficult", "lvl": 9 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "challenge", "lvl": 10 }
+      ],
+      "remyLink": "https://remywiki.com/PARANOiA_~HADES~",
+      "jacket": "banner/ddr_sn2/PARANOiA ～HADES～.jpg",
+      "genre": "SUPERNOVA2 BEAT #1"
+    },
+    {
       "id": "IP00ID9bdlOoP9o9lo1qlO0D1Pdo9I8l",
       "name": "PARANOiA-Respect-",
       "artist": ".3k",
@@ -4004,6 +4665,47 @@
       "genre": "HEART/ハート"
     },
     {
+      "id": "dD6PqbboDil89DPIID86Pldi6obI1b8l",
+      "name": "Pluto",
+      "artist": "Black∞Hole",
+      "bpm": "50-220",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 6 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 6 },
+        { "style": "double", "diffClass": "difficult", "lvl": 8 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "challenge", "lvl": 10 }
+      ],
+      "remyLink": "https://remywiki.com/Pluto",
+      "jacket": "banner/ddr_sn2/Pluto.jpg",
+      "genre": "SUPERNOVA2 BEAT EX"
+    },
+    {
+      "id": "0IldoDlDQql99DqQo0Qq9ioPIiiPoIoi",
+      "name": "Pluto Relinquish",
+      "artist": "2MB",
+      "bpm": "100-800",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 9 },
+        { "style": "single", "diffClass": "difficult", "lvl": 10 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 9 },
+        { "style": "double", "diffClass": "difficult", "lvl": 9 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "challenge", "lvl": 10 }
+      ],
+      "remyLink": "https://remywiki.com/Pluto_Relinquish",
+      "jacket": "banner/ddr_sn2/Pluto Relinquish.jpg"
+    },
+    {
       "id": "l609D9lOqbDP6iIld1dI18l888dODQ6Q",
       "name": "Polovtsian Dances And Chorus",
       "artist": "Naoto Suzuki feat. Martha",
@@ -4021,6 +4723,24 @@
       "remyLink": "https://remywiki.com/Polovtsian_Dances_And_Chorus",
       "jacket": "banner/ddr_sn/Polovtsian Dances And Chorus.jpg",
       "search_hint": "韃靼人の踊り/タタール人の踊り/タタール人の踊りと合唱"
+    },
+    {
+      "id": "1PiiOiQoq8dbdi819q9Ild966o6o19QQ",
+      "name": "Poseidon",
+      "artist": "NAOKI underground",
+      "bpm": "75-300",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Poseidon",
+      "jacket": "banner/ddr_sn2/Poseidon.jpg"
     },
     {
       "id": "DQlQ1DlPbq900oqdOo8l0d6I1lIOl99l",
@@ -4172,6 +4892,25 @@
       "genre": "HAPPY HARDCORE"
     },
     {
+      "id": "60qiDd000qDIobO0QI916i18bbolO919",
+      "name": "Raspberry♥Heart(English version)",
+      "artist": "jun feat. PAULA TERRY",
+      "bpm": "160",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/Raspberry_Heart_(English_version)",
+      "jacket": "banner/ddr_sn2/Raspberry♥Heart(English version).jpg",
+      "genre": "COLORFUL HARDCORE"
+    },
+    {
       "id": "81QD89Q6Ob911oOoobO0D98IQ1D1q60d",
       "name": "RED ZONE",
       "artist": "Tatsh&NAOKI",
@@ -4228,6 +4967,25 @@
       "jacket": "banner/ddr_sn/Saturday Night Love.jpg"
     },
     {
+      "id": "dDldd8OlbPQDoD80dO0DiDOiIoP1PQoD",
+      "name": "Saturn",
+      "artist": "Mr.Saturn",
+      "bpm": "78-155",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Saturn",
+      "jacket": "banner/ddr_sn2/Saturn.jpg",
+      "genre": "PROGRESSIVE TRIBAL/プログレッシブトライバル"
+    },
+    {
       "id": "16Pio809ID669Di8OoPblQO0lDq668dQ",
       "name": "Scorching Moon",
       "artist": "Shawn the Horny Master",
@@ -4272,7 +5030,18 @@
       "folder": "DDR SuperNOVA",
       "charts": [
         { "lvl": 2, "style": "single", "diffClass": "beginner" },
-        { "lvl": 4, "style": "single", "diffClass": "basic" },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 4,
+          "flags": ["unavailableOnNOVA2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 5,
+          "flags": ["unavailableOnNOVA"]
+        },
         { "lvl": 7, "style": "single", "diffClass": "difficult" },
         { "lvl": 8, "style": "single", "diffClass": "expert" },
         { "lvl": 5, "style": "double", "diffClass": "basic" },
@@ -4332,6 +5101,25 @@
       "jacket": "banner/ddrmax2/SEXY PLANET (FROM NONSTOP MEGAMIX).png"
     },
     {
+      "id": "qo6Ib8QqqDd16i91d8dlQoqIq08bo68d",
+      "name": "Shades of Grey",
+      "artist": "Fracus",
+      "bpm": "170",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Shades_of_Grey",
+      "jacket": "banner/ddr_sn2/Shades of Grey.jpg",
+      "genre": "HARD TRANCE"
+    },
+    {
       "id": "cbf4da1729a8f6aa",
       "name": "Share My Love",
       "artist": "Julie Frost",
@@ -4381,6 +5169,24 @@
       "jacket": "banner/ddrmax2/Silent Hill (3rd christmas mix).png"
     },
     {
+      "id": "bi1Obd9i99P0O9PqQ1l1P6P6o1IOi11P",
+      "name": "Silver Platform - I wanna get your heart -",
+      "artist": "U1 Reincarnates w/Leah",
+      "bpm": "140",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 4 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/Silver_Platform_-_I_wanna_get_your_heart_-",
+      "jacket": "banner/ddr_sn2/Silver Platform - I wanna get your heart -.jpg"
+    },
+    {
       "id": "8b91fd2f45c8903a",
       "name": "ska a go go",
       "artist": "THE BALD HEADS",
@@ -4395,6 +5201,7 @@
         { "lvl": 8, "style": "double", "diffClass": "difficult" },
         { "lvl": 9, "style": "double", "diffClass": "expert" }
       ],
+      "flags": ["unavailableOnNOVA2"],
       "remyLink": "https://remywiki.com/Ska_a_gogo",
       "jacket": "banner/ddr_2nd/ska a go go.png",
       "genre": "SKA/スカ"
@@ -4439,6 +5246,24 @@
       "genre": "70'S POP/JAZZ"
     },
     {
+      "id": "o1QoI9dQ1i89bPl1oDl6999861obD0qI",
+      "name": "SOUL CRASH",
+      "artist": "nc ft HARDCORE NATION",
+      "bpm": "142",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/SOUL_CRASH",
+      "jacket": "banner/ddr_sn2/SOUL CRASH.jpg"
+    },
+    {
       "id": "1P9qQdiiodODqQPl0OO88iiiqdoDIPO6",
       "name": "SP-TRIP MACHINE (JUNGLE MIX)",
       "artist": "DE-SIRE",
@@ -4476,6 +5301,24 @@
       "jacket": "banner/ddr_sn/Star Gate Heaven.jpg"
     },
     {
+      "id": "6I0d1d8d690dl8boOb60O1Iq1Ddi6P8d",
+      "name": "Star Gate Heaven (FUTURE LOVE Mix)",
+      "artist": "SySF. feat. Donna Burke",
+      "bpm": "147",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Star_Gate_Heaven_(FUTURE_LOVE_Mix)",
+      "jacket": "banner/ddr_sn2/Star Gate Heaven (FUTURE LOVE Mix).jpg"
+    },
+    {
       "id": "6qQb9I0QbD89IID9b9iOPdO6dbqPDolQ",
       "name": "STARS☆☆☆(2nd NAOKI's style)",
       "artist": "TЁЯRA",
@@ -4494,6 +5337,24 @@
       "jacket": "banner/ddr_sn/STARS☆☆☆(2nd NAOKI's style).jpg"
     },
     {
+      "id": "bq1O60D90Qbb6iPoi90Ii9olQOIO0Ib1",
+      "name": "STARS☆☆☆（Re-tuned by HΛL） - DDR EDITION -",
+      "artist": "TЁЯRA",
+      "bpm": "145",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/STARS(Re-tuned_by_HAL)_-_DDR_EDITION_-",
+      "jacket": "banner/ddr_sn2/STARS★★★ (Re-tuned by HΛL) -DDR EDITION-.jpg"
+    },
+    {
       "id": "6lqoOddiPQ6D6160bOdP116bQdIliII8",
       "name": "STAY (Organic house Version)",
       "artist": "emi",
@@ -4510,6 +5371,24 @@
       ],
       "remyLink": "https://remywiki.com/STAY_(Organic_house_Version)",
       "jacket": "banner/ddr_ext/STAY (Organic house Version).png"
+    },
+    {
+      "id": "b0DP0oqbid0iIQ6D88dDIiiDiq9oi19Q",
+      "name": "stealth",
+      "artist": "DAISUKE ASAKURA",
+      "bpm": "160",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Stealth",
+      "jacket": "banner/ddr_sn2/stealth.jpg"
     },
     {
       "id": "Qb90bo6I0Pd9181iIoOPoqPOOOQq6dQ1",
@@ -4560,6 +5439,42 @@
       ],
       "remyLink": "https://remywiki.com/Stoic_(EXTREME_version)",
       "jacket": "banner/ddr_ext/stoic (EXTREME version).png"
+    },
+    {
+      "id": "61IoqIoODb6dlQlQqd99b90idO9QP9iI",
+      "name": "SUNKiSS♥DROP",
+      "artist": "jun with Alison",
+      "bpm": "185",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "remyLink": "https://remywiki.com/SUNKiSS_DROP",
+      "jacket": "banner/ddr_sn2/SUNKiSS♥DROP.jpg"
+    },
+    {
+      "id": "139d9a25fa085605",
+      "name": "SUNRISE(JASON NEVINS REMIX)",
+      "artist": "DURAN DURAN",
+      "bpm": "130",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/SUNRISE(JASON_NEVINS_REMIX)",
+      "jacket": "banner/ddr_sn2/SUNRISE(JASON NEVINS REMIX).jpg"
     },
     {
       "id": "88do8dl8O6Ql1Qlb981lOi8D86oiq91P",
@@ -4630,6 +5545,25 @@
       "remyLink": "https://remywiki.com/Sweet_Sweet_Love_Magic",
       "jacket": "banner/ddrmax2/Sweet Sweet Love Magic.png",
       "genre": "HAPPY HARDCORE/ハッピーハードコア"
+    },
+    {
+      "id": "9bo00PqOIDoDbO6P1116b9obolOiqPo1",
+      "name": "switch",
+      "artist": "DAISUKE ASAKURA ex.TЁЯRA",
+      "bpm": "152",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Switch",
+      "jacket": "banner/ddr_sn2/switch.jpg",
+      "genre": "ULTIMATE J-POP"
     },
     {
       "id": "8lo1IDqPDD88DObIPodOd8oQ0Q6qQ1Dd",
@@ -4818,6 +5752,24 @@
       "jacket": "banner/ddr_sn/TOXIC (FT company Edit).jpg"
     },
     {
+      "id": "POQQQqI8q69qP6Id8Ol01QI60OIoiil8",
+      "name": "Trim",
+      "artist": "kobo",
+      "bpm": "85-340",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 3 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 8 },
+        { "style": "single", "diffClass": "expert", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 5 },
+        { "style": "double", "diffClass": "difficult", "lvl": 8 },
+        { "style": "double", "diffClass": "expert", "lvl": 10 }
+      ],
+      "remyLink": "https://remywiki.com/Trim",
+      "jacket": "banner/ddr_sn2/Trim.jpg"
+    },
+    {
       "id": "Pb9II0oiI9ODQ8OP8IqIPQP9P68biqIi",
       "name": "TRIP MACHINE",
       "artist": "DE-SIRE",
@@ -4870,6 +5822,28 @@
       ],
       "remyLink": "https://remywiki.com/TRIP_MACHINE_CLIMAX",
       "jacket": "banner/ddr_4th/TRIP MACHINE CLIMAX.png"
+    },
+    {
+      "id": "b0QQ6OPD1dDqQ6D6IDQqlDd180Db609I",
+      "name": "TRIP MACHINE PhoeniX",
+      "artist": "DE-SIRE改",
+      "artist_translation": "DE-SIRE alterative",
+      "bpm": "80-160",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "challenge", "lvl": 10 }
+      ],
+      "remyLink": "https://remywiki.com/TRIP_MACHINE_PhoeniX",
+      "jacket": "banner/ddr_sn2/TRIP MACHINE PhoeniX.jpg",
+      "genre": "SUPERNOVA2 BEAT #2"
     },
     {
       "id": "POO9PlPq66OqIQO6Oq1i90D6Ill100il",
@@ -4946,6 +5920,26 @@
       "jacket": "banner/ddr_sn/TRUE♥LOVE.jpg"
     },
     {
+      "id": "ddD8OPQoIiQi0IbDOIIdQ6dDDbPQ9bIO",
+      "name": "Trust -DanceDanceRevolution mix-",
+      "artist": "Tatsh feat.ヨーコ",
+      "artist_translation": "Tatsh feat.Yoko",
+      "bpm": "164",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Trust_-DanceDanceRevolution_mix-",
+      "jacket": "banner/ddr_sn2/Trust -DanceDanceRevolution mix-.jpg",
+      "search_hint": "天元突破グレンラガン"
+    },
+    {
       "id": "doqDbod0d81qP6PoPiP8b0P00PD8oboD",
       "name": "Try 2 Luv. U",
       "artist": "S.F.M.P.",
@@ -5000,6 +5994,7 @@
       "name": "TwinBee (Generation X)",
       "artist": "FinalOffset",
       "bpm": "169",
+      "folder": "beatmaniaIII",
       "charts": [
         { "lvl": 1, "style": "single", "diffClass": "beginner" },
         { "lvl": 4, "style": "single", "diffClass": "basic" },
@@ -5012,6 +6007,25 @@
       "remyLink": "https://remywiki.com/Twin_Bee_~Generation_X~",
       "jacket": "banner/ddr_ext/TwinBee ~Generation X~.png",
       "genre": "EUROBEAT/ユーロビート"
+    },
+    {
+      "id": "cf8d37636c735214",
+      "name": "Two Months Off",
+      "artist": "TECHNO MASTERS",
+      "bpm": "140",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/Two_Months_Off",
+      "jacket": "banner/ddr_sn2/Two Months Off.jpg"
     },
     {
       "id": "99P8bDO1PqlddQqo81QOIPO60lPQqlO8",
@@ -5032,6 +6046,25 @@
       "jacket": "banner/ddr_sn/un deux trois.jpg"
     },
     {
+      "id": "bdf2b66e9f4dfb4d",
+      "name": "Unbelievable",
+      "artist": "EMF",
+      "bpm": "104",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 7 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/Unbelievable",
+      "jacket": "banner/ddr_sn2/Unbelievable.jpg"
+    },
+    {
       "id": "oiQliqIliq91Dl169ldqbb18OPblOb1i",
       "name": "Under the Sky",
       "artist": "南さやか(BeForU) with platoniX",
@@ -5050,6 +6083,44 @@
       "remyLink": "https://remywiki.com/Under_the_Sky",
       "jacket": "banner/ddr_sn/Under the Sky.jpg",
       "genre": "J-EUROTRANCE"
+    },
+    {
+      "id": "olQl6Qoi0IbobI980q9Q0QIo9qlbq1PO",
+      "name": "Unreal",
+      "artist": "Black Rose Garden",
+      "bpm": "90-180",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 5 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 6 },
+        { "style": "double", "diffClass": "difficult", "lvl": 8 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/Unreal",
+      "jacket": "banner/ddr_sn2/Unreal.jpg"
+    },
+    {
+      "id": "0b1660ibo0liI01ibOO6lD8olIb88qDi",
+      "name": "Uranus",
+      "artist": "Tatsh SN 2 Style",
+      "bpm": "81-162",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "single", "diffClass": "challenge", "lvl": 10 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "challenge", "lvl": 10 }
+      ],
+      "remyLink": "https://remywiki.com/Uranus",
+      "jacket": "banner/ddr_sn2/Uranus.jpg"
     },
     {
       "id": "Ilo6IboPOq8Q10qDOdDDoO6P989bPPi6",
@@ -5091,6 +6162,98 @@
       "jacket": "banner/ddr_ext/VANITY ANGEL.png"
     },
     {
+      "id": "o6I06bPq8dqIlllbQDPP8boqdq6iQ8Qb",
+      "name": "Vem brincar",
+      "artist": "Caldeira feat. Téka Penteriche",
+      "bpm": "135",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Vem_brincar",
+      "jacket": "banner/ddr_sn2/Vem brincar.jpg"
+    },
+    {
+      "id": "6bIODbPoIDlOdO66b1id0q68qdQilDd6",
+      "name": "Venus",
+      "artist": "Tatsh+RayZY",
+      "bpm": "195",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 7 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 7 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/Venus",
+      "jacket": "banner/ddr_sn2/Venus.jpg"
+    },
+    {
+      "id": "8idID0Pq0O68Qb0Q69P6IDldqI91qi1O",
+      "name": "volcano",
+      "artist": "Yasuhiro Abe",
+      "bpm": "240",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 2 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 6 },
+        { "style": "single", "diffClass": "expert", "lvl": 9 },
+        { "style": "double", "diffClass": "basic", "lvl": 4 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 9 }
+      ],
+      "remyLink": "https://remywiki.com/Volcano",
+      "jacket": "banner/ddr_sn2/volcano.jpg"
+    },
+    {
+      "id": "PqPPDibPdD8qd88D0d01dqo6918b0POD",
+      "name": "Votum stellarum -forest #25 DDR RMX-",
+      "artist": "iconoclasm",
+      "bpm": "140",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 2 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 2 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Votum_stellarum_-forest_25_DDR_RMX-",
+      "jacket": "banner/ddr_sn2/Votum_stellarum_-forest_25_DDR_RMX-.png",
+      "genre": "ANTHEM TRANCE REMIX/アンセムトランスREMIX"
+    },
+    {
+      "id": "419b81bf31bf52b6",
+      "name": "WAITING FOR TONIGHT",
+      "artist": "P.A.T",
+      "bpm": "125",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 4 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 7 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 6 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "flags": ["licensed"],
+      "remyLink": "https://remywiki.com/WAITING_FOR_TONIGHT",
+      "jacket": "banner/ddr_sn2/WAITING FOR TONIGHT.jpg"
+    },
+    {
       "id": "3eed928f9d51a579",
       "name": "WHAT A WONDERFUL WORLD",
       "artist": "BEATBOX vs. DJ MIKO",
@@ -5108,6 +6271,24 @@
       "flags": ["licensed"],
       "remyLink": "https://remywiki.com/WHAT_A_WONDERFUL_WORLD",
       "jacket": "banner/ddr_sn/WHAT A WONDERFUL WORLD.jpg"
+    },
+    {
+      "id": "dbq9dPPOQ60ibOol0I6b9iQol9lD669D",
+      "name": "Why not",
+      "artist": "Darwin",
+      "bpm": "175",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Why_not",
+      "jacket": "banner/ddr_sn2/Why not.jpg"
     },
     {
       "id": "01808Q1Q6lQQ1lP0qd80I0b0qqDd1OOP",
@@ -5483,6 +6664,25 @@
       "genre": "VISUAL/ビジュアル"
     },
     {
+      "id": "097c11525c651f5d",
+      "name": "木星～組曲「惑星」よリ",
+      "name_translation": "JUPITER: The Bringer of Jollity",
+      "artist": "PLEIADES PRODUCTION",
+      "bpm": "73-145",
+      "folder": "DDR SuperNOVA2",
+      "charts": [
+        { "style": "single", "diffClass": "beginner", "lvl": 1 },
+        { "style": "single", "diffClass": "basic", "lvl": 3 },
+        { "style": "single", "diffClass": "difficult", "lvl": 5 },
+        { "style": "single", "diffClass": "expert", "lvl": 8 },
+        { "style": "double", "diffClass": "basic", "lvl": 3 },
+        { "style": "double", "diffClass": "difficult", "lvl": 5 },
+        { "style": "double", "diffClass": "expert", "lvl": 8 }
+      ],
+      "remyLink": "https://remywiki.com/Mokusei_~kumikyoku_%22wakusei%22_yori",
+      "jacket": "banner/ddr_sn2/木星～組曲「惑星」よリ.jpg"
+    },
+    {
       "id": "911lId0IooIOq1oDPoQ0iQiDiOIbd6oo",
       "name": "桜",
       "name_translation": "SAKURA",
@@ -5493,12 +6693,56 @@
         { "lvl": 3, "style": "single", "diffClass": "beginner" },
         { "lvl": 5, "style": "single", "diffClass": "basic" },
         { "lvl": 8, "style": "single", "diffClass": "difficult" },
-        { "lvl": 9, "style": "single", "diffClass": "expert" },
-        { "lvl": 8, "style": "single", "diffClass": "challenge" },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 10,
+          "flags": ["unavailableOnNOVA2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 9,
+          "flags": ["unavailableOnNOVA"]
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 9,
+          "flags": ["unavailableOnNOVA2"]
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 8,
+          "flags": ["unavailableOnNOVA"]
+        },
         { "lvl": 6, "style": "double", "diffClass": "basic" },
         { "lvl": 8, "style": "double", "diffClass": "difficult" },
-        { "lvl": 9, "style": "double", "diffClass": "expert" },
-        { "lvl": 10, "style": "double", "diffClass": "challenge" }
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 10,
+          "flags": ["unavailableOnNOVA2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 9,
+          "flags": ["unavailableOnNOVA"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 9,
+          "flags": ["unavailableOnNOVA2"]
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 10,
+          "flags": ["unavailableOnNOVA"]
+        }
       ],
       "remyLink": "https://remywiki.com/Sakura",
       "jacket": "banner/ddr_ext/SAKURA.png",
