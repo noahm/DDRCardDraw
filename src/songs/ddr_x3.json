@@ -58,6 +58,8 @@
       "extraOnly": "Extra Stage Only",
       "shock": "Shock Charts",
       "licensed": "Licensed",
+      "unavailableOnX2": "Unavailable on DDR X2",
+      "unavailableOnX3": "Unavailable on DDR X3",
       "$abbr": {
         "beginner": "Beg",
         "basic": "Bas",
@@ -78,8 +80,10 @@
       "maxScoreFormat": "EX: {maxScore}",
       "unlock": "解禁が必要な楽曲/譜面",
       "extraOnly": "EXTRA STAGE限定",
-      "licensed": "版権曲",
       "shock": "ショックアロー譜面",
+      "licensed": "版権曲",
+      "unavailableOnX2": "DDR X2に未収録",
+      "unavailableOnX3": "DDR X3に未収録",
       "$abbr": {
         "beginner": "Beg",
         "basic": "Bas",
