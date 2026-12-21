@@ -26,11 +26,9 @@ export function EmptyState(props: Props) {
         gap="xs"
         maw="28em"
       >
-        <Title order={4} c="dimmed">
-          {props.title}
-        </Title>
+        <Title order={2}>{props.title}</Title>
         {props.description && (
-          <Text c="dimmed" ta={layout === "vertical" ? "center" : "left"}>
+          <Text size="md" ta={layout === "vertical" ? "center" : "left"}>
             {props.description}
           </Text>
         )}

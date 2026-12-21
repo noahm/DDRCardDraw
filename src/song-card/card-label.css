@@ -14,6 +14,10 @@
 /* white outline keeps the tag readable on top of any jacket art. the radius
    comes from the pill itself, so the outline always follows its shape */
 .pill {
+  /* taller than Pill's fixed height, for the roomier tag Blueprint drew.
+     Kept a fixed height: with height: auto the pill stops shrinking to its
+     content and fills the card's width */
+  height: calc(var(--pill-height) + 8px);
   border: 2px solid var(--mantine-color-white);
   font-weight: 600;
   vertical-align: middle;

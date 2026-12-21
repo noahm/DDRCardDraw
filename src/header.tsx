@@ -82,7 +82,11 @@ export function HamburgerMenu() {
 
   return (
     <>
-      <Modal opened={aboutOpen} onClose={() => setAboutOpen(false)}>
+      <Modal
+        opened={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        title={t("credits")}
+      >
         <About />
       </Modal>
       <DiagnosticsDialog

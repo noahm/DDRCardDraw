@@ -38,7 +38,18 @@ export function DrawingList(props: { introString?: React.ReactNode }) {
           title="DDR Tools"
           description={props.introString || t("hero.description")}
           action={
-            <Alert color="orange" icon={<IconAlertTriangle />}>
+            // a footnote to the description above, so it's set smaller and in
+            // the warning's own orange rather than full-strength body text
+            <Alert
+              color="orange"
+              icon={<IconAlertTriangle />}
+              styles={{
+                message: {
+                  color: "var(--mantine-color-orange-light-color)",
+                  fontSize: "var(--mantine-font-size-xs)",
+                },
+              }}
+            >
               <FormattedMessage id="hero.callout" />
             </Alert>
           }

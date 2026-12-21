@@ -2,11 +2,11 @@ import classNames from "classnames";
 import { Pill } from "@mantine/core";
 import styles from "./card-label.css";
 import {
-  IconArrowsSplit,
-  IconBan,
-  IconLock,
-  IconCrown,
-  IconScribble,
+  IconCornerDownRight,
+  IconCrownFilled,
+  IconForbid2Filled,
+  IconLockFilled,
+  IconPencilFilled,
 } from "@tabler/icons-react";
 import { usePlayerLabelForId } from "./use-player-label";
 
@@ -42,15 +42,17 @@ function getColor(type: LabelType) {
 function LabelIcon({ type, ...props }: { type: LabelType; size?: number }) {
   switch (type) {
     case LabelType.Pocket:
-      return <IconArrowsSplit {...props} />;
+      // the one label without a filled Tabler icon; a heavy stroke keeps it
+      // the same weight as the others
+      return <IconCornerDownRight stroke={3} {...props} />;
     case LabelType.Ban:
-      return <IconBan {...props} />;
+      return <IconForbid2Filled {...props} />;
     case LabelType.Protect:
-      return <IconLock {...props} />;
+      return <IconLockFilled {...props} />;
     case LabelType.Winner:
-      return <IconCrown {...props} />;
+      return <IconCrownFilled {...props} />;
     case LabelType.FreePick:
-      return <IconScribble {...props} />;
+      return <IconPencilFilled {...props} />;
   }
 }
 
@@ -67,8 +69,18 @@ export function CardLabel({ playerId, type, onRemove }: Props) {
       <Pill
         size="lg"
         radius="sm"
-        bg={`var(--mantine-color-${color}-filled)`}
-        c="var(--mantine-color-white)"
+        // Blueprint drew its warning-orange tags light with dark text, and
+        // every other intent dark with white text
+        bg={
+          type === LabelType.Winner
+            ? "var(--mantine-color-orange-3)"
+            : `var(--mantine-color-${color}-filled)`
+        }
+        c={
+          type === LabelType.Winner
+            ? "var(--mantine-color-dark-8)"
+            : "var(--mantine-color-white)"
+        }
         classNames={{
           root: styles.pill,
           label: styles.pillLabel,
@@ -86,7 +98,7 @@ export function CardLabel({ playerId, type, onRemove }: Props) {
           "aria-label": `Remove ${label}`,
         }}
       >
-        <LabelIcon type={type} size={14} />
+        <LabelIcon type={type} size={18} />
         {label}
       </Pill>
     </div>
