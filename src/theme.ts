@@ -117,9 +117,12 @@ export const theme = createTheme({
   primaryShade: 6,
   colors: { blue, green, orange, red, dark },
   components: {
-    // dialog titles were semibold under Blueprint; the regular weight
-    // `fontWeights.medium` now gives them reads as body text
-    Modal: Modal.extend({ styles: { title: { fontWeight: 600 } } }),
+    // Blueprint centered its dialogs, and set their titles semibold; the
+    // regular weight `fontWeights.medium` now gives them reads as body text
+    Modal: Modal.extend({
+      defaultProps: { centered: true },
+      styles: { title: { fontWeight: 600 } },
+    }),
     // help text under its field, where Blueprint's FormGroup put it
     InputWrapper: InputWrapper.extend({
       defaultProps: {
