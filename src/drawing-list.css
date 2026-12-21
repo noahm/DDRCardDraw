@@ -31,3 +31,15 @@
   opacity: 0.35;
   filter: grayscale(1);
 }
+
+/* the splash's warning is a footnote to its description, so it's set smaller
+   and in the warning's own orange (Blueprint's orange2, orange5 at night)
+   rather than full-strength body text */
+.heroCallout {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-orange-7);
+}
+
+:global([data-mantine-color-scheme="dark"]) .heroCallout {
+  color: var(--mantine-color-orange-3);
+}
