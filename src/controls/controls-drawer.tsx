@@ -250,7 +250,6 @@ function GeneralSettings() {
           value={chartCount}
           min={playerPicks ? 0 : 1}
           clampBehavior="blur"
-          hideControls
           onChange={(next) => {
             const chartCount = typeof next === "string" ? parseInt(next) : next;
             if (!isNaN(chartCount)) {
@@ -267,7 +266,6 @@ function GeneralSettings() {
           value={playerPicks}
           min={chartCount ? 0 : 1}
           clampBehavior="blur"
-          hideControls
           onChange={(next) => {
             const playerPicks =
               typeof next === "string" ? parseInt(next) : next;

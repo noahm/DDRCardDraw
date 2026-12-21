@@ -170,7 +170,6 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
       <NumberInput
         className={styles.narrow}
         inputMode="numeric"
-        hideControls
         disabled={!bucketCount}
         value={bucketCount || Math.floor(high - low + 1)}
         min={2}
@@ -188,7 +187,6 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
         >
           <NumberInput
             inputMode="numeric"
-            hideControls
             name={`weight-${printGroup(group, useGranularLevels ? gameData?.meta.granularTierResolution : undefined)}`}
             value={weights[idx] || ""}
             min={0}

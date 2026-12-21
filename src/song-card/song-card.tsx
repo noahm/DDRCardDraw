@@ -315,6 +315,7 @@ export function SongCardBase(props: Props) {
               }
             }}
             position="top"
+            withArrow
           >
             <Menu.Target>
               <div>
