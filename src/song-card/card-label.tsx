@@ -33,7 +33,7 @@ function getColor(type: LabelType) {
     case LabelType.Protect:
       return "green";
     case LabelType.Winner:
-      return "yellow";
+      return "orange";
     case LabelType.FreePick:
       return "gray";
   }
@@ -65,7 +65,8 @@ export function CardLabel({ playerId, type, onRemove }: Props) {
   return (
     <div className={rootClassname}>
       <Pill
-        size="md"
+        size="lg"
+        radius="sm"
         bg={`var(--mantine-color-${color}-filled)`}
         c="var(--mantine-color-white)"
         classNames={{

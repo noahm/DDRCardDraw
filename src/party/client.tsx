@@ -114,7 +114,7 @@ export function PartySocketManager(props: {
               <Button
                 size="compact-sm"
                 variant="white"
-                color={intent === "warning" ? "yellow" : "red"}
+                color={intent === "warning" ? "orange" : "red"}
                 leftSection={<IconActivityHeartbeat size={14} />}
                 onClick={() => {
                   if (opts.ongoing) {

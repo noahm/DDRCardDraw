@@ -14,7 +14,7 @@ export type Intent = "success" | "warning" | "danger";
 
 const intentColors: Record<Intent, string> = {
   success: "green",
-  warning: "yellow",
+  warning: "orange",
   danger: "red",
 };
 

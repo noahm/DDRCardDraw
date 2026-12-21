@@ -376,10 +376,10 @@ export function DrawingActions() {
                     <Tabs.Tab value="scores">Scores</Tabs.Tab>
                     <Tabs.Tab value="standings">Standings</Tabs.Tab>
                   </Tabs.List>
-                  <Tabs.Panel value="scores" pt="sm">
+                  <Tabs.Panel value="scores">
                     <ScoreEditor meta={drawingMeta} />
                   </Tabs.Panel>
-                  <Tabs.Panel value="standings" pt="sm">
+                  <Tabs.Panel value="standings">
                     <StandingsTable meta={drawingMeta} />
                   </Tabs.Panel>
                 </Tabs>

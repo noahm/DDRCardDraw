@@ -24,7 +24,7 @@ export function PiuTourneyGated(props: { children: ReactNode }) {
 
   if (!piuClient) {
     return (
-      <Alert color="yellow">
+      <Alert color="orange">
         {t(
           "piuTourney.notConfigured",
           undefined,

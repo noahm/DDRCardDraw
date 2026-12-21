@@ -125,7 +125,7 @@ export function DrawDialog(props: Props) {
       {/* keepMounted={false} is what keeps the tourney maker chunk from being
           fetched just for having the dialog on screen */}
       <Tabs defaultValue="custom" keepMounted={false}>
-        <Tabs.List mb="sm">
+        <Tabs.List>
           <Tabs.Tab value="custom">custom draw</Tabs.Tab>
           {appMode === "event" && (
             <Tabs.Tab value="startgg-versus">start.gg (h2h)</Tabs.Tab>

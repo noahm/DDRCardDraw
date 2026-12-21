@@ -38,7 +38,7 @@ export function DrawingList(props: { introString?: React.ReactNode }) {
           title="DDR Tools"
           description={props.introString || t("hero.description")}
           action={
-            <Alert color="yellow" icon={<IconAlertTriangle />}>
+            <Alert color="orange" icon={<IconAlertTriangle />}>
               <FormattedMessage id="hero.callout" />
             </Alert>
           }

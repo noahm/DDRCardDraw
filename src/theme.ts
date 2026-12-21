@@ -1,7 +1,9 @@
 import {
   createTheme,
+  InputWrapper,
   Modal,
   rem,
+  Tabs,
   type MantineColorsTuple,
 } from "@mantine/core";
 
@@ -42,6 +44,21 @@ const green: MantineColorsTuple = [
   "#1c6e42",
   "#165a36",
   "#0f3f26",
+];
+
+// Blueprint orange1-5, the warning intent: Blueprint warned in orange, where
+// Mantine's examples reach for yellow
+const orange: MantineColorsTuple = [
+  "#fff4e8",
+  "#ffe4c7",
+  "#fdcd96",
+  "#fbb360",
+  "#f3a64d",
+  "#ec9a3c",
+  "#c87619",
+  "#935610",
+  "#77450d",
+  "#4a2b08",
 ];
 
 // Blueprint red1-5, the danger intent
@@ -98,10 +115,20 @@ export const theme = createTheme({
   primaryColor: "blue",
   // Blueprint used the same shade of an intent in both themes
   primaryShade: 6,
-  colors: { blue, green, red, dark },
+  colors: { blue, green, orange, red, dark },
   components: {
     // dialog titles were semibold under Blueprint; the regular weight
     // `fontWeights.medium` now gives them reads as body text
     Modal: Modal.extend({ styles: { title: { fontWeight: 600 } } }),
+    // help text under its field, where Blueprint's FormGroup put it
+    InputWrapper: InputWrapper.extend({
+      defaultProps: {
+        inputWrapperOrder: ["label", "input", "description", "error"],
+      },
+    }),
+    // Blueprint set every tab panel a little way below its tabs
+    Tabs: Tabs.extend({
+      styles: { panel: { paddingTop: "var(--mantine-spacing-lg)" } },
+    }),
   },
 });

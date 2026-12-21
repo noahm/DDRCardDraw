@@ -11,7 +11,7 @@ import { useAppState } from "../state/store";
 import { SongCard } from "../song-card";
 import styles from "../drawing-list.css";
 import { EligibleChart } from "../models/Drawing";
-import { Button, Divider, Loader } from "@mantine/core";
+import { Box, Button, Divider, Loader } from "@mantine/core";
 import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useAtom } from "jotai";
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
@@ -30,7 +30,9 @@ function songKeyFromChart(chart: EligibleChart) {
 export default function EligibleChartsView() {
   const [configId, setConfigId] = useState<string | null>(null);
   const selector = (
-    <ConfigSelect onChange={setConfigId} selectedId={configId} />
+    <Box px="md" maw="28em">
+      <ConfigSelect onChange={setConfigId} selectedId={configId} />
+    </Box>
   );
 
   if (!configId) {

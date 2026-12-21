@@ -263,13 +263,13 @@ export default function SmxScoreImport({
         </Alert>
       )}
       {noSmxCharts && (
-        <Alert color="yellow" title="Nothing to look up" mb="sm">
+        <Alert color="orange" title="Nothing to look up" mb="sm">
           None of the charts in this set carry an SMX song id, so there's
           nothing to match plays against.
         </Alert>
       )}
       {!!unresolved.length && (
-        <Alert color="yellow" title="Some charts can't be matched" mb="sm">
+        <Alert color="orange" title="Some charts can't be matched" mb="sm">
           The score feed carries nothing for{" "}
           {unresolved
             .map((t) => `${t.chart.name} (${t.chart.diffAbbr})`)
@@ -398,7 +398,7 @@ function PlayRow({
         {isOverwritten && (
           <Badge
             variant="light"
-            color="yellow"
+            color="orange"
             className={styles.supersededTag}
           >
             superseded
