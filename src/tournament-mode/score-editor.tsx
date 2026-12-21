@@ -10,6 +10,7 @@ import { useState } from "react";
 import { inferShortname } from "../controls/player-names";
 import { useDispatch } from "react-redux";
 import { drawingsSlice } from "../state/drawings.slice";
+import styles from "./score-editor.css";
 
 type Comparator = (a: number | undefined, b: number | undefined) => number;
 
@@ -23,13 +24,16 @@ function SortableColumnHeader(props: {
 }) {
   return (
     <Group gap={4} wrap="nowrap" justify="space-between">
-      <span>{props.name}</span>
+      <span className={styles.songName} title={props.name}>
+        {props.name}
+      </span>
       <Menu position="bottom-end">
         <Menu.Target>
           <ActionIcon
             variant="subtle"
             color="gray"
             size="xs"
+            className={styles.sortButton}
             aria-label={`Sort by ${props.name}`}
           >
             <IconCaretDown size={14} />
@@ -63,7 +67,11 @@ function EditableScoreCell(props: {
     <TextInput
       variant="unstyled"
       size="xs"
-      styles={{ input: { textAlign: "right" } }}
+      classNames={{
+        root: styles.scoreRoot,
+        wrapper: styles.scoreWrapper,
+        input: styles.scoreInput,
+      }}
       value={draft ?? props.value ?? ""}
       inputMode="numeric"
       onChange={(e) => setDraft(e.currentTarget.value)}
@@ -138,12 +146,18 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
   });
 
   return (
-    <Table withTableBorder withColumnBorders>
+    <Table
+      withTableBorder
+      withColumnBorders
+      verticalSpacing={4}
+      horizontalSpacing="xs"
+      className={styles.grid}
+    >
       <Table.Thead>
         <Table.Tr>
           <Table.Th>Player</Table.Th>
           {chartColumns.map((col) => (
-            <Table.Th key={col.chartId} miw={100}>
+            <Table.Th key={col.chartId} miw={110}>
               <SortableColumnHeader
                 name={col.songName}
                 onSort={(comparator) => sortPlayers(col.chartId, comparator)}
@@ -155,9 +169,11 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
       <Table.Tbody>
         {playerOrderMap.map((playerIdx) => (
           <Table.Tr key={players[playerIdx].id}>
-            <Table.Td>{inferShortname(players[playerIdx].name)}</Table.Td>
+            <Table.Td className={styles.player}>
+              {inferShortname(players[playerIdx].name)}
+            </Table.Td>
             {chartColumns.map((col) => (
-              <Table.Td key={col.chartId} p={0}>
+              <Table.Td key={col.chartId} className={styles.cell}>
                 <EditableScoreCell
                   value={getPlayerScore(
                     playerIdx,

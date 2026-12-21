@@ -1,4 +1,9 @@
-import { createTheme, rem, type MantineColorsTuple } from "@mantine/core";
+import {
+  createTheme,
+  Modal,
+  rem,
+  type MantineColorsTuple,
+} from "@mantine/core";
 
 /*
  * A light pass over Mantine's defaults toward the Blueprint look this app wore
@@ -94,4 +99,9 @@ export const theme = createTheme({
   // Blueprint used the same shade of an intent in both themes
   primaryShade: 6,
   colors: { blue, green, red, dark },
+  components: {
+    // dialog titles were semibold under Blueprint; the regular weight
+    // `fontWeights.medium` now gives them reads as body text
+    Modal: Modal.extend({ styles: { title: { fontWeight: 600 } } }),
+  },
 });

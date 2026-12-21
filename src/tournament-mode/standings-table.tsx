@@ -40,33 +40,33 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
 
   return (
     <div className={styles.standings}>
-      <Table striped verticalSpacing={4}>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Player</th>
+      <Table striped verticalSpacing={6} horizontalSpacing="sm">
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>#</Table.Th>
+            <Table.Th>Player</Table.Th>
             {playedCharts.map(({ id, chart, pickedBy }) => (
-              <th key={id} className={styles.songHeading}>
+              <Table.Th key={id} className={styles.songHeading}>
                 {chart.nameTranslation || chart.name}
                 {pickedBy && nameOf.has(pickedBy) && (
                   <span className={styles.picker}>
                     {nameOf.get(pickedBy)}'s pick
                   </span>
                 )}
-              </th>
+              </Table.Th>
             ))}
-            <th className={styles.numeric}>Points</th>
-          </tr>
-        </thead>
-        <tbody>
+            <Table.Th className={styles.numeric}>Points</Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
           {rows.map((row) => (
-            <tr key={row.player.id}>
-              <td className={styles.rank}>{row.place}</td>
-              <td>{row.name}</td>
+            <Table.Tr key={row.player.id}>
+              <Table.Td className={styles.rank}>{row.place}</Table.Td>
+              <Table.Td>{row.name}</Table.Td>
               {playedCharts.map(({ id }) => {
                 const result = row.results[id];
                 return (
-                  <td key={id} className={styles.numeric}>
+                  <Table.Td key={id} className={styles.numeric}>
                     {result ? (
                       <>
                         <span className={styles.score}>
@@ -75,6 +75,9 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
                         <Badge
                           variant="light"
                           color={result.points ? "green" : "gray"}
+                          radius="sm"
+                          size="sm"
+                          className={styles.points}
                         >
                           {result.points}
                         </Badge>
@@ -82,15 +85,15 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
                     ) : (
                       <span className={styles.unplayed}>—</span>
                     )}
-                  </td>
+                  </Table.Td>
                 );
               })}
-              <td className={`${styles.numeric} ${styles.total}`}>
+              <Table.Td className={`${styles.numeric} ${styles.total}`}>
                 {row.totalPoints}
-              </td>
-            </tr>
+              </Table.Td>
+            </Table.Tr>
           ))}
-        </tbody>
+        </Table.Tbody>
       </Table>
       <p className={styles.payout}>
         paying {pointsPerPlace.join(", ")} by place
