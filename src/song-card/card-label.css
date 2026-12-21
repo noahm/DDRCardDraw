@@ -19,7 +19,8 @@
      content and fills the card's width */
   height: calc(var(--pill-height) + 8px);
   border: 2px solid var(--mantine-color-white);
-  font-weight: 600;
+  /* the card font is already heavy; Blueprint's tags used its regular weight */
+  font-weight: 400;
   vertical-align: middle;
 }
 

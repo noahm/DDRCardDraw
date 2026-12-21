@@ -6,7 +6,7 @@ import {
 } from "@tabler/icons-react";
 import { useDrawing } from "../drawing-context";
 import { type Drawing, scoreableCharts } from "../models/Drawing";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { inferShortname } from "../controls/player-names";
 import { useDispatch } from "react-redux";
 import { drawingsSlice } from "../state/drawings.slice";
@@ -58,11 +58,42 @@ function SortableColumnHeader(props: {
   );
 }
 
+/**
+ * The cell `step` places from `from` in entry order: down a chart's column,
+ * then on to the top of the next chart's, which is the order scores come in
+ * as each player finishes a song. Null past either end of the grid.
+ */
+function cellAfter(from: HTMLInputElement, step: 1 | -1) {
+  const table = from.closest("table");
+  if (!table) return null;
+  const rows = Number(table.dataset.rows);
+  const cols = Number(table.dataset.cols);
+  const idx = Number(from.dataset.col) * rows + Number(from.dataset.row) + step;
+  if (idx < 0 || idx >= rows * cols) return null;
+  return table.querySelector<HTMLInputElement>(
+    `input[data-row="${idx % rows}"][data-col="${Math.floor(idx / rows)}"]`,
+  );
+}
+
 function EditableScoreCell(props: {
   value: string | undefined;
+  /** display position, for keyboard navigation between cells */
+  row: number;
+  col: number;
   onConfirm(value: string): void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
+  // a click focuses the cell and then places the caret on mouseup, which
+  // would undo the select-all from focusing; skip that one mouseup
+  const keepSelection = useRef(false);
+
+  function confirm() {
+    if (draft !== null) {
+      props.onConfirm(draft);
+      setDraft(null);
+    }
+  }
+
   return (
     <TextInput
       variant="unstyled"
@@ -72,18 +103,55 @@ function EditableScoreCell(props: {
         wrapper: styles.scoreWrapper,
         input: styles.scoreInput,
       }}
+      data-row={props.row}
+      data-col={props.col}
+      // the dialog closes on Escape from a window listener that runs before
+      // anything here can stop it, unless the key comes from an element marked
+      // like this; marked only mid-edit, so Escape from a saved cell still
+      // closes the dialog
+      data-mantine-stop-propagation={draft !== null ? "true" : undefined}
       value={draft ?? props.value ?? ""}
       inputMode="numeric"
       onChange={(e) => setDraft(e.currentTarget.value)}
-      onBlur={() => {
-        if (draft !== null) {
-          props.onConfirm(draft);
-          setDraft(null);
+      // the whole score is selected on the way in, so typing replaces it
+      // rather than adding digits to it
+      onFocus={(e) => {
+        e.currentTarget.select();
+        keepSelection.current = true;
+      }}
+      onMouseUp={(e) => {
+        if (keepSelection.current) {
+          e.preventDefault();
+          keepSelection.current = false;
         }
       }}
+      // moving to another cell blurs this one, which saves it
+      onBlur={confirm}
       onKeyDown={(e) => {
+        keepSelection.current = false;
+        const input = e.currentTarget;
         if (e.key === "Enter") {
-          e.currentTarget.blur();
+          e.preventDefault();
+          const next = cellAfter(input, e.shiftKey ? -1 : 1);
+          if (next) {
+            next.focus();
+          } else {
+            // the last cell (or first, going back) saves and stays put
+            confirm();
+            requestAnimationFrame(() => input.select());
+          }
+        } else if (e.key === "Tab") {
+          // past either end, Tab leaves the table as it normally would
+          const next = cellAfter(input, e.shiftKey ? -1 : 1);
+          if (next) {
+            e.preventDefault();
+            next.focus();
+          }
+        } else if (e.key === "Escape" && draft !== null) {
+          // cancels the edit, rather than closing the dialog around it
+          e.preventDefault();
+          setDraft(null);
+          requestAnimationFrame(() => input.select());
         }
       }}
     />
@@ -152,6 +220,8 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
       verticalSpacing={4}
       horizontalSpacing="xs"
       className={styles.grid}
+      data-rows={playerOrderMap.length}
+      data-cols={chartColumns.length}
     >
       <Table.Thead>
         <Table.Tr>
@@ -167,14 +237,16 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
-        {playerOrderMap.map((playerIdx) => (
+        {playerOrderMap.map((playerIdx, rowIdx) => (
           <Table.Tr key={players[playerIdx].id}>
             <Table.Td className={styles.player}>
               {inferShortname(players[playerIdx].name)}
             </Table.Td>
-            {chartColumns.map((col) => (
+            {chartColumns.map((col, colIdx) => (
               <Table.Td key={col.chartId} className={styles.cell}>
                 <EditableScoreCell
+                  row={rowIdx}
+                  col={colIdx}
                   value={getPlayerScore(
                     playerIdx,
                     col.chartId,
