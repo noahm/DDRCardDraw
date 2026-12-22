@@ -18619,7 +18619,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 16,
-          "flags": ["unlock"]
+          "flags": ["unlock"],
+          "maxScore": 1746
         }
       ],
       "jacket": "ddr_world/Dozen Flower.jpg",
@@ -29821,7 +29822,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 15,
-          "flags": ["unlock"]
+          "flags": ["unlock"],
+          "maxScore": 1743
         }
       ],
       "jacket": "ddr_world/Heavy Rain.jpg",
@@ -46393,7 +46395,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 17,
-          "flags": ["unlock"]
+          "flags": ["unlock"],
+          "maxScore": 2385
         }
       ],
       "jacket": "ddr_world/Origin Pulsation.jpg",
@@ -64071,7 +64074,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 16,
-          "flags": ["unlock"]
+          "flags": ["unlock"],
+          "maxScore": 2055
         }
       ],
       "jacket": "ddr_world/Sweetin' Fruity.jpg",
@@ -65346,7 +65350,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 15,
-          "flags": ["shock", "unlock"]
+          "flags": ["shock", "unlock"],
+          "maxScore": 1800
         }
       ],
       "jacket": "ddr_world/The 88's Instigation.jpg",

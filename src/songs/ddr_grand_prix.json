@@ -17119,7 +17119,8 @@
         {
           "style": "double",
           "diffClass": "challenge",
-          "lvl": 16
+          "lvl": 16,
+          "maxScore": 1746
         }
       ],
       "flags": ["grandPrixPack"],
@@ -27197,7 +27198,8 @@
         {
           "style": "double",
           "diffClass": "challenge",
-          "lvl": 15
+          "lvl": 15,
+          "maxScore": 1743
         }
       ],
       "flags": ["grandPrixPack"],
@@ -42289,7 +42291,8 @@
         {
           "style": "double",
           "diffClass": "challenge",
-          "lvl": 17
+          "lvl": 17,
+          "maxScore": 2385
         }
       ],
       "flags": ["grandPrixPack"],
@@ -58031,7 +58034,8 @@
         {
           "style": "double",
           "diffClass": "challenge",
-          "lvl": 16
+          "lvl": 16,
+          "maxScore": 2055
         }
       ],
       "flags": ["grandPrixPack"],
@@ -59249,7 +59253,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 15,
-          "flags": ["shock"]
+          "flags": ["shock"],
+          "maxScore": 1800
         }
       ],
       "flags": ["grandPrixPack"],
