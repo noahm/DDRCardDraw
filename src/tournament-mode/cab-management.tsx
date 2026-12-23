@@ -20,8 +20,6 @@ import {
   IconCircleMinus,
 } from "@tabler/icons-react";
 import { detectedLanguage } from "../utils";
-import { useSetAtom } from "jotai";
-import { mainTabAtom } from "./main-view";
 import { drawingsSlice } from "../state/drawings.slice";
 import { playerDisplayName } from "../models/Drawing";
 import { useHref, useNavigate } from "react-router-dom";
@@ -180,7 +178,6 @@ function CurrentMatch(props: { cab: CabInfo }) {
       props.cab.activeMatch,
     );
   });
-  const setMainTab = useSetAtom(mainTabAtom);
 
   const scrollToDrawing = useCallback(() => {
     if (!drawing) {
@@ -196,10 +193,9 @@ function CurrentMatch(props: { cab: CabInfo }) {
     if (priorFocus) {
       delete priorFocus.dataset.focused;
     }
-    setMainTab("drawings");
     el.scrollIntoView({ behavior: "smooth" });
     el.dataset.focused = "";
-  }, [drawing, setMainTab]);
+  }, [drawing]);
 
   if (!drawing) {
     return <p>No match</p>;

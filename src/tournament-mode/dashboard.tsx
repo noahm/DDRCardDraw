@@ -36,7 +36,9 @@ import { Section } from "../common-components/section";
 import styles from "./dashboard.css";
 import { useInObs, useTheme } from "../theme-toggle";
 import { useHref } from "react-router-dom";
+import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
+import { BackLink } from "../settings/back-link";
 import ReactCodeMirror from "@uiw/react-codemirror";
 
 export function Dashboard() {
@@ -44,11 +46,13 @@ export function Dashboard() {
   const [currentEdit, setCurrentEdit] = useState<string | null>(null);
   const labels = useAppState((s) => s.event.obsLabels);
   const isObs = useInObs();
+  const basePath = useAppBasePath();
   const dispatch = useAppDispatch();
 
   return (
     <>
       <div className={styles.container}>
+        {!isObs && <BackLink to={basePath}>{t("nav.draws")}</BackLink>}
         {!isObs && (
           <p>
             <em>

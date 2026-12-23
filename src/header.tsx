@@ -4,15 +4,13 @@ import {
   IconInfoCircle,
   IconMenu2,
   IconHelp,
-  IconAdjustments,
   IconActivityHeartbeat,
-  IconFileImport,
 } from "@tabler/icons-react";
 import { JSX, useCallback, useState } from "react";
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom } from "jotai";
 import { About } from "./about";
-import { customDataDialogOpen } from "./state/game-data.atoms";
 import { HeaderControls } from "./controls";
+import { useAppBasePath } from "./hooks/useAppBasePath";
 import { useIntl } from "./hooks/useIntl";
 import { LastUpdate } from "./last-update";
 import { ThemeToggle, useInObs } from "./theme-toggle";
@@ -20,7 +18,7 @@ import { useAppDispatch, useAppState } from "./state/store";
 import { drawingsSlice } from "./state/drawings.slice";
 import { EventModeGated } from "./common-components/app-mode";
 import { HeaderBar } from "./common-components/header-bar";
-import { useNavigate, useHref } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { DiagnosticsDialog } from "./party/diagnostics-dialog";
 import { diagnosticsDialogOpen } from "./party/diagnostics.atoms";
 import { useRoomName } from "./hooks/useRoomName";
@@ -46,18 +44,7 @@ export function Header({
         <>
           <HamburgerMenu />
           <Divider orientation="vertical" />
-          {heading || (
-            <Text fw={600} component="span" style={{ whiteSpace: "nowrap" }}>
-              Event Mode{" "}
-              <small>
-                <em>
-                  <EventModeGated fallback="Classic Variant Alpha">
-                    Alpha Preview
-                  </EventModeGated>
-                </em>
-              </small>
-            </Text>
-          )}
+          {heading || <HomeLink />}
         </>
       }
       right={controls || <HeaderControls />}
@@ -65,14 +52,30 @@ export function Header({
   );
 }
 
+/** the app's name, which leads back to the draws from anywhere */
+function HomeLink() {
+  return (
+    <Text
+      component={Link}
+      to={useAppBasePath()}
+      fw={600}
+      c="inherit"
+      style={{ whiteSpace: "nowrap" }}
+    >
+      <EventModeGated fallback="Classic">Event Mode</EventModeGated>
+      <Text span inherit fz="smaller" fs="italic" visibleFrom="xs">
+        {" "}
+        <EventModeGated fallback="Variant Alpha">Alpha Preview</EventModeGated>
+      </Text>
+    </Text>
+  );
+}
+
 export function HamburgerMenu() {
   const [aboutOpen, setAboutOpen] = useState(false);
-  const openCustomDataDialog = useSetAtom(customDataDialogOpen);
   const [diagnosticsOpen, setDiagnosticsOpen] = useAtom(diagnosticsDialogOpen);
   const roomName = useRoomName();
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-  const dashHref = useHref("dash", { relative: "route" });
   const clearDrawings = useCallback(
     () => dispatch(drawingsSlice.actions.clearDrawings()),
     [dispatch],
@@ -107,17 +110,6 @@ export function HamburgerMenu() {
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item
-            leftSection={<IconAdjustments size={16} />}
-            component="a"
-            href={dashHref}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("dash");
-            }}
-          >
-            Stream Dashboard
-          </Menu.Item>
-          <Menu.Item
             leftSection={<IconTrash size={16} />}
             onClick={clearDrawings}
             disabled={!haveDrawings}
@@ -133,12 +125,6 @@ export function HamburgerMenu() {
               {t("party.diagnostics.menuItem")}
             </Menu.Item>
           </EventModeGated>
-          <Menu.Item
-            leftSection={<IconFileImport size={16} />}
-            onClick={() => openCustomDataDialog(true)}
-          >
-            {t("createCustomData")}
-          </Menu.Item>
           <Menu.Item
             leftSection={<IconInfoCircle size={16} />}
             onClick={() => setAboutOpen(true)}

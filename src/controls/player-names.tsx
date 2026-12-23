@@ -19,14 +19,13 @@ export function PlayerNamesControls() {
   const eventSlug = useAtomValue(startggEventSlug);
   // Accordion.Panel keeps its children mounted once rendered, so gate the
   // tourney maker on the section actually being opened rather than let it
-  // pull down the supabase chunk for anyone who visits this tab.
+  // pull down the supabase chunk for anyone who visits this page.
   const [openSection, setOpenSection] = useState<string | null>(
     !apiKey || !eventSlug ? "creds" : null,
   );
   return (
     <Accordion
       variant="contained"
-      m="md"
       value={openSection}
       onChange={setOpenSection}
       style={{ maxWidth: "50em" }}

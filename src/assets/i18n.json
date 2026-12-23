@@ -76,6 +76,21 @@
       "copy": "Copy Name and Difficulty",
       "redraw": "Redraw this chart"
     },
+    "nav": {
+      "draws": "Draws"
+    },
+    "settings": {
+      "configs": "Draw configs",
+      "eventRules": "Event rules",
+      "integrations": "Integrations",
+      "integrationsHint": "Where to find brackets to draw for. These stay in this browser, so everyone who draws from a bracket needs to set them up.",
+      "streamDashboard": "Stream dashboard",
+      "copyDockUrl": "Copy dashboard URL for an OBS dock",
+      "dockUrlCopied": "Copied dashboard URL to clipboard",
+      "eligibleCharts": "Eligible charts",
+      "eligibleChartsCount": "Eligible charts ({count, number})",
+      "configMissing": "This config doesn't exist. It may have been deleted."
+    },
     "controls": {
       "drawerTitle": "Settings",
       "save": "Save",
@@ -125,7 +140,6 @@
       "eventSettingsHint": "These apply to the whole event, whichever config a draw used, and everyone connected sees the same values.",
       "localSettings": "This Browser Only",
       "localSettingsHint": "These stay in this browser, for this event. Everyone else connected sets their own, and a cards OBS source states its choice in its URL.",
-      "eventSettingsSummary": "Rules and display choices that apply across all configs",
       "preventChartReuse": "Never draw the same chart twice in this event",
       "chartsUsedSoFar": "{count, plural, =0 {No charts drawn yet} one {# chart drawn so far and no longer available} other {# charts drawn so far and no longer available}}",
       "invalidAllUsed": "Every chart matching these settings has already been drawn this event!",
@@ -312,6 +326,17 @@
       "copy": "曲名と難易度をコピー",
       "redraw": "この譜面を引き直す"
     },
+    "nav": {
+      "draws": "ドロー"
+    },
+    "settings": {
+      "configs": "ドロー設定",
+      "eventRules": "イベントのルール",
+      "integrations": "外部サービス連携",
+      "streamDashboard": "配信ダッシュボード",
+      "eligibleCharts": "対象譜面",
+      "eligibleChartsCount": "対象譜面 ({count, number})"
+    },
     "controls": {
       "drawerTitle": "設定",
       "save": "セーブ",
@@ -356,7 +381,6 @@
       "invalid": "対象譜面が足りません！",
       "eventSettings": "全体設定",
       "eventSettingsHint": "この設定はイベント全体に適用され、どの設定で引いた場合も、接続中の全員に共有されます。",
-      "eventSettingsSummary": "すべてのコンフィグに共通して適用されるルールと表示設定",
       "preventChartReuse": "同じ譜面をイベント中に二度引かない",
       "chartsUsedSoFar": "{count, plural, other {既に # 譜面を使用済み（再抽選対象外）}}",
       "invalidAllUsed": "条件に合う譜面は全て抽選済みです！",

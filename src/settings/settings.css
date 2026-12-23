@@ -1,0 +1,90 @@
+/* the header is sticky, so anything else that sticks goes under it. this is its
+   height in HeaderBar, put through the same scaling Mantine gives it there */
+.single,
+.layout {
+  --header-height: calc(3.125rem * var(--mantine-scale));
+}
+
+.single {
+  padding: 1rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  flex: 1 0 auto;
+}
+
+.sections {
+  padding: 1rem;
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.sections > nav {
+  position: sticky;
+  top: calc(var(--header-height) + 1rem);
+}
+
+.section {
+  padding: 1rem;
+}
+
+/* a comfortable target for a thumb */
+.sectionLink {
+  min-height: 44px;
+  border-radius: var(--mantine-radius-default);
+}
+
+.sectionLink:hover {
+  text-decoration: none;
+}
+
+/* leads out of settings, so it's set apart from the sections above it */
+.streamLink {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.sectionPage {
+  max-width: 40em;
+}
+
+.hint {
+  margin: 0 0 1em;
+  opacity: 0.7;
+  font-size: 0.9em;
+}
+
+.configs {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.configList,
+.configPane {
+  min-width: 0;
+}
+
+.configTitle {
+  overflow-wrap: anywhere;
+}
+
+.configTabs {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 5;
+  margin-bottom: 1rem;
+  background-color: var(--mantine-color-body);
+}
+
+:global([data-mantine-color-scheme="dark"]) .configTabs {
+  background-color: #222;
+}
+
+.configForm {
+  max-width: 30em;
+}

@@ -2,6 +2,7 @@ import { Button, Modal, Tooltip } from "@mantine/core";
 import { IconStack2, IconSettings } from "@tabler/icons-react";
 import { useState } from "react";
 import { FormattedMessage } from "react-intl";
+import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useAppState } from "../state/store";
 import { DrawDialog } from "./draw-dialog";
 
@@ -55,7 +56,7 @@ export function HeaderControls() {
         </Tooltip>
         <Button
           component={Link}
-          to="config"
+          to={`${useAppBasePath()}/settings`}
           data-umami-event="settings-open"
           variant="default"
           aria-label="Settings"

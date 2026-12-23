@@ -1,67 +1,40 @@
-import { eligibleCharts } from "../card-draw";
 import { chartIsUsed } from "../chart-id";
-import {
-  ConfigContextProvider,
-  useConfigState,
-  useEventSettings,
-  useGameData,
-} from "../state/hooks";
+import { useEventSettings } from "../state/hooks";
 import { selectChartUsage } from "../state/drawings.slice";
 import { useAppState } from "../state/store";
 import { SongCard } from "../song-card";
 import styles from "../drawing-list.css";
 import { EligibleChart } from "../models/Drawing";
-import { Box, Button, Divider, Loader } from "@mantine/core";
+import { Button, Group, Loader } from "@mantine/core";
 import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useAtom } from "jotai";
-import { useCallback, useDeferredValue, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useMemo } from "react";
 import { currentTabAtom, EligibleChartsListFilter } from "./filter";
 import { DiffHistogram } from "./histogram";
 import { isDegrs, TesterCard } from "../controls/degrs-tester";
 import { IconFileExport } from "@tabler/icons-react";
 import { shareCharts } from "../utils/share";
-import { ConfigSelect } from "../controls";
-import { HeaderBar } from "../common-components/header-bar";
+import { useEligibleCharts } from "./use-eligible-charts";
 
 function songKeyFromChart(chart: EligibleChart) {
   return `${chart.name}:${chart.artist}`;
 }
 
-export default function EligibleChartsView() {
-  const [configId, setConfigId] = useState<string | null>(null);
-  const selector = (
-    <Box px="md" maw="28em">
-      <ConfigSelect onChange={setConfigId} selectedId={configId} />
-    </Box>
-  );
+const noCharts: EligibleChart[] = [];
 
-  if (!configId) {
-    return selector;
-  }
-
-  return (
-    <>
-      {selector}
-      <ConfigContextProvider value={configId}>
-        <EligibleChartsList />
-      </ConfigContextProvider>
-    </>
-  );
-}
-
-function EligibleChartsList() {
-  const gameData = useGameData();
+/** every chart the config in context could draw, with a summary of the pool */
+export default function EligibleChartsList() {
+  const eligible = useEligibleCharts();
   const [currentTab] = useDeferredValue(useAtom(currentTabAtom));
-  const configState = useDeferredValue(useConfigState());
   const isNarrow = useIsNarrow();
-  const isDisplayFiltered = currentTab !== "all";
+  // the filter outlives a change of config, but the flag it names may not be
+  // one the new config includes
+  const isDisplayFiltered =
+    !!eligible && eligible.configState.flags.includes(currentTab);
   const enforcingReuse = useEventSettings((s) => s.preventChartReuse);
   const usedKeys = useAppState((s) => selectChartUsage(s).keys);
 
-  const charts = useMemo(
-    () => (gameData ? Array.from(eligibleCharts(configState, gameData)) : []),
-    [gameData, configState],
-  );
+  const charts = eligible?.charts || noCharts;
   const [songs, filteredCharts, remainingCount] = useMemo(() => {
     const songs = new Set<string>();
     let remaining = 0;
@@ -80,41 +53,29 @@ function EligibleChartsList() {
     await shareCharts(filteredCharts, "eligible");
   }, [filteredCharts]);
 
-  if (!gameData) {
+  if (!eligible) {
     return <Loader />;
   }
+  const { gameData, configState } = eligible;
 
   return (
     <>
-      <HeaderBar
-        style={{
-          position: "sticky",
-          top: "50px",
-        }}
-        left={
-          <>
-            <span>
-              {enforcingReuse ? (
-                <>
-                  {remainingCount} of {charts.length} eligible charts still
-                  undrawn, from {songs.size} songs
-                </>
-              ) : (
-                <>
-                  {charts.length} eligible charts from {songs.size} songs (of{" "}
-                  {gameData.songs.length} total)
-                </>
-              )}
-            </span>
-            {configState.flags.length > 0 && !isNarrow && (
-              <>
-                <Divider orientation="vertical" />
-                <EligibleChartsListFilter />
-              </>
-            )}
-          </>
-        }
-        right={
+      <Group justify="space-between" gap="xs">
+        <span>
+          {enforcingReuse ? (
+            <>
+              {remainingCount} of {charts.length} eligible charts still undrawn,
+              from {songs.size} songs
+            </>
+          ) : (
+            <>
+              {charts.length} eligible charts from {songs.size} songs (of{" "}
+              {gameData.songs.length} total)
+            </>
+          )}
+        </span>
+        <Group gap="xs">
+          {configState.flags.length > 0 && <EligibleChartsListFilter />}
           <Button
             variant="default"
             aria-label={isNarrow ? "Export Chart Data" : undefined}
@@ -124,8 +85,8 @@ function EligibleChartsList() {
           >
             {isNarrow ? "" : "Export Chart Data"}
           </Button>
-        }
-      />
+        </Group>
+      </Group>
       <DiffHistogram charts={filteredCharts} />
       <div className={styles.chartList}>
         {filteredCharts.map((chart, idx) => {

@@ -29,7 +29,9 @@ Additional sets can be drawn within a single match, and kept separately, or merg
 
 ## Settings
 
-The app has many detailed settings giving you fine-grained control over exactly which songs and charts are picked from the selected game. Access the settings drawer with the gear button in the top right.
+The app has many detailed settings giving you fine-grained control over exactly which songs and charts are picked from the selected game. Access the settings page with the gear button in the top right.
+
+The settings page has a section for each kind of setting. _Draw configs_ holds the presets you can draw from, _Event rules_ (_Global Settings_ in classic mode) applies to every draw no matter which config it used, and _This Browser Only_ holds display choices that nobody else sees. Event mode adds _Integrations_, for linking a start.gg bracket, and a link to the [stream dashboard](obs.md).
 
 Some of the less self-explanatory settings are described below.
 
@@ -134,7 +136,7 @@ Once enabled, labels appear above each drawn set of cards. Players and round nam
 
 ## Preview Eligible Charts
 
-A toggle to "Show eligible charts" is included at the top (in the settings drawer for mobile devices) which lists all charts that _could be drawn_ by current settings along with a histogram chart to provide a quick summary of the overall difficulty pool. First and foremost, it allows easy review of the current song data and helps catch issues. Any special song categories like "Unlockable songs" can be shown separately to confirm the appropriate categorization.
+Each draw config has an "Eligible charts" tab beside its settings, which lists all charts that _could be drawn_ by current settings along with a histogram chart to provide a quick summary of the overall difficulty pool. First and foremost, it allows easy review of the current song data and helps catch issues. Any special song categories like "Unlockable songs" can be shown separately to confirm the appropriate categorization.
 
 Second, it can also be handy to summarize an entire game's song library by using the settings to include all charts, or to view the subset of a game's charts that are used according to specific tournament settings.
 

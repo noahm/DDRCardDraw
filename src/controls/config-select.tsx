@@ -10,6 +10,7 @@ import {
   Badge,
 } from "@mantine/core";
 import {
+  IconDatabasePlus,
   IconTablePlus,
   IconCopy,
   IconDeviceFloppy,
@@ -23,6 +24,7 @@ import {
 import { useState } from "react";
 import { IItemProps, List } from "react-movable";
 import { DragHandle } from "../common-components/drag-handle";
+import { useSetAtom } from "jotai";
 import { useIntl } from "../hooks/useIntl";
 import { useAppDispatch, useAppState, useAppStore } from "../state/store";
 import styles from "./config-select.css";
@@ -32,19 +34,11 @@ import { useSetLastConfigSelected } from "../state/config.atoms";
 import { configSlice, isConfigHidden } from "../state/config.slice";
 import { loadConfigs, saveConfig, saveConfigs } from "../config-persistence";
 import { copyTextToClipboard } from "../utils/share";
-import { useGameDataForKey } from "../state/game-data.atoms";
+import {
+  customDataDialogOpen,
+  useGameDataForKey,
+} from "../state/game-data.atoms";
 import { notify } from "../notify";
-
-/**
- * Stands in for a config id in the `config/:configId` route while the event's
- * global settings are showing. They aren't a config, but they are a pane of
- * this page like any other, and putting them in the path keeps them linkable
- * and lets them survive a remount the same way a config selection does.
- *
- * Nothing in the config store answers to it: a config id is a 10-character
- * nanoid, and readers check for this before they look a config up regardless.
- */
-export const GLOBAL_SETTINGS_ID = "global";
 
 function getEmptyItemLabel(empty: boolean, onlyVisible: boolean) {
   if (!empty) return "select a config";
@@ -120,6 +114,8 @@ export function ConfigList(props: {
   const store = useAppStore();
   const roomName = useRoomName();
   const setLastConfigSelected = useSetLastConfigSelected();
+  const openCustomDataDialog = useSetAtom(customDataDialogOpen);
+  const { t } = useIntl();
   const [exportOpen, setExportOpen] = useState(false);
   // where the card being dragged is drawn: inside this list rather than at the
   // end of <body>, so the list's styles still apply to it mid-drag
@@ -155,14 +151,6 @@ export function ConfigList(props: {
   }
   return (
     <div className={styles.listContainer} ref={setListEl}>
-      <GlobalSettingsEntry
-        selected={props.selectedId === GLOBAL_SETTINGS_ID}
-        // deliberately not routed through `changeConfig`: these aren't a
-        // config, so remembering them as the last one selected would mean
-        // coming back to this page never returns you to the config you were
-        // actually working on
-        onSelect={() => props.onChange(GLOBAL_SETTINGS_ID)}
-      />
       {!isEmpty && (
         <Button
           variant="subtle"
@@ -229,6 +217,14 @@ export function ConfigList(props: {
             }
           >
             From scratch
+          </Button>
+          <Button
+            variant="default"
+            justify="flex-start"
+            leftSection={<IconDatabasePlus size={16} />}
+            onClick={() => openCustomDataDialog(true)}
+          >
+            {t("createCustomData")}
           </Button>
         </Button.Group>
       </Card>
@@ -330,31 +326,6 @@ function BatchExportRow(props: {
   );
 }
 
-/** the one entry in this list that selects something other than a config */
-function GlobalSettingsEntry(props: {
-  selected: boolean;
-  onSelect(this: void): void;
-}) {
-  const { t } = useIntl();
-  return (
-    <Card
-      withBorder
-      padding="sm"
-      className={styles.globalEntry}
-      onClick={(e) => e.defaultPrevented || props.onSelect()}
-      style={{
-        cursor: "pointer",
-        borderColor: props.selected
-          ? "var(--mantine-primary-color-filled)"
-          : undefined,
-      }}
-    >
-      <h2>{t("controls.eventSettings")}</h2>
-      <p>{t("controls.eventSettingsSummary")}</p>
-    </Card>
-  );
-}
-
 function ConfigListEntry(
   props: Omit<IItemProps, "key"> & {
     configId: string;
@@ -413,7 +384,9 @@ function ConfigListEntry(
     >
       <DragHandle isDragged={isDragged} />
       <div className={styles.configEntryBody}>
-        {props.selected && (
+        {/* the menu is portaled, but its clicks still bubble here through React,
+            where they'd read as selecting the card */}
+        <div onClick={(e) => e.stopPropagation()}>
           <ConfigActionsMenu
             onShareLink={() => {
               const url = new URL(document.location.href);
@@ -450,11 +423,11 @@ function ConfigListEntry(
             onDelete={() => {
               if (!confirm(`Are you sure you want to delete "${config.name}"?`))
                 return;
-              props.selectConfig(props.nextConfigId);
+              if (props.selected) props.selectConfig(props.nextConfigId);
               dispatch(configSlice.actions.removeOne(config.id));
             }}
           />
-        )}
+        </div>
         <h2>{config.name}</h2>
         <p>
           {(gameData?.i18n.en.name as string) || config.gameKey}, draw{" "}

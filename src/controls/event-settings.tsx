@@ -38,10 +38,6 @@ export function EventSettings() {
 
   return (
     <div className={styles.eventSettings}>
-      <h2>{t("controls.eventSettings")}</h2>
-      <p className={styles.eventSettingsHint}>
-        {t("controls.eventSettingsHint")}
-      </p>
       <Checkbox
         id="preventChartReuse"
         my={4}
