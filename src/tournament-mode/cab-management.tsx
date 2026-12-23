@@ -1,12 +1,17 @@
 import {
   ActionIcon,
   Card,
+  Drawer,
   Group,
   Menu,
   Text,
   TextInput,
   Tooltip,
 } from "@mantine/core";
+import { atom, useAtom, useSetAtom } from "jotai";
+import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
+import { revealDrawAtom } from "../state/reveal-draw.atoms";
 import { useAppDispatch, useAppState } from "../state/store";
 import React, { ReactNode, useCallback, useState } from "react";
 import { CabInfo, eventSlice } from "../state/event.slice";
@@ -25,9 +30,42 @@ import { playerDisplayName } from "../models/Drawing";
 import { useHref, useNavigate } from "react-router-dom";
 import { routableCabDashboardPath } from "./copy-obs-source";
 
+/** whether the cabs are showing on a phone, where they open over the draws */
+export const cabDrawerOpenAtom = atom(false);
+
 export function CabManagement() {
-  const [isCollapsed, setCollapsed] = useState(true);
+  return useIsNarrow() ? <CabDrawer /> : <CabPanel />;
+}
+
+function CabDrawer() {
+  const { t } = useIntl();
+  const [opened, setOpened] = useAtom(cabDrawerOpenAtom);
+  return (
+    <Drawer
+      opened={opened}
+      onClose={() => setOpened(false)}
+      title={t("nav.cabs")}
+      size="85%"
+    >
+      <AddCabControl />
+      <CabList />
+    </Drawer>
+  );
+}
+
+function CabList() {
   const cabs = useAppState(eventSlice.selectors.allCabs);
+  return (
+    <div>
+      {cabs.map((cab) => (
+        <CabSummary key={cab.id} cab={cab} />
+      ))}
+    </div>
+  );
+}
+
+function CabPanel() {
+  const [isCollapsed, setCollapsed] = useState(true);
 
   if (isCollapsed) {
     return (
@@ -63,11 +101,7 @@ export function CabManagement() {
           </Tooltip>
         </AddCabControl>
       </div>
-      <div>
-        {cabs.map((cab) => (
-          <CabSummary key={cab.id} cab={cab} />
-        ))}
-      </div>
+      <CabList />
     </div>
   );
 }
@@ -179,23 +213,19 @@ function CurrentMatch(props: { cab: CabInfo }) {
     );
   });
 
-  const scrollToDrawing = useCallback(() => {
-    if (!drawing) {
-      return;
-    }
-    const el = document.getElementById(`drawing:${drawing.id}`);
-    if (!el) {
-      return;
-    }
-    const priorFocus = document.querySelector(
-      "[data-focused]",
-    ) as HTMLElement | null;
-    if (priorFocus) {
-      delete priorFocus.dataset.focused;
-    }
-    el.scrollIntoView({ behavior: "smooth" });
-    el.dataset.focused = "";
-  }, [drawing]);
+  const revealDraw = useSetAtom(revealDrawAtom);
+  const closeDrawer = useSetAtom(cabDrawerOpenAtom);
+
+  function showDrawing() {
+    const { activeMatch } = props.cab;
+    if (!activeMatch) return;
+    closeDrawer(false);
+    revealDraw(
+      typeof activeMatch === "string"
+        ? { matchId: activeMatch }
+        : { matchId: activeMatch[0], setId: activeMatch[1] },
+    );
+  }
 
   if (!drawing) {
     return <p>No match</p>;
@@ -209,7 +239,7 @@ function CurrentMatch(props: { cab: CabInfo }) {
       shadow="md"
       padding="sm"
       style={{ position: "relative", cursor: "pointer" }}
-      onClick={scrollToDrawing}
+      onClick={showDrawing}
     >
       <ActionIcon
         variant="subtle"

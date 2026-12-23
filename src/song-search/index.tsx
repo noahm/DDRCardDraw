@@ -2,13 +2,13 @@ import { useMemo, useState } from "react";
 import { Modal, ScrollArea, TextInput } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { chartIsValid, getDrawnChart, songIsValid } from "../card-draw";
+import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useConfigState, useGameData } from "../state/hooks";
 import { EligibleChart } from "../models/Drawing";
 import { Song } from "../models/SongData";
 import { SearchResult, SearchResultData } from "./search-result";
 import fuzzysort from "fuzzysort";
 import { getSongSearchIndex, scoreSongMatch } from "./search-index";
-import styles from "./song-search.css";
 import { chartIdentity } from "../chart-id";
 
 interface Props {
@@ -21,6 +21,7 @@ export function SongSearch(props: Props) {
   const { isOpen, onSongSelect, onCancel } = props;
   const [searchTerm, updateSearchTerm] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const isNarrow = useIsNarrow();
   const config = useConfigState();
   const gameData = useGameData();
   const songSearchIndex = useMemo(
@@ -102,9 +103,10 @@ export function SongSearch(props: Props) {
         resetSearch();
         onCancel();
       }}
-      withCloseButton={false}
+      // full screen leaves no backdrop to tap, so it needs a way out
+      withCloseButton={isNarrow}
+      fullScreen={isNarrow}
       padding="xs"
-      className={styles.songSearch}
     >
       <TextInput
         placeholder="Find a song..."
@@ -141,7 +143,11 @@ export function SongSearch(props: Props) {
           }
         }}
       />
-      <ScrollArea.Autosize mah="60vh" mt="xs">
+      <ScrollArea.Autosize
+        scrollbars="y"
+        mah={isNarrow ? "calc(100dvh - 8rem)" : "60vh"}
+        mt="xs"
+      >
         {items.map((data, idx) => (
           <SearchResult
             key={`${data.song.id}-${

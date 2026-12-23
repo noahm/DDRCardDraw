@@ -1,5 +1,6 @@
 import {
   createTheme,
+  Drawer,
   InputWrapper,
   Modal,
   rem,
@@ -123,6 +124,7 @@ export const theme = createTheme({
       defaultProps: { centered: true },
       styles: { title: { fontWeight: 600 } },
     }),
+    Drawer: Drawer.extend({ styles: { title: { fontWeight: 600 } } }),
     // help text under its field, where Blueprint's FormGroup put it
     InputWrapper: InputWrapper.extend({
       defaultProps: {

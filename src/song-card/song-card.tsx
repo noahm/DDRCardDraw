@@ -1,4 +1,4 @@
-import { Menu, Popover } from "@mantine/core";
+import { Popover } from "@mantine/core";
 import classNames from "classnames";
 import {
   type JSX,
@@ -18,7 +18,8 @@ import {
   PlayerPickPlaceholder,
 } from "../models/Drawing";
 import { CardLabel, LabelType } from "./card-label";
-import { FillPlaceholderList, ActionMenu } from "./acton-menu";
+import { ActionMenu } from "../common-components/action-menu";
+import { CardActions, FillPlaceholderActions } from "./card-actions";
 import styles from "./song-card.css";
 import { useAppDispatch } from "../state/store";
 import { createPickBanPocket, createRedrawChart } from "../state/thunks";
@@ -187,13 +188,13 @@ export function SongCardBase(props: Props) {
   if (actionsEnabled && !hasWinner) {
     if (replacedWith === undefined && baseChartIsPlaceholder) {
       menuContent = (
-        <FillPlaceholderList
+        <FillPlaceholderActions
           onFillPlaceholder={setPocketPickPendingForPlayer}
         />
       );
     } else if (!hasLabel) {
       menuContent = (
-        <ActionMenu
+        <CardActions
           onProtect={iconCallbacks.onProtect}
           onStartPocketPick={setPocketPickPendingForPlayer}
           onVeto={iconCallbacks.onVeto}
@@ -205,7 +206,7 @@ export function SongCardBase(props: Props) {
       );
     } else if (vetoedBy === undefined) {
       menuContent = (
-        <ActionMenu
+        <CardActions
           onSetWinner={iconCallbacks.onSetWinner}
           onCopy={handleCopy}
           infoActions={infoActions}
@@ -216,7 +217,7 @@ export function SongCardBase(props: Props) {
   // even without other actions, variant info actions are still worth offering
   if (!menuContent && infoActions) {
     menuContent = (
-      <ActionMenu
+      <CardActions
         infoActions={infoActions}
         onCopy={canCopy ? handleCopy : undefined}
       />
@@ -306,7 +307,8 @@ export function SongCardBase(props: Props) {
             <CenterContent chart={replacedWith || chart} />
           </div>
 
-          <Menu
+          <ActionMenu
+            title={name || ""}
             opened={showingContextMenu || !!openAction}
             onChange={(opened) => {
               if (!opened) {
@@ -316,18 +318,12 @@ export function SongCardBase(props: Props) {
             }}
             position="top"
             withArrow
+            dropdown={openAction ? openAction.content : menuContent}
           >
-            <Menu.Target>
-              <div>
-                <FooterContent chart={replacedWith || chart} />
-              </div>
-            </Menu.Target>
-            {(openAction || menuContent) && (
-              <Menu.Dropdown>
-                {openAction ? openAction.content : menuContent}
-              </Menu.Dropdown>
-            )}
-          </Menu>
+            <div>
+              <FooterContent chart={replacedWith || chart} />
+            </div>
+          </ActionMenu>
         </div>
       </Popover.Target>
       <Popover.Dropdown style={{ padding: "0.5em" }}>

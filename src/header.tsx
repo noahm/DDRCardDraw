@@ -1,12 +1,11 @@
 import { ActionIcon, Divider, Menu, Modal, Text } from "@mantine/core";
 import {
-  IconTrash,
   IconInfoCircle,
   IconMenu2,
   IconHelp,
   IconActivityHeartbeat,
 } from "@tabler/icons-react";
-import { JSX, useCallback, useState } from "react";
+import { JSX, useState } from "react";
 import { useAtom } from "jotai";
 import { About } from "./about";
 import { HeaderControls } from "./controls";
@@ -14,8 +13,6 @@ import { useAppBasePath } from "./hooks/useAppBasePath";
 import { useIntl } from "./hooks/useIntl";
 import { LastUpdate } from "./last-update";
 import { ThemeToggle, useInObs } from "./theme-toggle";
-import { useAppDispatch, useAppState } from "./state/store";
-import { drawingsSlice } from "./state/drawings.slice";
 import { EventModeGated } from "./common-components/app-mode";
 import { HeaderBar } from "./common-components/header-bar";
 import { Link } from "react-router-dom";
@@ -60,6 +57,7 @@ function HomeLink() {
       to={useAppBasePath()}
       fw={600}
       c="inherit"
+      td="none"
       style={{ whiteSpace: "nowrap" }}
     >
       <EventModeGated fallback="Classic">Event Mode</EventModeGated>
@@ -75,12 +73,6 @@ export function HamburgerMenu() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [diagnosticsOpen, setDiagnosticsOpen] = useAtom(diagnosticsDialogOpen);
   const roomName = useRoomName();
-  const dispatch = useAppDispatch();
-  const clearDrawings = useCallback(
-    () => dispatch(drawingsSlice.actions.clearDrawings()),
-    [dispatch],
-  );
-  const haveDrawings = useAppState(drawingsSlice.selectors.haveDrawings);
   const { t } = useIntl();
 
   return (
@@ -109,13 +101,6 @@ export function HamburgerMenu() {
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item
-            leftSection={<IconTrash size={16} />}
-            onClick={clearDrawings}
-            disabled={!haveDrawings}
-          >
-            {t("clearDrawings")}
-          </Menu.Item>
           <EventModeGated>
             <Menu.Item
               leftSection={<IconActivityHeartbeat size={16} />}

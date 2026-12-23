@@ -7,6 +7,7 @@ import { useAppState } from "./state/store";
 import { drawingsSlice } from "./state/drawings.slice";
 import { DelayedSpinner } from "./common-components/delayed-spinner";
 import { EmptyState } from "./common-components/empty-state";
+import { DrawsToolbar } from "./tournament-mode/draws-toolbar";
 import { useIntl } from "./hooks/useIntl";
 import { FormattedMessage } from "react-intl";
 
@@ -26,6 +27,15 @@ const ScrollableDrawings = memo(() => {
 });
 
 export function DrawingList(props: { introString?: React.ReactNode }) {
+  return (
+    <>
+      <DrawsToolbar />
+      <DrawingListContent {...props} />
+    </>
+  );
+}
+
+function DrawingListContent(props: { introString?: React.ReactNode }) {
   const { t } = useIntl();
   const hasDrawings = useDeferredValue(
     useAppState(drawingsSlice.selectors.haveDrawings),

@@ -280,36 +280,38 @@ export default function SmxScoreImport({
       )}
 
       {!!plays.length && (
-        <Table
-          striped
-          horizontalSpacing="xs"
-          verticalSpacing="xs"
-          className={styles.playTable}
-        >
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Record as</Table.Th>
-              <Table.Th>SMX player</Table.Th>
-              <Table.Th className={styles.numeric}>Score</Table.Th>
-              <Table.Th>Chart</Table.Th>
-              <Table.Th>When</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {plays.map((play) => (
-              <PlayRow
-                key={play.id}
-                play={play}
-                meta={meta}
-                assignedTo={assignmentFor(play)}
-                isOverwritten={overwritten.has(play.id)}
-                onAssign={(playerId) =>
-                  setOverrides((prev) => ({ ...prev, [play.id]: playerId }))
-                }
-              />
-            ))}
-          </Table.Tbody>
-        </Table>
+        <Table.ScrollContainer minWidth={520}>
+          <Table
+            striped
+            horizontalSpacing="xs"
+            verticalSpacing="xs"
+            className={styles.playTable}
+          >
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Record as</Table.Th>
+                <Table.Th>SMX player</Table.Th>
+                <Table.Th className={styles.numeric}>Score</Table.Th>
+                <Table.Th>Chart</Table.Th>
+                <Table.Th>When</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {plays.map((play) => (
+                <PlayRow
+                  key={play.id}
+                  play={play}
+                  meta={meta}
+                  assignedTo={assignmentFor(play)}
+                  isOverwritten={overwritten.has(play.id)}
+                  onAssign={(playerId) =>
+                    setOverrides((prev) => ({ ...prev, [play.id]: playerId }))
+                  }
+                />
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       )}
       {!plays.length && !loading && !error && !noSmxCharts && (
         <p className={styles.empty}>

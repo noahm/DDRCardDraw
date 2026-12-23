@@ -2,7 +2,6 @@ import {
   Alert,
   Button,
   Group,
-  Modal,
   NavLink,
   Progress,
   Stack,
@@ -50,6 +49,7 @@ import { useSetLastConfigSelected } from "./state/config.atoms";
 import { useIntl } from "./hooks/useIntl";
 import type { GameData } from "./models/SongData";
 import { notify } from "./notify";
+import { FormModal } from "./common-components/form-modal";
 
 type ImportSource = "smx" | "itg" | "json";
 
@@ -103,7 +103,7 @@ export function CreateCustomDataDialog({
   }, [onClose, setDropped]);
 
   return (
-    <Modal
+    <FormModal
       opened={isOpen}
       title={
         <Group gap="xs">
@@ -135,7 +135,7 @@ export function CreateCustomDataDialog({
           onClose={handleClose}
         />
       )}
-    </Modal>
+    </FormModal>
   );
 }
 

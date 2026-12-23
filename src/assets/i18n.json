@@ -6,6 +6,7 @@
       "callout": "This is a new, fully redesigned version specifically for use in tournaments. It has many new features, but is under active development and not quite stable yet."
     },
     "clearDrawings": "Clear Draws",
+    "clearDrawingsConfirmEvent": "This will clear every draw for everyone connected to this event. Confirm?",
     "clearDrawingsConfirm": "This will clear all songs drawn so far. Confirm?",
     "createCustomData": "Create custom data…",
     "customData": {
@@ -61,6 +62,8 @@
       "startSync": "Start sync with...",
       "connect": "Connect to a peer to share",
       "saveImage": "Save Image",
+      "setActions": "Set actions",
+      "matchActions": "Match actions",
       "redrawAll": "Redraw all charts",
       "redrawConfirm": "This will replace everything besides protects and picks!",
       "addPlayer": "Add Player",
@@ -77,7 +80,17 @@
       "redraw": "Redraw this chart"
     },
     "nav": {
-      "draws": "Draws"
+      "draws": "Draws",
+      "cabs": "Cabs"
+    },
+    "drawDialog": {
+      "source": "Players from",
+      "sources": {
+        "custom": "Custom draw",
+        "startgg-versus": "start.gg (h2h)",
+        "startgg-group": "start.gg (gauntlet)",
+        "piu-tourney": "Tourney maker"
+      }
     },
     "settings": {
       "configs": "Draw configs",

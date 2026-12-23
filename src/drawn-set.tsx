@@ -60,7 +60,7 @@ function ChartFromContext({ chartId }: { chartId: string }) {
 }
 
 function TournamentModeSpacer() {
-  return <div style={{ height: "15px" }} />;
+  return <div className={styles.actionsRow} />;
 }
 
 const DrawnSet = memo(function DrawnSet() {

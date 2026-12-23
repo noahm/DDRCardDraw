@@ -1,0 +1,13 @@
+.toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+/* keeps clearing everything away from the controls used mid-event */
+.clear {
+  margin-left: auto;
+}

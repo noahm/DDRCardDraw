@@ -57,3 +57,19 @@ input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   appearance: none;
 }
+
+/* A dialog's form, stretched to the bottom of the dialog when that fills the
+   screen (see FormModal), so its submit button always sits in reach. */
+.fillDialog {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.dialogFooter {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-block: 0.5rem;
+  background-color: var(--mantine-color-body);
+}

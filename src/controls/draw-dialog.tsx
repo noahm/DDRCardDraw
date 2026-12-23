@@ -1,4 +1,4 @@
-import { Button, Input, NativeSelect, Tabs, TextInput } from "@mantine/core";
+import { Button, Input, NativeSelect, TextInput } from "@mantine/core";
 import { ConfigSelect } from ".";
 import { PlayerListInput } from "./player-list-input";
 import { MatchPicker, GauntletPicker, PickedMatch } from "../matches";
@@ -12,6 +12,9 @@ import { ExternalMeta, Player, SimpleMeta, newPlayer } from "../models/Drawing";
 import { PayoutSchemeInput } from "./payout-scheme-input";
 import { useEventSettings } from "../state/hooks";
 import { lazy, Suspense, useState } from "react";
+import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
+import styles from "./controls.css";
 import { useAppMode } from "../common-components/app-mode";
 import { DrawingMeta } from "../card-draw";
 import { useLastConfigSelected } from "../state/config.atoms";
@@ -19,12 +22,24 @@ import { useLastCabSelected, useSetLastCabSelected } from "../state/cab.atoms";
 import { DelayedSpinner } from "../common-components/delayed-spinner";
 
 // keeps @supabase/supabase-js and the tourney maker UI out of the main bundle;
-// the chunk is fetched the first time this tab is opened
+// the chunk is fetched the first time this source is chosen
 const PiuTourneyTab = lazy(() => import("../piu-tourney/tab"));
+
+/** where a draw's title and players come from */
+type DrawSource = "custom" | "startgg-versus" | "startgg-group" | "piu-tourney";
+
+const classicSources: DrawSource[] = ["custom"];
+const eventSources: DrawSource[] = [
+  "custom",
+  "startgg-versus",
+  "startgg-group",
+  ...(piuTourneyEnabled ? (["piu-tourney"] as const) : []),
+];
 
 interface Props {
   onClose(): void;
-  onDrawAttempt(wasSuccess: boolean): void;
+  /** given the new match's id, or undefined if nothing could be drawn */
+  onDrawAttempt(this: void, matchId: string | undefined): void;
 }
 
 export function DrawDialog(props: Props) {
@@ -42,7 +57,10 @@ export function DrawDialog(props: Props) {
       : null,
   );
   const dispatch = useAppDispatch();
+  const { t } = useIntl();
   const appMode = useAppMode();
+  const sources = appMode === "event" ? eventSources : classicSources;
+  const [source, setSource] = useState<DrawSource>("custom");
   const cabs = useAppState(eventSlice.selectors.allCabs);
   const rememberedCab = useLastCabSelected();
   const setRememberedCab = useSetLastCabSelected();
@@ -93,13 +111,13 @@ export function DrawDialog(props: Props) {
       return;
     }
     props.onClose();
-    void dispatch(createDraw({ meta }, configId, cabId)).then((result) => {
-      props.onDrawAttempt(result === "ok");
-    });
+    void dispatch(createDraw({ meta }, configId, cabId)).then(
+      props.onDrawAttempt,
+    );
   }
 
   return (
-    <div>
+    <div className={styles.fillDialog}>
       <Input.Wrapper label="Config" mb="sm">
         <ConfigSelect
           onlyVisible
@@ -122,46 +140,36 @@ export function DrawDialog(props: Props) {
           ))}
         </NativeSelect>
       )}
-      {/* keepMounted={false} is what keeps the tourney maker chunk from being
-          fetched just for having the dialog on screen */}
-      <Tabs defaultValue="custom" keepMounted={false}>
-        <Tabs.List>
-          <Tabs.Tab value="custom">custom draw</Tabs.Tab>
-          {appMode === "event" && (
-            <Tabs.Tab value="startgg-versus">start.gg (h2h)</Tabs.Tab>
-          )}
-          {appMode === "event" && (
-            <Tabs.Tab value="startgg-group">start.gg (gauntlet)</Tabs.Tab>
-          )}
-          {appMode === "event" && piuTourneyEnabled && (
-            <Tabs.Tab value="piu-tourney">tourney maker</Tabs.Tab>
-          )}
-        </Tabs.List>
-        <Tabs.Panel value="custom">
-          <CustomDrawForm disableCreate={!configId} onSubmit={handleDraw} />
-        </Tabs.Panel>
-        {appMode === "event" && (
-          <Tabs.Panel value="startgg-versus">
-            <StartggApiKeyGated>
-              <MatchPicker onPickMatch={handleExternalDraw} />
-            </StartggApiKeyGated>
-          </Tabs.Panel>
-        )}
-        {appMode === "event" && (
-          <Tabs.Panel value="startgg-group">
-            <StartggApiKeyGated>
-              <GauntletPicker onPickMatch={handleExternalDraw} />
-            </StartggApiKeyGated>
-          </Tabs.Panel>
-        )}
-        {appMode === "event" && piuTourneyEnabled && (
-          <Tabs.Panel value="piu-tourney">
-            <Suspense fallback={<DelayedSpinner />}>
-              <PiuTourneyTab onPickMatch={handleExternalDraw} />
-            </Suspense>
-          </Tabs.Panel>
-        )}
-      </Tabs>
+      {sources.length > 1 && (
+        <NativeSelect
+          label={t("drawDialog.source")}
+          mb="sm"
+          value={source}
+          onChange={(e) => setSource(e.currentTarget.value as DrawSource)}
+          data={sources.map((value) => ({
+            value,
+            label: t(`drawDialog.sources.${value}`),
+          }))}
+        />
+      )}
+      {source === "custom" && (
+        <CustomDrawForm disableCreate={!configId} onSubmit={handleDraw} />
+      )}
+      {source === "startgg-versus" && (
+        <StartggApiKeyGated>
+          <MatchPicker onPickMatch={handleExternalDraw} />
+        </StartggApiKeyGated>
+      )}
+      {source === "startgg-group" && (
+        <StartggApiKeyGated>
+          <GauntletPicker onPickMatch={handleExternalDraw} />
+        </StartggApiKeyGated>
+      )}
+      {source === "piu-tourney" && (
+        <Suspense fallback={<DelayedSpinner />}>
+          <PiuTourneyTab onPickMatch={handleExternalDraw} />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -193,6 +201,7 @@ export function CustomDrawForm<
    * where the draw is ranked on points at all.
    */
   const editingExistingDraw = !!props.initialMeta;
+  const isNarrow = useIsNarrow();
   const scoresOnPoints = players.length > 2;
 
   function handleSubmit() {
@@ -205,7 +214,7 @@ export function CustomDrawForm<
     });
   }
   return (
-    <>
+    <div className={styles.fillDialog}>
       <TextInput
         label="title"
         mb="sm"
@@ -230,9 +239,15 @@ export function CustomDrawForm<
           />
         </Input.Wrapper>
       )}
-      <Button onClick={handleSubmit} disabled={props.disableCreate}>
-        {props.submitText || "Create"}
-      </Button>
-    </>
+      <div className={styles.dialogFooter}>
+        <Button
+          fullWidth={isNarrow}
+          onClick={handleSubmit}
+          disabled={props.disableCreate}
+        >
+          {props.submitText || "Create"}
+        </Button>
+      </div>
+    </div>
   );
 }
