@@ -1,5 +1,5 @@
 /**
- * Hand-written subset of the piu-tourney-maker Supabase schema, covering only
+ * Hand-written subset of the Blame the Pads Supabase schema, covering only
  * the tables this app reads. Column types are transcribed from that project's
  * `src/types/{Tourney,Event,Round,RoundPool,PlayerRound,PlayerTourney}.ts`.
  *

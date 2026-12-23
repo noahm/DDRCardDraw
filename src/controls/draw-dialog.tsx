@@ -3,7 +3,7 @@ import { ConfigSelect } from ".";
 import { PlayerListInput } from "./player-list-input";
 import { MatchPicker, GauntletPicker, PickedMatch } from "../matches";
 import { StartggApiKeyGated } from "../startgg-gql/components";
-import { piuTourneyEnabled } from "../piu-tourney/config";
+import { blameThePadsEnabled } from "../blame-the-pads/config";
 import { createDraw } from "../state/thunks";
 import { useAppDispatch, useAppState } from "../state/store";
 import { eventSlice } from "../state/event.slice";
@@ -21,19 +21,23 @@ import { useLastConfigSelected } from "../state/config.atoms";
 import { useLastCabSelected, useSetLastCabSelected } from "../state/cab.atoms";
 import { DelayedSpinner } from "../common-components/delayed-spinner";
 
-// keeps @supabase/supabase-js and the tourney maker UI out of the main bundle;
+// keeps @supabase/supabase-js and the Blame the Pads UI out of the main bundle;
 // the chunk is fetched the first time this source is chosen
-const PiuTourneyTab = lazy(() => import("../piu-tourney/tab"));
+const BlameThePadsTab = lazy(() => import("../blame-the-pads/tab"));
 
 /** where a draw's title and players come from */
-type DrawSource = "custom" | "startgg-versus" | "startgg-group" | "piu-tourney";
+type DrawSource =
+  | "custom"
+  | "startgg-versus"
+  | "startgg-group"
+  | "blame-the-pads";
 
 const classicSources: DrawSource[] = ["custom"];
 const eventSources: DrawSource[] = [
   "custom",
   "startgg-versus",
   "startgg-group",
-  ...(piuTourneyEnabled ? (["piu-tourney"] as const) : []),
+  ...(blameThePadsEnabled ? (["blame-the-pads"] as const) : []),
 ];
 
 interface Props {
@@ -165,9 +169,9 @@ export function DrawDialog(props: Props) {
           <GauntletPicker onPickMatch={handleExternalDraw} />
         </StartggApiKeyGated>
       )}
-      {source === "piu-tourney" && (
+      {source === "blame-the-pads" && (
         <Suspense fallback={<DelayedSpinner />}>
-          <PiuTourneyTab onPickMatch={handleExternalDraw} />
+          <BlameThePadsTab onPickMatch={handleExternalDraw} />
         </Suspense>
       )}
     </div>

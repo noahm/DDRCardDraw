@@ -13,7 +13,7 @@ export interface PickedMatch {
   id: string;
   subtype: "versus" | "gauntlet";
   phaseName: string;
-  /** piu only: the tourney-maker tournament this match belongs to */
+  /** piu only: the Blame the Pads tournament this match belongs to */
   tourneyId?: string;
   /**
    * piu gauntlets only: points per finishing place, read off the round. Absent

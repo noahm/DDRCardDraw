@@ -89,7 +89,7 @@
         "custom": "Custom draw",
         "startgg-versus": "start.gg (h2h)",
         "startgg-group": "start.gg (gauntlet)",
-        "piu-tourney": "Tourney maker"
+        "blame-the-pads": "Blame the Pads"
       }
     },
     "settings": {
@@ -143,7 +143,7 @@
       "playerLabels": "Show player & round labels on draws",
       "gauntletPayout": "Gauntlet payout",
       "gauntletPayoutHint": "Points each place earns on one chart, for draws of more than two players. Written in terms of n, the number of players, so one line covers a heat of any size. Each draw keeps the scheme it was taken under.",
-      "gauntletPayoutPiuNote": "Rounds drawn from a PIU Tourney Maker event ignore this and pay out the points set on the round there.",
+      "gauntletPayoutBlameThePadsNote": "Rounds drawn from Blame the Pads ignore this and pay out the points set on the round there.",
       "playersPerDraw": "Players per draw",
       "addPlayerLabel": "Manage Player Names",
       "tournamentLabelEdit": "Tournament round labels",
@@ -252,8 +252,8 @@
       "description": "A deeply embarassing error just happened somewhere near here. If you're lucky, a reset will fix things up.",
       "reset": "Reset"
     },
-    "piuTourney": {
-      "explainer": "Link a tournament from {piuTmLink} to draw for upcoming matches. (Read only, cannot report back.)",
+    "blameThePads": {
+      "explainer": "Link a tournament from {siteLink} to draw for upcoming matches. (Read only, cannot report back.)",
       "idLabel": "tournament link or id",
       "save": "Save",
       "change": "change",
@@ -263,7 +263,7 @@
       "noSeededMatches": "no unfinished matches have entrants yet",
       "headToHead": "Head to head",
       "gauntlet": "Gauntlet",
-      "notConfigured": "This build has no tourney maker credentials. Set PIU_TOURNEY_SUPABASE_URL and PIU_TOURNEY_SUPABASE_ANON_KEY and rebuild."
+      "notConfigured": "This build has no Blame the Pads credentials. Set PIU_TOURNEY_SUPABASE_URL and PIU_TOURNEY_SUPABASE_ANON_KEY and rebuild."
     }
   },
   "ja": {

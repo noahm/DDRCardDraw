@@ -1,15 +1,15 @@
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useState } from "react";
-import { piuClient } from "./client";
-import { piuTourneyIdAtom } from "./atoms";
+import { blameThePadsClient } from "./client";
+import { blameThePadsTourneyIdAtom } from "./atoms";
 import type { Database, RoundStatus, TourneyType } from "./database.types";
 import { COMPLETE } from "./database.types";
 
 type Tables = Database["public"]["Tables"];
 
-// piuTourneyIdAtom and parseTourneyId live in ./atoms so the settings tab can
+// blameThePadsTourneyIdAtom and parseTourneyId live in ./atoms so the settings tab can
 // reach them without loading the Supabase client.
-export { piuTourneyIdAtom, parseTourneyId } from "./atoms";
+export { blameThePadsTourneyIdAtom, parseTourneyId } from "./atoms";
 // likewise, the payout math lives in ./points so OBS sources can score a
 // gauntlet without loading the Supabase client.
 export {
@@ -74,7 +74,7 @@ function useSupabaseQuery<T>(
   return [result, refetch];
 }
 
-export interface PiuTourney {
+export interface BlameThePadsTourney {
   id: number;
   name: string;
   type: TourneyType | null;
@@ -83,9 +83,9 @@ export interface PiuTourney {
 }
 
 /** Resolves a pasted id to a real tournament, and tells us its bracket format. */
-export function usePiuTourney(tourneyId: number | null) {
-  const client = piuClient;
-  return useSupabaseQuery<PiuTourney>(
+export function useBlameThePadsTourney(tourneyId: number | null) {
+  const client = blameThePadsClient;
+  return useSupabaseQuery<BlameThePadsTourney>(
     tourneyId,
     client && tourneyId
       ? async () => {
@@ -123,12 +123,12 @@ export interface PiuMatch {
  * Every match in a tournament that hasn't been closed out yet, with its phase
  * and entrants in one round trip.
  *
- * In tourney-maker a `rounds` row *is* a match: the bracket generator writes
+ * In Blame the Pads a `rounds` row *is* a match: the bracket generator writes
  * one per template match id ("WSF:M1") under a `round_pools` row per phase.
  * Gauntlet-format tournaments put every entrant in a single round instead.
  */
 export function usePiuMatches(tourneyId: number | null) {
-  const client = piuClient;
+  const client = blameThePadsClient;
   return useSupabaseQuery<PiuMatch[]>(
     tourneyId,
     client && tourneyId
@@ -157,6 +157,6 @@ export function usePiuMatches(tourneyId: number | null) {
 }
 
 /** The tourney id currently selected on this device. */
-export function usePiuTourneyId() {
-  return useAtomValue(piuTourneyIdAtom);
+export function useBlameThePadsTourneyId() {
+  return useAtomValue(blameThePadsTourneyIdAtom);
 }

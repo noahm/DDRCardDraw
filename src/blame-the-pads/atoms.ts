@@ -7,19 +7,20 @@ import { atomWithStorage } from "jotai/utils";
  */
 
 /**
- * Which tourney-maker tournament this device draws from. Stored per-device like
+ * Which Blame the Pads tournament this device draws from. Stored per-device like
  * the start.gg slug, not synced through partykit.
  *
- * tourney-maker addresses everything by bare bigint id — no slugs, no uuids.
+ * Blame the Pads addresses everything by bare bigint id — no slugs, no uuids.
  */
-export const piuTourneyIdAtom = atomWithStorage<number | null>(
+export const blameThePadsTourneyIdAtom = atomWithStorage<number | null>(
+  // named for what the site used to be called; renaming it would unlink everyone
   "ddrtools.event.piutourneyid",
   null,
   undefined,
   { getOnInit: true },
 );
 
-/** Accepts a tourney-maker URL (…/tourney/123/whatever) or a bare id. */
+/** Accepts a Blame the Pads URL (…/tourney/123/whatever) or a bare id. */
 export function parseTourneyId(raw: string): number | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;

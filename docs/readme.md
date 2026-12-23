@@ -19,7 +19,7 @@ DDR Tools has song data available from a variety of different games selectable f
 
 ## Basics
 
-Clicking "Draw!" in the top right corner will ask you to pick a settings preset, and pick between entering a match title and player names manually, or import a match from a start.gg bracket. Once confirmed, a new _match_ will be created with one _set_ of charts, selected at random based on the chosen settings. Each card can be clicked to access a menu of [actions](#actions).
+Clicking "Draw!" in the top right corner will ask you to pick a settings preset, and pick between entering a match title and player names manually, or import a match from a start.gg or [Blame the Pads](https://www.blamethepads.com/) bracket. Once confirmed, a new _match_ will be created with one _set_ of charts, selected at random based on the chosen settings. Each card can be clicked to access a menu of [actions](#actions).
 
 ![Screenshot of 3 cards representing charts from StepManiaX](images/cards.png)
 
@@ -31,7 +31,7 @@ Additional sets can be drawn within a single match, and kept separately, or merg
 
 The app has many detailed settings giving you fine-grained control over exactly which songs and charts are picked from the selected game. Access the settings page with the gear button in the top right.
 
-The settings page has a section for each kind of setting. _Draw configs_ holds the presets you can draw from, _Event rules_ (_Global Settings_ in classic mode) applies to every draw no matter which config it used, and _This Browser Only_ holds display choices that nobody else sees. Event mode adds _Integrations_, for linking a start.gg bracket, and a link to the [stream dashboard](obs.md).
+The settings page has a section for each kind of setting. _Draw configs_ holds the presets you can draw from, _Event rules_ (_Global Settings_ in classic mode) applies to every draw no matter which config it used, and _This Browser Only_ holds display choices that nobody else sees. Event mode adds _Integrations_, for linking start.gg and Blame the Pads brackets, and a link to the [stream dashboard](obs.md).
 
 Some of the less self-explanatory settings are described below.
 

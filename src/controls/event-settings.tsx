@@ -5,7 +5,7 @@ import { useEventSettings, useUpdateEventSettings } from "../state/hooks";
 import { useAppState } from "../state/store";
 import { isGauntletScored } from "../models/Drawing";
 import { DEFAULT_PAYOUT_SCHEME } from "../models/payout-scheme";
-import { piuTourneyEnabled } from "../piu-tourney/config";
+import { blameThePadsEnabled } from "../blame-the-pads/config";
 import { PayoutSchemeInput } from "./payout-scheme-input";
 import styles from "./controls.css";
 
@@ -78,11 +78,11 @@ export function EventSettings() {
         description={
           <>
             {t("controls.gauntletPayoutHint")}
-            {/* a tourney maker round brings its own payout, so saying so here
+            {/* a Blame the Pads round brings its own payout, so saying so here
                 saves an organizer wondering why theirs didn't take */}
-            {piuTourneyEnabled && (
+            {blameThePadsEnabled && (
               <span className={styles.settingNote}>
-                {t("controls.gauntletPayoutPiuNote")}
+                {t("controls.gauntletPayoutBlameThePadsNote")}
               </span>
             )}
           </>
