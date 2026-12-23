@@ -44,6 +44,8 @@ export function ConfigsPage() {
     // otherwise it's a new page that back should return from
     navigate(id ? `${configsRoot}/${id}` : configsRoot, {
       replace: besideList,
+      // nor should they pull the list out from under the cursor
+      preventScrollReset: besideList,
     });
   }
 

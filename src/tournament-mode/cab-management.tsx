@@ -8,7 +8,9 @@ import {
   TextInput,
   Tooltip,
 } from "@mantine/core";
+import classNames from "classnames";
 import { atom, useAtom, useSetAtom } from "jotai";
+import styles from "./main-view.css";
 import { useIntl } from "../hooks/useIntl";
 import { useIsNarrow } from "../hooks/useMediaQuery";
 import { revealDrawAtom } from "../state/reveal-draw.atoms";
@@ -69,7 +71,7 @@ function CabPanel() {
 
   if (isCollapsed) {
     return (
-      <div style={{ width: "40px", paddingTop: "1em" }}>
+      <div className={classNames(styles.cabPanel, styles.collapsed)}>
         <Tooltip label="Show cabs">
           <ActionIcon
             variant="subtle"
@@ -85,7 +87,7 @@ function CabPanel() {
   }
 
   return (
-    <div style={{ padding: "1em", overflow: "auto" }}>
+    <div className={styles.cabPanel}>
       <div>
         <AddCabControl>
           <Tooltip label="Hide cabs">

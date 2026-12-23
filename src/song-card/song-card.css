@@ -38,6 +38,7 @@
 }
 
 .chart {
+  scroll-margin-top: var(--draws-scroll-margin);
   display: flex !important;
   flex: 1 0 0;
   text-align: center;

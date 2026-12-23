@@ -8,16 +8,9 @@ import {
   IconDeviceDesktop,
   IconPlugConnected,
 } from "@tabler/icons-react";
-import { JSX, useLayoutEffect } from "react";
+import { JSX } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import {
-  Link,
-  Navigate,
-  Outlet,
-  useLocation,
-  useNavigationType,
-  useParams,
-} from "react-router-dom";
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { EventModeGated, useAppMode } from "../common-components/app-mode";
 import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
@@ -36,7 +29,6 @@ export function SettingsLayout() {
   const { pathname } = useLocation();
   const root = `${useAppBasePath()}/settings`;
   const atRoot = pathname.replace(/\/$/, "") === root;
-  useScrollToTop(panes);
 
   if (panes === 1) {
     return (
@@ -68,26 +60,6 @@ function Section() {
       <Outlet />
     </ErrorBoundary>
   );
-}
-
-/**
- * A new page starts at its top; going back is left for the browser to restore.
- * With the config list on screen, picking another config isn't a new page, and
- * jumping would pull the list out from under the cursor.
- */
-function useScrollToTop(panes: number) {
-  const { pathname } = useLocation();
-  const { configId } = useParams<"configId">();
-  const navigationType = useNavigationType();
-  const page =
-    panes === 3 && configId ? pathname.replace(`/${configId}`, "") : pathname;
-  useLayoutEffect(() => {
-    if (navigationType !== "POP") {
-      window.scrollTo(0, 0);
-    }
-    // only a change of page should scroll, not a change in how we got here
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
 }
 
 function SectionList({ root }: { root: string }) {

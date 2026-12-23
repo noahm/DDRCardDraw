@@ -1,4 +1,4 @@
-import { IconWifiOff } from "@tabler/icons-react";
+import { IconBoltFilled } from "@tabler/icons-react";
 import { useIntl } from "../../hooks/useIntl";
 import { BaseCardFooter, CardSectionProps, baseChartValues } from "./base";
 import ddrStyles from "./ddr.css";
@@ -12,7 +12,7 @@ export function DdrCardFooter(props: CardSectionProps) {
       centerElement={
         flags?.includes("shock") && (
           <div className={ddrStyles.shockBadge}>
-            <IconWifiOff title={t("controls.shockArrows")} size={14} />
+            <IconBoltFilled title={t("controls.shockArrows")} size={14} />
           </div>
         )
       }

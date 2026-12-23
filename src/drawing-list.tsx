@@ -16,7 +16,7 @@ const DrawnSetGroup = lazy(() => import("./drawn-set-group"));
 const ScrollableDrawings = memo(() => {
   const drawingIds = useDeferredValue(useAppState((s) => s.drawings.ids));
   return (
-    <div style={{ height: "100%", flex: "1 1 auto", overflowY: "auto" }}>
+    <div>
       {drawingIds
         .map((drawingId) => (
           <DrawnSetGroup key={drawingId} drawingId={drawingId} />

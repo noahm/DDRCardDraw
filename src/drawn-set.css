@@ -6,6 +6,7 @@
 }
 
 .drawing {
+  scroll-margin-top: var(--draws-scroll-margin);
   position: relative;
 }
 

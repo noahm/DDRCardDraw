@@ -16,6 +16,7 @@ import {
   createBrowserRouter,
   Outlet,
   RouterProvider,
+  ScrollRestoration,
   useParams,
   Link,
   type RouteObject,
@@ -69,7 +70,7 @@ const settingsRoutes: RouteObject[] = [
   },
 ];
 
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     path: "/",
     Component: () => {
@@ -309,6 +310,23 @@ const router = createBrowserRouter([
       },
     ],
   },
+];
+
+/**
+ * Pages all scroll the document, so without this each would open at wherever
+ * the last one was scrolled to. Going back returns to where you were.
+ */
+function RouterRoot() {
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
+}
+
+const router = createBrowserRouter([
+  { Component: RouterRoot, children: routes },
 ]);
 
 function ObsSource() {
