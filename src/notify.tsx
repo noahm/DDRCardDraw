@@ -1,8 +1,4 @@
-import {
-  Notifications,
-  notifications,
-  type NotificationData,
-} from "@mantine/notifications";
+import { notifications, type NotificationData } from "@mantine/notifications";
 import styles from "./notify.css";
 
 /**
@@ -69,15 +65,3 @@ export const notify = {
     notifications.clean();
   },
 };
-
-export function NotificationHost() {
-  return (
-    <Notifications
-      position="bottom-center"
-      // event operators can stack up a few of these (copy, sync, updates);
-      // beyond a handful they'd cover the cards they're drawing from
-      limit={4}
-      autoClose={5000}
-    />
-  );
-}

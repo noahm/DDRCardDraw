@@ -1,0 +1,6 @@
+/* below the header, so its buttons stay in reach and Safari's status bar keeps
+   the header's color rather than the toast's. The height is the header's own
+   `h={50}`, which Mantine scales. */
+.host.host[data-position="top-center"] {
+  top: calc(3.125rem * var(--mantine-scale) + var(--mantine-spacing-xs));
+}

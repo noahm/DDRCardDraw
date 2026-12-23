@@ -23,7 +23,7 @@ import {
 import { nanoid } from "nanoid";
 import { ClassicModeShell } from "./classic-mode";
 import { useMemo } from "react";
-import { NotificationHost } from "./notify";
+import { NotificationHost } from "./notification-host";
 import { theme as mantineTheme } from "./theme";
 import { LegacyConfigRedirect } from "./settings/legacy-redirect";
 
