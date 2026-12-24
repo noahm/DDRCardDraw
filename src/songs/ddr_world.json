@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1797522777427
+    "lastUpdated": 1798076262379
   },
   "defaults": {
     "style": "single",
@@ -2156,6 +2156,12 @@
           "maxScore": 1323
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"]
+        },
+        {
           "lvl": 9,
           "style": "double",
           "diffClass": "basic",
@@ -2175,6 +2181,12 @@
           "diffClass": "expert",
           "sanbaiTier": 15.8,
           "maxScore": 1257
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"]
         }
       ],
       "remyLink": "https://remywiki.com/Access_super_(hyper)_focus",
@@ -23306,6 +23318,53 @@
       "genre": "BUCHIAGE TRANCE"
     },
     {
+      "id": "6I1i8b0qi6Oql8Qbb11OO819POQd6PoI",
+      "name": "FIRE IN MY HEART",
+      "artist": "Spacelectro",
+      "bpm": "65-131",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 4
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13
+        }
+      ],
+      "flags": ["euLocked"],
+      "jacket": "ddr_world/FIRE IN MY HEART.jpg",
+      "remyLink": "https://remywiki.com/FIRE_IN_MY_HEART"
+    },
+    {
       "id": "qqDOddP66Ol1q1IIOb1OPO68DP1ood1i",
       "name": "Firestorm",
       "artist": "ETIA.",
@@ -33985,6 +34044,12 @@
           "maxScore": 1740
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "flags": ["grandPrixPack"]
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -34004,6 +34069,12 @@
           "diffClass": "expert",
           "sanbaiTier": 16.45,
           "maxScore": 1752
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "flags": ["grandPrixPack"]
         }
       ],
       "flags": ["euLocked"],
@@ -47361,6 +47432,53 @@
       "jacket": "ddr_1st-5th/PARANOiA.png"
     },
     {
+      "id": "Q01DlibO1iQqIPOllQlq1ODI6dobDDPb",
+      "name": "Paranoia",
+      "artist": "DiGiTAL WiNG feat. 花たん",
+      "bpm": "150",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 11
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 6
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15
+        }
+      ],
+      "flags": ["euLocked"],
+      "jacket": "ddr_world/Paranoia.jpg",
+      "remyLink": "https://remywiki.com/Paranoia_(DiGiTAL_WiNG_feat._HaNaTan)"
+    },
+    {
       "id": "dQPPd10QO9d8IiOiIi8iDD1Qdq8lQli0",
       "name": "PARANOiA (kskst mix)",
       "artist": "180",
@@ -60545,6 +60663,63 @@
       "genre": "TRANCE"
     },
     {
+      "id": "8Pi16q88DoQQ6dl9qoDd0qIIqoIIb0QI",
+      "name": "Starlight Dance Floor",
+      "artist": "発熱巫女～ず",
+      "bpm": "128",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 1
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 5
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 13
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16
+        }
+      ],
+      "flags": ["euLocked"],
+      "jacket": "ddr_world/Starlight Dance Floor.jpg",
+      "remyLink": "https://remywiki.com/Starlight_Dance_Floor"
+    },
+    {
       "id": "bb9lOdO0Pbb1qOIb1oQq8lPlI9i6IP8q",
       "name": "Starlight Fantasia",
       "artist": "TAG",
@@ -62292,6 +62467,12 @@
           "maxScore": 1680
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"]
+        },
+        {
           "lvl": 6,
           "style": "double",
           "diffClass": "basic",
@@ -62311,6 +62492,12 @@
           "diffClass": "expert",
           "sanbaiTier": 15.45,
           "maxScore": 1680
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"]
         }
       ],
       "flags": ["euLocked"],
@@ -67303,6 +67490,12 @@
           "maxScore": 1875
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"]
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -67322,6 +67515,12 @@
           "diffClass": "expert",
           "sanbaiTier": 15.5,
           "maxScore": 1860
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"]
         }
       ],
       "flags": ["euLocked"],
@@ -85457,6 +85656,52 @@
       "jacket": "ddr_world/レシピのリドル.jpg",
       "remyLink": "https://remywiki.com/Recipe_no_riddle",
       "genre": "ガールズティーパーティー/GIRLS TEA PARTY"
+    },
+    {
+      "id": "9D9O9dOI180Qd0q6qbIlIO1O8io9Oi1I",
+      "name": "レータイスパークEx",
+      "artist": "ビートまりお（COOL&CREATE）",
+      "bpm": "210",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 4
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15
+        }
+      ],
+      "flags": ["euLocked"],
+      "jacket": "ddr_world/レータイスパークEx.jpg"
     },
     {
       "id": "1qPbqd11l6b8ibq1ODQ6di90PIo0D618",

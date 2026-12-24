@@ -38,6 +38,8 @@ const skipEagate = process.argv.includes("--skip-eagate");
 const skipTier = process.argv.includes("--skip-tier");
 // #endregion Arguments
 
+const placeholderJacket = "ddr_world/_placeholder.jpg";
+
 for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
   setJacketPrefix(MIX_META.jacketPrefix);
 
@@ -85,7 +87,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
               // Try to get meta data from remyLink
               await tryGetMetaFromRemy(worldSong, "DanceDanceRevolution");
               // If still no jacket, try to get from e-amusement GATE
-              if (!worldSong.jacket) {
+              if (!worldSong.jacket || worldSong.jacket === placeholderJacket) {
                 worldSong.jacket = downloadJacket(
                   worldSong.getJacketUrl(),
                   worldSong.name,
@@ -102,7 +104,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
                 folder: existingData.meta.folders?.[0],
                 charts: worldSong.charts,
                 remyLink: worldSong.remyLink,
-                jacket: worldSong.jacket,
+                jacket: worldSong.jacket || placeholderJacket,
               };
 
               existingData.songs.push(newSong);
@@ -125,7 +127,11 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
             );
             if (existingSong) {
               await tryGetMetaFromRemy(existingSong, "DanceDanceRevolution");
-              if (existingSong.remyLink) {
+              if (
+                existingSong.remyLink &&
+                (!existingSong.jacket ||
+                  existingSong.jacket === placeholderJacket)
+              ) {
                 existingSong.jacket ||=
                   (await getJacketFromRemySong(
                     existingSong.remyLink,
@@ -140,15 +146,6 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
 
             // Try to get meta data from remyLink
             await tryGetMetaFromRemy(gpSong, "DanceDanceRevolution");
-            if (gpSong.remyLink) {
-              gpSong.jacket ||= await getJacketFromRemySong(
-                gpSong.remyLink,
-                gpSong.name,
-                "DanceDanceRevolution GRAND PRIX",
-                "DanceDanceRevolution",
-                "DDR",
-              );
-            }
             const newSong: Song = {
               // copyFrom swaps in the 3icecream id below, if DDR WORLD has one
               id: deriveSongId(gpSong.name, gpSong.artist),
@@ -157,7 +154,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
               bpm: gpSong.bpm!,
               folder: existingData.meta.folders?.[0],
               charts: gpSong.charts ?? [],
-              jacket: gpSong.jacket!,
+              jacket: gpSong.jacket || placeholderJacket,
               remyLink: gpSong.remyLink,
             };
 
