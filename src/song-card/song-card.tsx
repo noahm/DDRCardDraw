@@ -126,9 +126,11 @@ export function SongCardBase(props: Props) {
   }, [wasRandomlySelected]);
 
   const [showingContextMenu, setContextMenuOpen] = useState(false);
-  const [songSearchMounted, setSongSearchMounted] = useState(false);
+  // A draw list can hold hundreds of cards, most of which never get clicked, so
+  // the menu and what it leads to are only set up once they're first needed.
+  const [menuMounted, setMenuMounted] = useState(false);
   const showMenu = () => {
-    setSongSearchMounted(true);
+    setMenuMounted(true);
     setContextMenuOpen(true);
   };
   const hideMenu = () => setContextMenuOpen(false);
@@ -268,16 +270,12 @@ export function SongCardBase(props: Props) {
     </>
   );
 
-  // Only cards in a draw have actions or can be picked at random. The rest get
-  // shown by the hundreds, where the cost of these adds up.
-  const isDrawn = "id" in chart;
-  const hasMenu = isDrawn || !!menuContent || !!openAction;
   const footer = (
     <div>
       <FooterContent chart={replacedWith || chart} />
     </div>
   );
-  const card = (
+  return (
     <div
       ref={rootRef}
       className={rootClassname}
@@ -288,7 +286,7 @@ export function SongCardBase(props: Props) {
       }
       style={jacketBg}
     >
-      {songSearchMounted && (
+      {menuMounted && (
         <Suspense fallback={null}>
           <SongSearch
             isOpen={pocketPickPendingForPlayer !== null}
@@ -307,7 +305,7 @@ export function SongCardBase(props: Props) {
         <CenterContent chart={replacedWith || chart} />
       </div>
 
-      {hasMenu ? (
+      {menuMounted ? (
         <ActionMenu
           title={name || ""}
           opened={showingContextMenu || !!openAction}
@@ -326,23 +324,25 @@ export function SongCardBase(props: Props) {
       ) : (
         footer
       )}
+      {wasRandomlySelected && (
+        <Popover
+          opened
+          onDismiss={clearRandomSelection}
+          position="bottom"
+          withArrow
+        >
+          <Popover.Target>
+            <div className={styles.popoverAnchor} />
+          </Popover.Target>
+          <Popover.Dropdown
+            style={{ padding: "0.5em" }}
+            // portaled out of the card, but its clicks still bubble to it
+            onClick={(e) => e.stopPropagation()}
+          >
+            This one!
+          </Popover.Dropdown>
+        </Popover>
+      )}
     </div>
-  );
-  if (!isDrawn) {
-    return card;
-  }
-
-  return (
-    <Popover
-      opened={wasRandomlySelected}
-      onDismiss={clearRandomSelection}
-      position="bottom"
-      withArrow
-    >
-      <Popover.Target>{card}</Popover.Target>
-      <Popover.Dropdown style={{ padding: "0.5em" }}>
-        This one!
-      </Popover.Dropdown>
-    </Popover>
   );
 }

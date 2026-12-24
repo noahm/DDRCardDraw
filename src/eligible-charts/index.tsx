@@ -10,7 +10,6 @@ import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useAtom } from "jotai";
 import { memo, useCallback, useDeferredValue, useMemo } from "react";
 import classNames from "classnames";
-import { useGradualCount } from "../hooks/useGradualCount";
 import { currentTabAtom, EligibleChartsListFilter } from "./filter";
 import { DiffHistogram } from "./histogram";
 import { isDegrs, TesterCard } from "../controls/degrs-tester";
@@ -51,7 +50,9 @@ export default function EligibleChartsList() {
     return [songs, filtered, remaining];
   }, [charts, isDisplayFiltered, currentTab, enforcingReuse, usedKeys]);
 
-  const renderedCount = useGradualCount(filteredCharts.length);
+  // starts out empty, so the tab leading here can respond before the cards,
+  // which can number in the hundreds, get rendered
+  const displayedCharts = useDeferredValue(filteredCharts, noCharts);
 
   const exportData = useCallback(async () => {
     await shareCharts(filteredCharts, "eligible");
@@ -93,7 +94,7 @@ export default function EligibleChartsList() {
       </Group>
       <DiffHistogram charts={filteredCharts} />
       <div className={styles.chartGrid}>
-        {filteredCharts.slice(0, renderedCount).map((chart, idx) => (
+        {displayedCharts.map((chart, idx) => (
           <ChartCell
             // a chart key is unique per chart, but two configs' pools can be
             // rendered from the same data, so fall back to the index
@@ -109,7 +110,7 @@ export default function EligibleChartsList() {
   );
 }
 
-/** memoized so that adding more of them doesn't revisit the ones before */
+/** memoized so that a change to the list only touches the cards it affects */
 const ChartCell = memo(function ChartCell(props: {
   chart: EligibleChart;
   used: boolean;
