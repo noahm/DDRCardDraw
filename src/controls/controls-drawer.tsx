@@ -420,6 +420,7 @@ function GeneralSettings() {
         />
         <Collapse isOpen={useWeights}>
           <WeightsControls
+            key={configState.id}
             usesTiers={usesDrawGroups}
             high={upperBound}
             low={lowerBound}

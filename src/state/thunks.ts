@@ -17,7 +17,7 @@ import {
 import { reuseKeysForChart } from "../chart-id";
 import { chartSortOf, sortCharts } from "../chart-sort";
 import { configSlice, ConfigState, defaultConfig } from "./config.slice";
-import { defaultEventSettings, eventSlice } from "./event.slice";
+import { defaultEventSettings } from "./event.slice";
 import { mergeDraws } from "./central";
 import { DEFAULT_PAYOUT_SCHEME } from "../models/payout-scheme";
 
@@ -213,19 +213,7 @@ export function createDraw(
       }
     }
 
-    dispatch(drawingsSlice.actions.addDrawing(drawing));
-    // the whole match rather than the set it starts with, so the cab keeps
-    // following it through an extra draw or a merge. Re-read state here
-    // because the draw above is async and any client in the room could have
-    // removed the cab in the meantime.
-    if (assignToCabId && getState().event.cabs[assignToCabId]) {
-      dispatch(
-        eventSlice.actions.assignMatchToCab({
-          cabId: assignToCabId,
-          matchId: drawing.id,
-        }),
-      );
-    }
+    dispatch(drawingsSlice.actions.addDrawing({ ...drawing, assignToCabId }));
     return "ok";
   };
 }
