@@ -10,6 +10,7 @@ import {
 import ControlsDrawer from "../controls/controls-drawer";
 import { useEligibleCharts } from "../eligible-charts/use-eligible-charts";
 import { useAppBasePath } from "../hooks/useAppBasePath";
+import { useBufferedEdit } from "../hooks/useBufferedEdit";
 import { useIntl } from "../hooks/useIntl";
 import {
   configSlice,
@@ -117,6 +118,28 @@ export function ConfigForm() {
   );
 }
 
+function ConfigNameInput({
+  name,
+  onCommit,
+}: {
+  name: string;
+  onCommit: (name: string) => void;
+}) {
+  const { edit, setEdit, flush } = useBufferedEdit(onCommit);
+  return (
+    <TextInput
+      label="Name"
+      mb="sm"
+      value={edit ?? name}
+      onChange={(e) => {
+        const next = e.currentTarget.value;
+        setEdit(() => next);
+      }}
+      onBlur={flush}
+    />
+  );
+}
+
 function ConfigCoreFields() {
   const configId = useConfigId();
   const name = useConfigState((c) => c.name);
@@ -128,11 +151,10 @@ function ConfigCoreFields() {
   };
   return (
     <>
-      <TextInput
-        label="Name"
-        mb="sm"
-        value={name || ""}
-        onChange={(e) => updateConfig({ name: e.currentTarget.value })}
+      <ConfigNameInput
+        key={configId}
+        name={name || ""}
+        onCommit={(name) => updateConfig({ name })}
       />
       <Checkbox
         label="Hide in config selector when creating draws"

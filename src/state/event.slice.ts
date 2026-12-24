@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import { CompoundSetId } from "../models/Drawing";
 import { DEFAULT_PAYOUT_SCHEME } from "../models/payout-scheme";
 import { mergeDraws } from "./central";
+import { drawingsSlice } from "./drawings.slice";
 
 export interface CabInfo {
   /** drawing id if active */
@@ -131,6 +132,17 @@ export const eventSlice = createSlice({
     },
   },
   extraReducers(builder) {
+    builder.addCase(
+      drawingsSlice.actions.addDrawing,
+      (state, { payload: { id, assignToCabId } }) => {
+        // the cab may have been removed while the draw was being made
+        const cab = assignToCabId && state.cabs[assignToCabId];
+        if (!cab) return;
+        // the whole match rather than the set it starts with, so the cab keeps
+        // following it through an extra draw or a merge
+        cab.activeMatch = id;
+      },
+    );
     builder.addCase(mergeDraws, (state, { payload }) => {
       for (const cab of Object.values(state.cabs)) {
         if (
