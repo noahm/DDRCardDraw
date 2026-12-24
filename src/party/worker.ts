@@ -17,11 +17,18 @@ declare global {
   type Env = Cloudflare.Env;
 }
 
+/** the web app is served from another origin, and creates rooms with a JSON POST */
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     return (
       (await routeApiRequest(request, env)) ??
-      (await routePartykitRequest(request, env)) ??
+      (await routePartykitRequest(request, env, { cors: CORS_HEADERS })) ??
       new Response("Not found", { status: 404 })
     );
   },

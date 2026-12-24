@@ -1,12 +1,31 @@
 {
   "en": {
     "hero": {
-      "description": "Click 'Draw' above to draw some songs at random after setting up a draw configuration.",
+      "description": "Click 'Draw' above to draw some songs at random.",
       "previewDesc": "You are currently previewing pre-made draw configurations for an event. Pick from the config presets in the top right corner, and then click 'Draw'.",
       "callout": "This is a new, fully redesigned version specifically for use in tournaments. It has many new features, but is under active development and not quite stable yet."
     },
     "clearDrawings": "Clear Draws",
     "clearDrawingsConfirm": "This will clear all songs drawn so far. Confirm?",
+    "createRoom": {
+      "menuItem": "Create event room…",
+      "title": "Create event room",
+      "explainer": "Right now your draws are only on this device. An event room puts them online, at a link you can share.",
+      "benefitShare": "Run the event from several devices, with every change showing up live",
+      "benefitObs": "Add overlays to your stream with OBS browser sources",
+      "benefitBrackets": "Assign matches to cabs, and draw for matches from start.gg",
+      "access": "Anyone with the link can view and change the room.",
+      "nameLabel": "Event name",
+      "optional": "(optional)",
+      "copyLabel": "Copy from this device",
+      "copyHint": "Leave both off to start from scratch. Nothing is removed from this device.",
+      "copyDraws": "Draws ({count})",
+      "copyConfigs": "Configs and event settings ({count, plural, one {# config} other {# configs}})",
+      "drawsWithoutConfigs": "Without their configs, copied draws can be viewed and scored, but not redrawn.",
+      "failed": "Couldn't create the event room. Check your connection and try again.",
+      "cancel": "Cancel",
+      "submit": "Create room"
+    },
     "createCustomData": "Create custom data…",
     "customData": {
       "chooseTitle": "Create Custom Data",
@@ -243,6 +262,25 @@
   "ja": {
     "clearDrawings": "全消去",
     "clearDrawingsConfirm": "これまでに引いた譜面をすべて消去します。よろしいですか？",
+    "createRoom": {
+      "menuItem": "イベントルームを作成…",
+      "title": "イベントルームを作成",
+      "explainer": "現在、ドローはこのデバイスにのみ保存されています。イベントルームを作成すると、リンクで共有できるオンラインの場所に移せます。",
+      "benefitShare": "複数のデバイスからイベントを運営でき、変更はリアルタイムで反映されます",
+      "benefitObs": "OBSのブラウザソースで配信にオーバーレイを追加できます",
+      "benefitBrackets": "試合を筐体に割り当てたり、start.ggの試合からドローしたりできます",
+      "access": "リンクを知っている人は誰でもルームを閲覧・変更できます。",
+      "nameLabel": "イベント名",
+      "optional": "（任意）",
+      "copyLabel": "このデバイスからコピー",
+      "copyHint": "両方オフにすると最初から始められます。このデバイスのデータは削除されません。",
+      "copyDraws": "ドロー（{count}）",
+      "copyConfigs": "設定とイベント設定（{count}）",
+      "drawsWithoutConfigs": "設定をコピーしない場合、ドローの閲覧とスコア入力はできますが、引き直しはできません。",
+      "failed": "イベントルームを作成できませんでした。接続を確認して、もう一度お試しください。",
+      "cancel": "キャンセル",
+      "submit": "ルームを作成"
+    },
     "createCustomData": "カスタムデータを作成…",
     "customData": {
       "chooseTitle": "カスタムデータを作成",

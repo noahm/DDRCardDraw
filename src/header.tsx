@@ -15,6 +15,7 @@ import {
   Control,
   Import,
   Pulse,
+  GlobeNetwork,
 } from "@blueprintjs/icons";
 import { JSX, useCallback, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
@@ -26,11 +27,12 @@ import { LastUpdate } from "./last-update";
 import { ThemeToggle, useInObs } from "./theme-toggle";
 import { useAppDispatch, useAppState } from "./state/store";
 import { drawingsSlice } from "./state/drawings.slice";
-import { EventModeGated } from "./common-components/app-mode";
+import { EventModeGated, useAppMode } from "./common-components/app-mode";
+import { CreateEventRoomDialog } from "./classic-mode/create-event-room-dialog";
 import { useNavigate, useHref } from "react-router-dom";
 import { DiagnosticsDialog } from "./party/diagnostics-dialog";
 import { diagnosticsDialogOpen } from "./party/diagnostics.atoms";
-import { useRoomName } from "./hooks/useRoomName";
+import { LOCAL_ROOM_NAME, useRoomName } from "./hooks/useRoomName";
 
 export function Header({
   heading,
@@ -55,14 +57,12 @@ export function Header({
         <Navbar.Divider />
         {heading || (
           <Navbar.Heading>
-            Event Mode{" "}
-            <small>
-              <em>
-                <EventModeGated fallback="Classic Variant Alpha">
-                  Alpha Preview
-                </EventModeGated>
-              </em>
-            </small>
+            <EventModeGated fallback="DDR Tools">
+              <EventName />{" "}
+              <small>
+                <em>Alpha Preview</em>
+              </small>
+            </EventModeGated>
           </Navbar.Heading>
         )}
       </Navbar.Group>
@@ -73,11 +73,19 @@ export function Header({
   );
 }
 
+function EventName() {
+  return useAppState((s) => s.event.eventName) || "Event Mode";
+}
+
 export function HamburgerMenu() {
+  const [createRoomOpen, setCreateRoomOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const openCustomDataDialog = useSetAtom(customDataDialogOpen);
   const [diagnosticsOpen, setDiagnosticsOpen] = useAtom(diagnosticsDialogOpen);
   const roomName = useRoomName();
+  // a preview also runs in classic mode, but it's of a room that exists already
+  const inLocalSession =
+    useAppMode() === "classic" && roomName === LOCAL_ROOM_NAME;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const dashHref = useHref("dash", { relative: "route" });
@@ -90,15 +98,25 @@ export function HamburgerMenu() {
 
   const menu = (
     <Menu>
-      <MenuItem
-        icon={<Control />}
-        text="Stream Dashboard"
-        href={dashHref}
-        onClick={(e) => {
-          e.preventDefault();
-          navigate("dash");
-        }}
-      />
+      {inLocalSession && (
+        <MenuItem
+          icon={<GlobeNetwork />}
+          onClick={() => setCreateRoomOpen(true)}
+          text={t("createRoom.menuItem")}
+          data-umami-event="create-room-open"
+        />
+      )}
+      <EventModeGated>
+        <MenuItem
+          icon={<Control />}
+          text="Stream Dashboard"
+          href={dashHref}
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("dash");
+          }}
+        />
+      </EventModeGated>
       <MenuItem
         icon={<Trash />}
         onClick={clearDrawings}
@@ -139,6 +157,12 @@ export function HamburgerMenu() {
       <Dialog isOpen={aboutOpen} onClose={() => setAboutOpen(false)}>
         <About />
       </Dialog>
+      {inLocalSession && (
+        <CreateEventRoomDialog
+          isOpen={createRoomOpen}
+          onClose={() => setCreateRoomOpen(false)}
+        />
+      )}
       <DiagnosticsDialog
         isOpen={diagnosticsOpen}
         onClose={() => setDiagnosticsOpen(false)}
