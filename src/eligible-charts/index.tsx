@@ -3,12 +3,14 @@ import { useEventSettings } from "../state/hooks";
 import { selectChartUsage } from "../state/drawings.slice";
 import { useAppState } from "../state/store";
 import { SongCard } from "../song-card";
-import styles from "../drawing-list.css";
+import styles from "./eligible-charts.css";
 import { EligibleChart } from "../models/Drawing";
 import { Button, Group, Loader } from "@mantine/core";
 import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useAtom } from "jotai";
-import { useCallback, useDeferredValue, useMemo } from "react";
+import { memo, useCallback, useDeferredValue, useMemo } from "react";
+import classNames from "classnames";
+import { useGradualCount } from "../hooks/useGradualCount";
 import { currentTabAtom, EligibleChartsListFilter } from "./filter";
 import { DiffHistogram } from "./histogram";
 import { isDegrs, TesterCard } from "../controls/degrs-tester";
@@ -49,6 +51,8 @@ export default function EligibleChartsList() {
     return [songs, filtered, remaining];
   }, [charts, isDisplayFiltered, currentTab, enforcingReuse, usedKeys]);
 
+  const renderedCount = useGradualCount(filteredCharts.length);
+
   const exportData = useCallback(async () => {
     await shareCharts(filteredCharts, "eligible");
   }, [filteredCharts]);
@@ -88,28 +92,40 @@ export default function EligibleChartsList() {
         </Group>
       </Group>
       <DiffHistogram charts={filteredCharts} />
-      <div className={styles.chartList}>
-        {filteredCharts.map((chart, idx) => {
-          // a chart key is unique per chart, but two configs' pools can be
-          // rendered from the same data, so fall back to the index
-          const key = chart.chartKey || idx;
-          if (isDegrs(chart)) {
-            return <TesterCard chart={chart} key={key} />;
-          }
-          // dimmed, not dropped: an organizer needs to see what the event has
-          // already spent, not just what's left
-          const used = enforcingReuse && chartIsUsed(chart, usedKeys);
-          return (
-            <div
-              key={key}
-              className={used ? styles.usedChart : undefined}
-              title={used ? "Already drawn in this event" : undefined}
-            >
-              <SongCard chart={chart} />
-            </div>
-          );
-        })}
+      <div className={styles.chartGrid}>
+        {filteredCharts.slice(0, renderedCount).map((chart, idx) => (
+          <ChartCell
+            // a chart key is unique per chart, but two configs' pools can be
+            // rendered from the same data, so fall back to the index
+            key={chart.chartKey || idx}
+            chart={chart}
+            // dimmed, not dropped: an organizer needs to see what the event has
+            // already spent, not just what's left
+            used={enforcingReuse && chartIsUsed(chart, usedKeys)}
+          />
+        ))}
       </div>
     </>
   );
 }
+
+/** memoized so that adding more of them doesn't revisit the ones before */
+const ChartCell = memo(function ChartCell(props: {
+  chart: EligibleChart;
+  used: boolean;
+}) {
+  return (
+    <div
+      className={classNames(styles.chartCell, {
+        [styles.usedChart]: props.used,
+      })}
+      title={props.used ? "Already drawn in this event" : undefined}
+    >
+      {isDegrs(props.chart) ? (
+        <TesterCard chart={props.chart} />
+      ) : (
+        <SongCard chart={props.chart} />
+      )}
+    </div>
+  );
+});

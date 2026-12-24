@@ -11,27 +11,6 @@
   justify-content: center;
 }
 
-.chartList {
-  display: flex;
-  padding: 10px;
-  overflow: hidden;
-  flex-wrap: wrap;
-}
-
-.sectionLabel {
-  text-indent: 10px;
-}
-
-/*
- * A chart the event has already drawn, in the eligible charts view. Dimmed
- * rather than hidden: seeing what's been spent is the point, and a list that
- * silently shrinks makes the pool harder to reason about, not easier.
- */
-.usedChart {
-  opacity: 0.35;
-  filter: grayscale(1);
-}
-
 /* the splash's warning is a footnote to its description, so it's set smaller
    and in the warning's own orange (Blueprint's orange2, orange5 at night)
    rather than full-strength body text */

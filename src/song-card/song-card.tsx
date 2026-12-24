@@ -268,6 +268,70 @@ export function SongCardBase(props: Props) {
     </>
   );
 
+  // Only cards in a draw have actions or can be picked at random. The rest get
+  // shown by the hundreds, where the cost of these adds up.
+  const isDrawn = "id" in chart;
+  const hasMenu = isDrawn || !!menuContent || !!openAction;
+  const footer = (
+    <div>
+      <FooterContent chart={replacedWith || chart} />
+    </div>
+  );
+  const card = (
+    <div
+      ref={rootRef}
+      className={rootClassname}
+      onClick={
+        showingContextMenu || openAction || pocketPickPendingForPlayer !== null
+          ? undefined
+          : handleCardClick
+      }
+      style={jacketBg}
+    >
+      {songSearchMounted && (
+        <Suspense fallback={null}>
+          <SongSearch
+            isOpen={pocketPickPendingForPlayer !== null}
+            onSongSelect={(song, chart) => {
+              if (actionsEnabled && chart) {
+                iconCallbacks.onReplace(pocketPickPendingForPlayer!, chart);
+              }
+              setPocketPickPendingForPlayer(null);
+            }}
+            onCancel={() => setPocketPickPendingForPlayer(null)}
+          />
+        </Suspense>
+      )}
+      <div className={styles.cardCenter}>
+        {actionLabels}
+        <CenterContent chart={replacedWith || chart} />
+      </div>
+
+      {hasMenu ? (
+        <ActionMenu
+          title={name || ""}
+          opened={showingContextMenu || !!openAction}
+          onChange={(opened) => {
+            if (!opened) {
+              hideMenu();
+              setOpenActionKey(null);
+            }
+          }}
+          position="top"
+          withArrow
+          dropdown={openAction ? openAction.content : menuContent}
+        >
+          {footer}
+        </ActionMenu>
+      ) : (
+        footer
+      )}
+    </div>
+  );
+  if (!isDrawn) {
+    return card;
+  }
+
   return (
     <Popover
       opened={wasRandomlySelected}
@@ -275,57 +339,7 @@ export function SongCardBase(props: Props) {
       position="bottom"
       withArrow
     >
-      <Popover.Target>
-        <div
-          ref={rootRef}
-          className={rootClassname}
-          onClick={
-            showingContextMenu ||
-            openAction ||
-            pocketPickPendingForPlayer !== null
-              ? undefined
-              : handleCardClick
-          }
-          style={jacketBg}
-        >
-          {songSearchMounted && (
-            <Suspense fallback={null}>
-              <SongSearch
-                isOpen={pocketPickPendingForPlayer !== null}
-                onSongSelect={(song, chart) => {
-                  if (actionsEnabled && chart) {
-                    iconCallbacks.onReplace(pocketPickPendingForPlayer!, chart);
-                  }
-                  setPocketPickPendingForPlayer(null);
-                }}
-                onCancel={() => setPocketPickPendingForPlayer(null)}
-              />
-            </Suspense>
-          )}
-          <div className={styles.cardCenter}>
-            {actionLabels}
-            <CenterContent chart={replacedWith || chart} />
-          </div>
-
-          <ActionMenu
-            title={name || ""}
-            opened={showingContextMenu || !!openAction}
-            onChange={(opened) => {
-              if (!opened) {
-                hideMenu();
-                setOpenActionKey(null);
-              }
-            }}
-            position="top"
-            withArrow
-            dropdown={openAction ? openAction.content : menuContent}
-          >
-            <div>
-              <FooterContent chart={replacedWith || chart} />
-            </div>
-          </ActionMenu>
-        </div>
-      </Popover.Target>
+      <Popover.Target>{card}</Popover.Target>
       <Popover.Dropdown style={{ padding: "0.5em" }}>
         This one!
       </Popover.Dropdown>

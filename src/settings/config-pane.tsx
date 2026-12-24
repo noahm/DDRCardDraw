@@ -1,6 +1,12 @@
 import { Checkbox, Input, Tabs, TextInput, Title } from "@mantine/core";
 import { ErrorBoundary } from "react-error-boundary";
-import { Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  Outlet,
+  useLocation,
+  useNavigate,
+  useNavigation,
+  useParams,
+} from "react-router-dom";
 import ControlsDrawer from "../controls/controls-drawer";
 import { useEligibleCharts } from "../eligible-charts/use-eligible-charts";
 import { useAppBasePath } from "../hooks/useAppBasePath";
@@ -74,7 +80,10 @@ function ConfigTitle() {
 function ConfigTabs({ root }: { root: string }) {
   const { t } = useIntl();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  // the first visit to a tab waits on its code; mark it as picked meanwhile
+  const pending = useNavigation().location;
+  const { pathname } = pending?.pathname.startsWith(root) ? pending : location;
   const eligible = useEligibleCharts();
   return (
     <Tabs
