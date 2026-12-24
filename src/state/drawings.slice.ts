@@ -65,7 +65,17 @@ export const drawingsSlice = createSlice({
   name: "drawings",
   initialState: drawingsAdapter.getInitialState(),
   reducers: {
-    addDrawing: drawingsAdapter.addOne,
+    /**
+     * Naming a cab also puts the new match up on it, handled by the event
+     * slice. It rides along on this action so that the two can't come apart.
+     */
+    addDrawing(
+      state,
+      action: PayloadAction<Drawing & { assignToCabId?: string }>,
+    ) {
+      const { assignToCabId: _, ...drawing } = action.payload;
+      drawingsAdapter.addOne(state, drawing);
+    },
     updateOne: drawingsAdapter.updateOne,
     removeOne(state, action: PayloadAction<CompoundSetId>) {
       const [mainId, subId] = action.payload;

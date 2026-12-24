@@ -6,6 +6,7 @@ import { FormattedMessage } from "react-intl";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { CircleArrowLeft } from "@blueprintjs/icons";
 import { Checkbox, FormGroup, InputGroup } from "@blueprintjs/core";
+import { useBufferedEdit } from "../hooks/useBufferedEdit";
 import { useAppDispatch, useAppState } from "../state/store";
 import {
   configSlice,
@@ -94,6 +95,26 @@ function ConfigIdGate({
   return null;
 }
 
+function ConfigNameInput({
+  name,
+  onCommit,
+}: {
+  name: string;
+  onCommit: (name: string) => void;
+}) {
+  const { edit, setEdit, flush } = useBufferedEdit(onCommit);
+  return (
+    <InputGroup
+      value={edit ?? name}
+      onChange={(e) => {
+        const next = e.currentTarget.value;
+        setEdit(() => next);
+      }}
+      onBlur={flush}
+    />
+  );
+}
+
 function ConfigCoreFields({ configId }: { configId: string | null }) {
   const name = useAppState(
     (s) => configId && s.config.entities[configId]?.name,
@@ -118,9 +139,10 @@ function ConfigCoreFields({ configId }: { configId: string | null }) {
   return (
     <div style={{ paddingInline: "1.5em" }}>
       <FormGroup label="Name">
-        <InputGroup
-          value={name || ""}
-          onChange={(e) => updateConfig({ name: e.currentTarget.value })}
+        <ConfigNameInput
+          key={configId}
+          name={name || ""}
+          onCommit={(name) => updateConfig({ name })}
         />
       </FormGroup>
       <FormGroup>
