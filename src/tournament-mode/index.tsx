@@ -6,6 +6,7 @@ import { PartySocketManager } from "../party/client";
 import { urqlClient } from "../startgg-gql";
 import { CabManagement } from "./cab-management";
 import { MainView } from "./main-view";
+import styles from "./main-view.css";
 import { createClientStore } from "../state/store";
 import { useMemo } from "react";
 import { CustomDataDialog } from "../custom-data-import";
@@ -33,15 +34,7 @@ export function TournamentModeAppShell() {
 
 export function TournamentModeAppMain() {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "row",
-        justifyContent: "stretch",
-        flex: "1 1 0px",
-        overflow: "hidden",
-      }}
-    >
+    <div className={styles.main}>
       <CabManagement />
       <MainView />
     </div>

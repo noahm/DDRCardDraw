@@ -24,7 +24,8 @@ import { useGameData } from "../state/hooks";
 import { ConfigSelect } from ".";
 
 export function isDegrs(thing: EligibleChart | PlayerPickPlaceholder) {
-  return "name" in thing && thing.name.startsWith('DEAD END("GROOVE');
+  // some games' data has a space before the parenthesis
+  return "name" in thing && /^DEAD END ?\("GROOVE/.test(thing.name);
 }
 
 function* oneMillionDraws(

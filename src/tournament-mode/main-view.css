@@ -1,18 +1,30 @@
+/* The page itself scrolls, rather than a box within it: that's what lets iOS
+   draw the cards behind its toolbar, and scroll to the top when the status bar
+   is tapped. Hiding overflow here would undo that. */
+.main {
+  flex: 1 0 auto;
+  display: flex;
+}
+
 .mainView {
-  flex: 1 1 0px;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  /* height: 100%; */
-  overflow: hidden;
 }
 
-/* the tabs themselves */
-.mainView > div:first-child {
-  flex: 0 0 auto;
+/* stays beside the draws as they scroll, and scrolls by itself if it's long */
+.cabPanel {
+  flex: none;
+  align-self: flex-start;
+  position: sticky;
+  top: var(--header-height);
+  max-height: calc(100dvh - var(--header-height));
+  overflow: auto;
+  padding: 1em;
 }
 
-/* all the full page tab contents */
-.mainView > div:not(:first-child) {
-  flex: 1 1 auto;
-  overflow-y: auto;
+.cabPanel.collapsed {
+  width: 40px;
+  padding: 1em 0 0;
 }

@@ -1,8 +1,3 @@
-.drawer {
-  padding: 1em 1.5em;
-  overflow-y: auto;
-}
-
 .drawer label {
   user-select: none;
 }
@@ -35,17 +30,6 @@
   width: 110px;
 }
 
-/* matches `.drawer`, so switching between this pane and a config's doesn't
-   shift the content under the cursor */
-.eventSettings {
-  padding: 1em 1.5em;
-}
-
-.eventSettings h2 {
-  margin: 0 0 0.25em;
-  font-size: 1.1em;
-}
-
 .eventSettings label {
   user-select: none;
 }
@@ -55,37 +39,8 @@
   margin-top: 0.4em;
 }
 
-/* the browser's own settings, fenced off from the room's above them: the line
-   is the whole point of the section, so it carries the separation rather than
-   spacing alone. sits inside the same padded pane, so the rule runs the width
-   of the content instead of stopping short of it. */
-.localSettings {
-  margin: 0.5em 1.5em 0;
-  padding: 1em 0;
-  border-top: 1px solid rgba(143, 153, 168, 0.4);
-}
-
-.localSettings h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  margin: 0 0 0.25em;
-  font-size: 1.1em;
-}
-
 .localSettings label {
   user-select: none;
-}
-
-/* dimmed so the heading still reads as text first, the icon as a marker */
-.localSettingsIcon {
-  opacity: 0.7;
-}
-
-.eventSettingsHint {
-  margin-bottom: 1em;
-  opacity: 0.7;
-  font-size: 0.9em;
 }
 
 /* the running "N charts used" count sits under the toggle it explains */
@@ -101,4 +56,20 @@ input[type="number"] {
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   appearance: none;
+}
+
+/* A dialog's form, stretched to the bottom of the dialog when that fills the
+   screen (see FormModal), so its submit button always sits in reach. */
+.fillDialog {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.dialogFooter {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-block: 0.5rem;
+  background-color: var(--mantine-color-body);
 }

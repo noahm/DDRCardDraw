@@ -16,16 +16,61 @@ import {
   createBrowserRouter,
   Outlet,
   RouterProvider,
+  ScrollRestoration,
   useParams,
   Link,
+  type RouteObject,
 } from "react-router-dom";
 import { nanoid } from "nanoid";
 import { ClassicModeShell } from "./classic-mode";
 import { useMemo } from "react";
-import { NotificationHost } from "./notify";
+import { NotificationHost } from "./notification-host";
 import { theme as mantineTheme } from "./theme";
+import { LegacyConfigRedirect } from "./settings/legacy-redirect";
 
-const router = createBrowserRouter([
+const loadSettings = () => import("./settings");
+
+/** the sections of the settings page that both modes have */
+const settingsRoutes: RouteObject[] = [
+  {
+    path: "configs",
+    lazy: async () => ({ Component: (await loadSettings()).ConfigsPage }),
+    children: [
+      {
+        path: ":configId",
+        lazy: async () => ({ Component: (await loadSettings()).ConfigPane }),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await loadSettings()).ConfigForm,
+            }),
+          },
+          {
+            path: "charts",
+            lazy: async () => ({
+              Component: (await import("./eligible-charts")).default,
+            }),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    path: "event",
+    lazy: async () => ({
+      Component: (await loadSettings()).EventSettingsPage,
+    }),
+  },
+  {
+    path: "browser",
+    lazy: async () => ({
+      Component: (await loadSettings()).LocalSettingsPage,
+    }),
+  },
+];
+
+const routes: RouteObject[] = [
   {
     path: "/",
     Component: () => {
@@ -62,19 +107,13 @@ const router = createBrowserRouter([
         },
       },
       {
-        path: "charts",
-        lazy: async () => {
-          const mod = await import("./eligible-charts");
-          return { Component: mod.default };
-        },
+        path: "settings",
+        lazy: async () => ({
+          Component: (await loadSettings()).SettingsLayout,
+        }),
+        children: settingsRoutes,
       },
-      {
-        path: "config/:configId?",
-        lazy: async () => {
-          const mod = await import("./controls/config-page");
-          return { Component: mod.ConfigPage };
-        },
-      },
+      { path: "config/:configId?", Component: LegacyConfigRedirect },
     ],
   },
   {
@@ -111,12 +150,21 @@ const router = createBrowserRouter([
         }),
       },
       {
-        path: "config/:configId?",
-        lazy: async () => {
-          const { ConfigPage } = await import("./controls/config-page");
-          return { Component: ConfigPage };
-        },
+        path: "settings",
+        lazy: async () => ({
+          Component: (await loadSettings()).SettingsLayout,
+        }),
+        children: [
+          ...settingsRoutes,
+          {
+            path: "integrations",
+            lazy: async () => ({
+              Component: (await loadSettings()).IntegrationsPage,
+            }),
+          },
+        ],
       },
+      { path: "config/:configId?", Component: LegacyConfigRedirect },
       {
         path: "dash",
         lazy: async () => {
@@ -262,6 +310,23 @@ const router = createBrowserRouter([
       },
     ],
   },
+];
+
+/**
+ * Pages all scroll the document, so without this each would open at wherever
+ * the last one was scrolled to. Going back returns to where you were.
+ */
+function RouterRoot() {
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
+}
+
+const router = createBrowserRouter([
+  { Component: RouterRoot, children: routes },
 ]);
 
 function ObsSource() {

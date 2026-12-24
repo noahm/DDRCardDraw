@@ -2,7 +2,6 @@ import {
   Alert,
   Button,
   Group,
-  Modal,
   NavLink,
   Progress,
   Stack,
@@ -32,6 +31,7 @@ import { jacketUrlForHash, resizeAndHashJacket } from "./utils/jacket-resize";
 import { pickedFolderAsDropItem } from "./utils/picked-folder";
 import { convertErrorToString } from "./utils/error-to-string";
 import { useNavigate } from "react-router-dom";
+import { useAppBasePath } from "./hooks/useAppBasePath";
 import {
   publishBundle,
   publishBundleWithJackets,
@@ -49,13 +49,14 @@ import { useSetLastConfigSelected } from "./state/config.atoms";
 import { useIntl } from "./hooks/useIntl";
 import type { GameData } from "./models/SongData";
 import { notify } from "./notify";
+import { FormModal } from "./common-components/form-modal";
 
 type ImportSource = "smx" | "itg" | "json";
 
 /**
  * App-root host for the custom-data dialog, driven by the global
- * `customDataDialogOpen` atom so any entry point (hamburger menu, the game-data
- * picker's "Create custom data…" item, a folder drop) can open it. Rendered once
+ * `customDataDialogOpen` atom so any entry point (the game-data picker's "Create
+ * custom data…" item, a folder drop) can open it. Rendered once
  * per app mode.
  */
 export function CustomDataDialog() {
@@ -102,7 +103,7 @@ export function CreateCustomDataDialog({
   }, [onClose, setDropped]);
 
   return (
-    <Modal
+    <FormModal
       opened={isOpen}
       title={
         <Group gap="xs">
@@ -134,7 +135,7 @@ export function CreateCustomDataDialog({
           onClose={handleClose}
         />
       )}
-    </Modal>
+    </FormModal>
   );
 }
 
@@ -191,6 +192,7 @@ function EditImportForm({ onClose }: { onClose: (this: void) => void }) {
   const [widgetKey, setWidgetKey] = useState(0);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const basePath = useAppBasePath();
   const setLastConfigSelected = useSetLastConfigSelected();
   const { t } = useIntl();
 
@@ -272,7 +274,7 @@ function EditImportForm({ onClose }: { onClose: (this: void) => void }) {
           : created,
       });
       onClose();
-      navigate("config/" + newConfig.id);
+      navigate(`${basePath}/settings/configs/${newConfig.id}`);
     } catch (e) {
       setError(convertErrorToString(e));
       // The token may have been consumed server-side; remount for a fresh one so a
@@ -404,6 +406,7 @@ function JsonImportForm({
   const fileInput = useRef<HTMLInputElement>(null);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const basePath = useAppBasePath();
   const setLastConfigSelected = useSetLastConfigSelected();
   const { t } = useIntl();
 
@@ -456,7 +459,7 @@ function JsonImportForm({
         message: t("customData.createdJson", { count: data.songs.length }),
       });
       onClose();
-      navigate("config/" + newConfig.id);
+      navigate(`${basePath}/settings/configs/${newConfig.id}`);
     } catch (e) {
       setError(convertErrorToString(e));
       // The token may have been consumed server-side; remount for a fresh one so
@@ -565,6 +568,7 @@ function PackImportForm({
   const zipInput = useRef<HTMLInputElement>(null);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const basePath = useAppBasePath();
   const setLastConfigSelected = useSetLastConfigSelected();
   const { t } = useIntl();
 
@@ -669,7 +673,7 @@ function PackImportForm({
         message: t("customData.createdPack", { count: parsedPack.songCount }),
       });
       onClose();
-      navigate("config/" + newConfig.id);
+      navigate(`${basePath}/settings/configs/${newConfig.id}`);
     } catch (e) {
       setError(convertErrorToString(e));
       // The token may have been consumed server-side; remount for a fresh one so

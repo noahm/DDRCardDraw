@@ -8,9 +8,12 @@ import {
   Modal,
   NativeSelect,
   Badge,
+  Stack,
+  Text,
+  Title,
 } from "@mantine/core";
 import {
-  IconTablePlus,
+  IconPlus,
   IconCopy,
   IconDeviceFloppy,
   IconFileImport,
@@ -22,6 +25,11 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { IItemProps, List } from "react-movable";
+import {
+  ActionMenu,
+  MenuActions,
+  type MenuAction,
+} from "../common-components/action-menu";
 import { DragHandle } from "../common-components/drag-handle";
 import { useIntl } from "../hooks/useIntl";
 import { useAppDispatch, useAppState, useAppStore } from "../state/store";
@@ -34,17 +42,6 @@ import { loadConfigs, saveConfig, saveConfigs } from "../config-persistence";
 import { copyTextToClipboard } from "../utils/share";
 import { useGameDataForKey } from "../state/game-data.atoms";
 import { notify } from "../notify";
-
-/**
- * Stands in for a config id in the `config/:configId` route while the event's
- * global settings are showing. They aren't a config, but they are a pane of
- * this page like any other, and putting them in the path keeps them linkable
- * and lets them survive a remount the same way a config selection does.
- *
- * Nothing in the config store answers to it: a config id is a 10-character
- * nanoid, and readers check for this before they look a config up regardless.
- */
-export const GLOBAL_SETTINGS_ID = "global";
 
 function getEmptyItemLabel(empty: boolean, onlyVisible: boolean) {
   if (!empty) return "select a config";
@@ -111,6 +108,7 @@ function ConfigSelectEntry(props: { configId: string }) {
   );
 }
 
+/** the configs, under a heading that holds everything there is to do with them */
 export function ConfigList(props: {
   selectedId: string | null;
   onChange(nextId: string | null): void;
@@ -120,6 +118,7 @@ export function ConfigList(props: {
   const store = useAppStore();
   const roomName = useRoomName();
   const setLastConfigSelected = useSetLastConfigSelected();
+  const { t } = useIntl();
   const [exportOpen, setExportOpen] = useState(false);
   // where the card being dragged is drawn: inside this list rather than at the
   // end of <body>, so the list's styles still apply to it mid-drag
@@ -153,26 +152,76 @@ export function ConfigList(props: {
       }
     });
   }
+  function addConfig() {
+    void dispatch(createNewConfig(roomName)).then((c) => changeConfig(c.id));
+  }
+
+  const importAction: MenuAction = {
+    key: "import",
+    label: t("configList.import"),
+    icon: <IconFileImport size={16} />,
+    onClick: importConfigs,
+  };
+
   return (
     <div className={styles.listContainer} ref={setListEl}>
-      <GlobalSettingsEntry
-        selected={props.selectedId === GLOBAL_SETTINGS_ID}
-        // deliberately not routed through `changeConfig`: these aren't a
-        // config, so remembering them as the last one selected would mean
-        // coming back to this page never returns you to the config you were
-        // actually working on
-        onSelect={() => props.onChange(GLOBAL_SETTINGS_ID)}
-      />
-      {!isEmpty && (
-        <Button
-          variant="subtle"
-          color="gray"
-          justify="flex-start"
-          leftSection={<IconDeviceFloppy size={16} />}
-          onClick={() => setExportOpen(true)}
-        >
-          Export configs…
-        </Button>
+      <Group gap="xs" wrap="nowrap" my="xs">
+        <Title order={2} flex={1}>
+          {t("settings.configs")}
+        </Title>
+        {/* with nothing in the list, these are offered in its place instead */}
+        {!isEmpty && (
+          <>
+            <Button leftSection={<IconPlus size={16} />} onClick={addConfig}>
+              {t("configList.new")}
+            </Button>
+            <ActionMenu
+              title={t("settings.configs")}
+              position="bottom-end"
+              dropdown={
+                <MenuActions
+                  actions={[
+                    importAction,
+                    {
+                      key: "export",
+                      label: t("configList.export"),
+                      icon: <IconDeviceFloppy size={16} />,
+                      onClick: () => setExportOpen(true),
+                    },
+                  ]}
+                />
+              }
+            >
+              <ActionIcon
+                variant="default"
+                size="input-sm"
+                aria-label={t("configList.more")}
+              >
+                <IconDots size={16} />
+              </ActionIcon>
+            </ActionMenu>
+          </>
+        )}
+      </Group>
+      {isEmpty && (
+        <Stack align="center" gap="xs" py="lg">
+          <Text fw={600}>{t("configList.emptyTitle")}</Text>
+          <Text c="dimmed" ta="center" maw="22em">
+            {t("configList.emptyHint")}
+          </Text>
+          <Group gap="xs" justify="center" mt="xs">
+            <Button leftSection={<IconPlus size={16} />} onClick={addConfig}>
+              {t("configList.newConfig")}
+            </Button>
+            <Button
+              variant="default"
+              leftSection={importAction.icon}
+              onClick={importAction.onClick}
+            >
+              {importAction.label}
+            </Button>
+          </Group>
+        </Stack>
       )}
       <List
         lockVertically
@@ -206,32 +255,6 @@ export function ConfigList(props: {
           );
         }}
       />
-      <Card withBorder padding="sm" style={{ opacity: 0.6 }}>
-        <h2>Create config…</h2>
-        <Button.Group orientation="vertical">
-          <Button
-            variant="default"
-            justify="flex-start"
-            leftSection={<IconFileImport size={16} />}
-            title="Import one or more configs from a file"
-            onClick={importConfigs}
-          >
-            From JSON
-          </Button>
-          <Button
-            variant="default"
-            justify="flex-start"
-            leftSection={<IconTablePlus size={16} />}
-            onClick={() =>
-              dispatch(createNewConfig(roomName)).then((c) =>
-                changeConfig(c.id),
-              )
-            }
-          >
-            From scratch
-          </Button>
-        </Button.Group>
-      </Card>
       <BatchExportDialog
         isOpen={exportOpen}
         onClose={() => setExportOpen(false)}
@@ -330,31 +353,6 @@ function BatchExportRow(props: {
   );
 }
 
-/** the one entry in this list that selects something other than a config */
-function GlobalSettingsEntry(props: {
-  selected: boolean;
-  onSelect(this: void): void;
-}) {
-  const { t } = useIntl();
-  return (
-    <Card
-      withBorder
-      padding="sm"
-      className={styles.globalEntry}
-      onClick={(e) => e.defaultPrevented || props.onSelect()}
-      style={{
-        cursor: "pointer",
-        borderColor: props.selected
-          ? "var(--mantine-primary-color-filled)"
-          : undefined,
-      }}
-    >
-      <h2>{t("controls.eventSettings")}</h2>
-      <p>{t("controls.eventSettingsSummary")}</p>
-    </Card>
-  );
-}
-
 function ConfigListEntry(
   props: Omit<IItemProps, "key"> & {
     configId: string;
@@ -413,7 +411,9 @@ function ConfigListEntry(
     >
       <DragHandle isDragged={isDragged} />
       <div className={styles.configEntryBody}>
-        {props.selected && (
+        {/* the menu is portaled, but its clicks still bubble here through React,
+            where they'd read as selecting the card */}
+        <div onClick={(e) => e.stopPropagation()}>
           <ConfigActionsMenu
             onShareLink={() => {
               const url = new URL(document.location.href);
@@ -450,11 +450,11 @@ function ConfigListEntry(
             onDelete={() => {
               if (!confirm(`Are you sure you want to delete "${config.name}"?`))
                 return;
-              props.selectConfig(props.nextConfigId);
+              if (props.selected) props.selectConfig(props.nextConfigId);
               dispatch(configSlice.actions.removeOne(config.id));
             }}
           />
-        )}
+        </div>
         <h2>{config.name}</h2>
         <p>
           {(gameData?.i18n.en.name as string) || config.gameKey}, draw{" "}

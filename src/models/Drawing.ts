@@ -80,7 +80,7 @@ interface DrawMeta {
    *
    * Every kind of draw records these rather than the gauntlet metas alone:
    * head to head matches need them because a bracket that ranks by score
-   * (piu-tourney-maker does) can't advance on win counts, and a custom draw
+   * (Blame the Pads does) can't advance on win counts, and a custom draw
    * run outside any bracket still wants somewhere to keep them.
    */
   scoresByEntrant?: Record<string, Record<string, number | undefined>>;
@@ -120,23 +120,23 @@ export interface StartggGauntletMeta extends StartggMeta {
 
 interface PiuMeta extends ExternalMetaBase {
   type: "piu";
-  /** id of the piu-tourney-maker tourney, for linking back */
+  /** id of the Blame the Pads tourney, for linking back */
   tourneyId: string;
 }
 
 export interface PiuVersusMeta extends PiuMeta {
   subtype: "versus";
-  /** id of the tourney-maker round — one round is one match */
+  /** id of the Blame the Pads round — one round is one match */
   id: string;
 }
 
 export interface PiuGauntletMeta extends PiuMeta {
   subtype: "gauntlet";
-  /** id of the tourney-maker round holding every entrant */
+  /** id of the Blame the Pads round holding every entrant */
   id: string;
   /**
    * Points each finishing place earns on one chart, highest place first, as
-   * configured on the tourney-maker round. Snapshotted at draw time so a draw
+   * configured on the Blame the Pads round. Snapshotted at draw time so a draw
    * keeps paying out the way it did when it was taken, even if the organizer
    * edits the round afterward.
    *

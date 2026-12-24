@@ -6,6 +6,7 @@
       "callout": "This is a new, fully redesigned version specifically for use in tournaments. It has many new features, but is under active development and not quite stable yet."
     },
     "clearDrawings": "Clear Draws",
+    "clearDrawingsConfirmEvent": "This will clear every draw for everyone connected to this event. Confirm?",
     "clearDrawingsConfirm": "This will clear all songs drawn so far. Confirm?",
     "createCustomData": "Create custom data…",
     "customData": {
@@ -61,6 +62,8 @@
       "startSync": "Start sync with...",
       "connect": "Connect to a peer to share",
       "saveImage": "Save Image",
+      "setActions": "Set actions",
+      "matchActions": "Match actions",
       "redrawAll": "Redraw all charts",
       "redrawConfirm": "This will replace everything besides protects and picks!",
       "addPlayer": "Add Player",
@@ -75,6 +78,40 @@
       "winner": "Pick Winner",
       "copy": "Copy Name and Difficulty",
       "redraw": "Redraw this chart"
+    },
+    "nav": {
+      "draws": "Draws",
+      "cabs": "Cabs"
+    },
+    "configList": {
+      "new": "New",
+      "more": "Import and export",
+      "import": "Import configs…",
+      "export": "Export configs…",
+      "newConfig": "New config",
+      "emptyTitle": "No configs yet",
+      "emptyHint": "A config sets the game, levels and number of charts to draw from."
+    },
+    "drawDialog": {
+      "source": "Players from",
+      "sources": {
+        "custom": "Custom draw",
+        "startgg-versus": "start.gg (h2h)",
+        "startgg-group": "start.gg (gauntlet)",
+        "blame-the-pads": "Blame the Pads"
+      }
+    },
+    "settings": {
+      "configs": "Draw configs",
+      "eventRules": "Event rules",
+      "integrations": "Integrations",
+      "integrationsHint": "Where to find brackets to draw for. These stay in this browser, so everyone who draws from a bracket needs to set them up.",
+      "streamDashboard": "Stream dashboard",
+      "copyDockUrl": "Copy dashboard URL for an OBS dock",
+      "dockUrlCopied": "Copied dashboard URL to clipboard",
+      "eligibleCharts": "Eligible charts",
+      "eligibleChartsCount": "Eligible charts ({count, number})",
+      "configMissing": "This config doesn't exist. It may have been deleted."
     },
     "controls": {
       "drawerTitle": "Settings",
@@ -115,7 +152,7 @@
       "playerLabels": "Show player & round labels on draws",
       "gauntletPayout": "Gauntlet payout",
       "gauntletPayoutHint": "Points each place earns on one chart, for draws of more than two players. Written in terms of n, the number of players, so one line covers a heat of any size. Each draw keeps the scheme it was taken under.",
-      "gauntletPayoutPiuNote": "Rounds drawn from a PIU Tourney Maker event ignore this and pay out the points set on the round there.",
+      "gauntletPayoutBlameThePadsNote": "Rounds drawn from Blame the Pads ignore this and pay out the points set on the round there.",
       "playersPerDraw": "Players per draw",
       "addPlayerLabel": "Manage Player Names",
       "tournamentLabelEdit": "Tournament round labels",
@@ -125,7 +162,6 @@
       "eventSettingsHint": "These apply to the whole event, whichever config a draw used, and everyone connected sees the same values.",
       "localSettings": "This Browser Only",
       "localSettingsHint": "These stay in this browser, for this event. Everyone else connected sets their own, and a cards OBS source states its choice in its URL.",
-      "eventSettingsSummary": "Rules and display choices that apply across all configs",
       "preventChartReuse": "Never draw the same chart twice in this event",
       "chartsUsedSoFar": "{count, plural, =0 {No charts drawn yet} one {# chart drawn so far and no longer available} other {# charts drawn so far and no longer available}}",
       "invalidAllUsed": "Every chart matching these settings has already been drawn this event!",
@@ -195,7 +231,6 @@
       "discord": "Discord",
       "github": "GitHub"
     },
-    "updateLoading": "Installing an update...",
     "updateReady": "Update ready, refresh for the freshest code around!",
     "applyUpdate": "Apply",
     "party": {
@@ -226,8 +261,8 @@
       "description": "A deeply embarassing error just happened somewhere near here. If you're lucky, a reset will fix things up.",
       "reset": "Reset"
     },
-    "piuTourney": {
-      "explainer": "Link a tournament from {piuTmLink} to draw for upcoming matches. (Read only, cannot report back.)",
+    "blameThePads": {
+      "explainer": "Link a tournament from {siteLink} to draw for upcoming matches. (Read only, cannot report back.)",
       "idLabel": "tournament link or id",
       "save": "Save",
       "change": "change",
@@ -237,7 +272,7 @@
       "noSeededMatches": "no unfinished matches have entrants yet",
       "headToHead": "Head to head",
       "gauntlet": "Gauntlet",
-      "notConfigured": "This build has no tourney maker credentials. Set PIU_TOURNEY_SUPABASE_URL and PIU_TOURNEY_SUPABASE_ANON_KEY and rebuild."
+      "notConfigured": "This build has no Blame the Pads credentials. Set PIU_TOURNEY_SUPABASE_URL and PIU_TOURNEY_SUPABASE_ANON_KEY and rebuild."
     }
   },
   "ja": {
@@ -312,6 +347,17 @@
       "copy": "曲名と難易度をコピー",
       "redraw": "この譜面を引き直す"
     },
+    "nav": {
+      "draws": "ドロー"
+    },
+    "settings": {
+      "configs": "ドロー設定",
+      "eventRules": "イベントのルール",
+      "integrations": "外部サービス連携",
+      "streamDashboard": "配信ダッシュボード",
+      "eligibleCharts": "対象譜面",
+      "eligibleChartsCount": "対象譜面 ({count, number})"
+    },
     "controls": {
       "drawerTitle": "設定",
       "save": "セーブ",
@@ -356,7 +402,6 @@
       "invalid": "対象譜面が足りません！",
       "eventSettings": "全体設定",
       "eventSettingsHint": "この設定はイベント全体に適用され、どの設定で引いた場合も、接続中の全員に共有されます。",
-      "eventSettingsSummary": "すべてのコンフィグに共通して適用されるルールと表示設定",
       "preventChartReuse": "同じ譜面をイベント中に二度引かない",
       "chartsUsedSoFar": "{count, plural, other {既に # 譜面を使用済み（再抽選対象外）}}",
       "invalidAllUsed": "条件に合う譜面は全て抽選済みです！",
@@ -384,7 +429,6 @@
       "discord": "Discord",
       "github": "GitHub"
     },
-    "updateLoading": "更新中...",
     "updateReady": "更新の準備ができました、このページをリロードしてください！",
     "applyUpdate": "更新を適用",
     "party": {

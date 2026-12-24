@@ -32,12 +32,15 @@
     U+FFFD;
 }
 
-.popoverWrapper {
-  display: flex !important;
-  flex: 1 0 0;
+/* covers the card so a popover can be placed around it */
+.popoverAnchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .chart {
+  scroll-margin-top: var(--draws-scroll-margin);
   display: flex !important;
   flex: 1 0 0;
   text-align: center;

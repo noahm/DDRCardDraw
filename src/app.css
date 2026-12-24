@@ -6,6 +6,13 @@ body {
 
 :root {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  /* the header is sticky, so anything else that sticks goes under it. This is
+     its height in HeaderBar, put through the same scaling Mantine gives it */
+  --header-height: calc(3.125rem * var(--mantine-scale));
+  /* for anything on the draws page that gets scrolled into view, to stop short
+     of the header and toolbar. As scroll-padding on the page it would also make
+     focusing a button in the header scroll the page. */
+  --draws-scroll-margin: calc(var(--header-height) + 2.5rem);
 }
 
 body {
@@ -27,6 +34,12 @@ body {
 }
 :where(a):hover {
   text-decoration: underline;
+}
+
+/* someone who picks the light theme on a dark device means it, so Safari's
+   adaptive dark mode shouldn't darken it for them */
+:root:global([data-mantine-color-scheme="light"]) {
+  color-scheme: only light;
 }
 
 body:global(.obs-layer) {
