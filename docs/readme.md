@@ -116,11 +116,9 @@ Some tournaments may also a "pocket pick" where a players freely picks a chart o
 
 # Networking
 
-Multiple copies of the app can connect over the internet to share drawn sets of cards between devices. This can be especially useful for larger events, sharing drawn cards with an audience of spectators, etc.
+Event mode shares draws between devices over the internet as they happen. Several people can run draws for the same tournament, while the stream shows each match with [OBS sources](obs.md). Create an event at [next.ddr.tools](https://next.ddr.tools/), then share its address with whoever is helping.
 
-These features much more robust in the alpha build at [next.ddr.tools](https://next.ddr.tools/). Anyone running tournaments and live streams with this tool should be looking there.
-
-See: [Networking](networking.md)
+See: [Sharing an Event](networking.md)
 
 # Other Features
 
@@ -158,7 +156,7 @@ Draw configs can be exported to a JSON file and imported again, which makes them
 
 ## Use as OBS Layer
 
-The app is aware of when it is loaded into an OBS Browser Source and will automatically remove its own background elements to better blend into a stream layout. (I recommend cropping out the top toolbar.) DDR Tools is fully usable within the browser source "Interact" window, but real pros use the [networking features](networking.md) to remotly control their browser sources.
+The app is aware of when it is loaded into an OBS Browser Source and will automatically remove its own background elements to better blend into a stream layout. (I recommend cropping out the top toolbar.) DDR Tools is fully usable within the browser source "Interact" window, but for an event you'll have an easier time with the dedicated [OBS sources](obs.md), which follow along with draws made on any other device.
 
 ## SM5/ITG imports
 
