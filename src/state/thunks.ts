@@ -504,6 +504,28 @@ function getOverridesFromGameData(gameData?: GameData): Partial<ConfigState> {
   return gameSpecificOverrides;
 }
 
+/** the game a first-time visitor starts with */
+const DEFAULT_GAME_KEY = "ddr_world";
+
+/**
+ * Build (without storing) the config a session with none starts from: the
+ * defaults of the game last used here, named after that game.
+ */
+export async function buildStarterConfig(
+  roomName: string,
+): Promise<ConfigState | undefined> {
+  const gameKey = getLastGameSelected(roomName) || DEFAULT_GAME_KEY;
+  const gameData = await loadGamedataByKey(gameKey);
+  if (!gameData) return undefined;
+  return {
+    ...defaultConfig,
+    ...getOverridesFromGameData(gameData),
+    id: nanoid(10),
+    name: gameData.i18n.en.name as string,
+    gameKey,
+  };
+}
+
 export function createNewConfig(
   roomName: string,
   basisConfigId?: string,

@@ -23,7 +23,7 @@ and `curl http://localhost:8080/` returns 200 (webpack; first build takes ~1-2 m
 Playwright (chromium at `/opt/pw-browsers/chromium-*/chrome-linux/chrome` in remote
 envs) against:
 
-- `http://localhost:8080/classic` — classic mode, no backend needed.
+- `http://localhost:8080/` — local-only (classic) mode, no backend needed.
 - `http://localhost:8080/e/<any-room-name>` — event/tournament mode, backed by the
   party socket (a Durable Object per room). Rooms are created on first visit.
 

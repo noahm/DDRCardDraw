@@ -34,6 +34,14 @@ export function getLastGameSelected(roomName: string) {
   return jotaiStore.get(lastGameSelectedByEvent(roomName));
 }
 
+/** for a room other than the one on screen, e.g. one just created */
+export function setLastGameSelected(
+  roomName: string,
+  value: string | undefined,
+) {
+  getDefaultStore().set(lastGameSelectedByEvent(roomName), value);
+}
+
 export const stockDataCache = atom<Record<string, GameData>>({});
 export const customDataCache = atom<Record<string, GameData>>({});
 
