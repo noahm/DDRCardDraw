@@ -55,8 +55,8 @@ type ImportSource = "smx" | "itg" | "json";
 
 /**
  * App-root host for the custom-data dialog, driven by the global
- * `customDataDialogOpen` atom so any entry point (the config list, the game-data
- * picker's "Create custom data…" item, a folder drop) can open it. Rendered once
+ * `customDataDialogOpen` atom so any entry point (the game-data picker's "Create
+ * custom data…" item, a folder drop) can open it. Rendered once
  * per app mode.
  */
 export function CustomDataDialog() {

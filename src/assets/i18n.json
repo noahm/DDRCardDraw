@@ -83,6 +83,15 @@
       "draws": "Draws",
       "cabs": "Cabs"
     },
+    "configList": {
+      "new": "New",
+      "more": "Import and export",
+      "import": "Import configs…",
+      "export": "Export configs…",
+      "newConfig": "New config",
+      "emptyTitle": "No configs yet",
+      "emptyHint": "A config sets the game, levels and number of charts to draw from."
+    },
     "drawDialog": {
       "source": "Players from",
       "sources": {

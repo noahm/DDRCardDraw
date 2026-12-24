@@ -8,10 +8,12 @@ import {
   Modal,
   NativeSelect,
   Badge,
+  Stack,
+  Text,
+  Title,
 } from "@mantine/core";
 import {
-  IconDatabasePlus,
-  IconTablePlus,
+  IconPlus,
   IconCopy,
   IconDeviceFloppy,
   IconFileImport,
@@ -23,8 +25,12 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { IItemProps, List } from "react-movable";
+import {
+  ActionMenu,
+  MenuActions,
+  type MenuAction,
+} from "../common-components/action-menu";
 import { DragHandle } from "../common-components/drag-handle";
-import { useSetAtom } from "jotai";
 import { useIntl } from "../hooks/useIntl";
 import { useAppDispatch, useAppState, useAppStore } from "../state/store";
 import styles from "./config-select.css";
@@ -34,10 +40,7 @@ import { useSetLastConfigSelected } from "../state/config.atoms";
 import { configSlice, isConfigHidden } from "../state/config.slice";
 import { loadConfigs, saveConfig, saveConfigs } from "../config-persistence";
 import { copyTextToClipboard } from "../utils/share";
-import {
-  customDataDialogOpen,
-  useGameDataForKey,
-} from "../state/game-data.atoms";
+import { useGameDataForKey } from "../state/game-data.atoms";
 import { notify } from "../notify";
 
 function getEmptyItemLabel(empty: boolean, onlyVisible: boolean) {
@@ -105,6 +108,7 @@ function ConfigSelectEntry(props: { configId: string }) {
   );
 }
 
+/** the configs, under a heading that holds everything there is to do with them */
 export function ConfigList(props: {
   selectedId: string | null;
   onChange(nextId: string | null): void;
@@ -114,7 +118,6 @@ export function ConfigList(props: {
   const store = useAppStore();
   const roomName = useRoomName();
   const setLastConfigSelected = useSetLastConfigSelected();
-  const openCustomDataDialog = useSetAtom(customDataDialogOpen);
   const { t } = useIntl();
   const [exportOpen, setExportOpen] = useState(false);
   // where the card being dragged is drawn: inside this list rather than at the
@@ -149,18 +152,76 @@ export function ConfigList(props: {
       }
     });
   }
+  function addConfig() {
+    void dispatch(createNewConfig(roomName)).then((c) => changeConfig(c.id));
+  }
+
+  const importAction: MenuAction = {
+    key: "import",
+    label: t("configList.import"),
+    icon: <IconFileImport size={16} />,
+    onClick: importConfigs,
+  };
+
   return (
     <div className={styles.listContainer} ref={setListEl}>
-      {!isEmpty && (
-        <Button
-          variant="subtle"
-          color="gray"
-          justify="flex-start"
-          leftSection={<IconDeviceFloppy size={16} />}
-          onClick={() => setExportOpen(true)}
-        >
-          Export configs…
-        </Button>
+      <Group gap="xs" wrap="nowrap" my="xs">
+        <Title order={2} flex={1}>
+          {t("settings.configs")}
+        </Title>
+        {/* with nothing in the list, these are offered in its place instead */}
+        {!isEmpty && (
+          <>
+            <Button leftSection={<IconPlus size={16} />} onClick={addConfig}>
+              {t("configList.new")}
+            </Button>
+            <ActionMenu
+              title={t("settings.configs")}
+              position="bottom-end"
+              dropdown={
+                <MenuActions
+                  actions={[
+                    importAction,
+                    {
+                      key: "export",
+                      label: t("configList.export"),
+                      icon: <IconDeviceFloppy size={16} />,
+                      onClick: () => setExportOpen(true),
+                    },
+                  ]}
+                />
+              }
+            >
+              <ActionIcon
+                variant="default"
+                size="input-sm"
+                aria-label={t("configList.more")}
+              >
+                <IconDots size={16} />
+              </ActionIcon>
+            </ActionMenu>
+          </>
+        )}
+      </Group>
+      {isEmpty && (
+        <Stack align="center" gap="xs" py="lg">
+          <Text fw={600}>{t("configList.emptyTitle")}</Text>
+          <Text c="dimmed" ta="center" maw="22em">
+            {t("configList.emptyHint")}
+          </Text>
+          <Group gap="xs" justify="center" mt="xs">
+            <Button leftSection={<IconPlus size={16} />} onClick={addConfig}>
+              {t("configList.newConfig")}
+            </Button>
+            <Button
+              variant="default"
+              leftSection={importAction.icon}
+              onClick={importAction.onClick}
+            >
+              {importAction.label}
+            </Button>
+          </Group>
+        </Stack>
       )}
       <List
         lockVertically
@@ -194,40 +255,6 @@ export function ConfigList(props: {
           );
         }}
       />
-      <Card withBorder padding="sm" style={{ opacity: 0.6 }}>
-        <h2>Create config…</h2>
-        <Button.Group orientation="vertical">
-          <Button
-            variant="default"
-            justify="flex-start"
-            leftSection={<IconFileImport size={16} />}
-            title="Import one or more configs from a file"
-            onClick={importConfigs}
-          >
-            From JSON
-          </Button>
-          <Button
-            variant="default"
-            justify="flex-start"
-            leftSection={<IconTablePlus size={16} />}
-            onClick={() =>
-              dispatch(createNewConfig(roomName)).then((c) =>
-                changeConfig(c.id),
-              )
-            }
-          >
-            From scratch
-          </Button>
-          <Button
-            variant="default"
-            justify="flex-start"
-            leftSection={<IconDatabasePlus size={16} />}
-            onClick={() => openCustomDataDialog(true)}
-          >
-            {t("createCustomData")}
-          </Button>
-        </Button.Group>
-      </Card>
       <BatchExportDialog
         isOpen={exportOpen}
         onClose={() => setExportOpen(false)}

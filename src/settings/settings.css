@@ -53,7 +53,7 @@
 
 .configs {
   display: grid;
-  grid-template-columns: 17rem minmax(0, 1fr);
+  grid-template-columns: 19rem minmax(0, 1fr);
   gap: 1.5rem;
 }
 

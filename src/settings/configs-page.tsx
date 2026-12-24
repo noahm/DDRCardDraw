@@ -1,4 +1,3 @@
-import { Title } from "@mantine/core";
 import { useEffect } from "react";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { ConfigList } from "../controls/config-select";
@@ -54,9 +53,6 @@ export function ConfigsPage() {
       {panes === 1 && (
         <BackLink to={settingsRoot}>{t("controls.drawerTitle")}</BackLink>
       )}
-      <Title order={2} my="xs">
-        {t("settings.configs")}
-      </Title>
       <ConfigList selectedId={configId || null} onChange={selectConfig} />
     </div>
   );
