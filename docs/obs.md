@@ -4,7 +4,7 @@ The app provides a number of single-purpose URLs for use within OBS as browser t
 
 They all live on the stream dashboard, which you can reach from the settings page (the gear button in the top right) or from any cab's menu in the sidebar.
 
-![alt text](images/obs/source-menu.png)
+![Screenshot of a cab's menu, with a link to its OBS sources](images/obs/source-menu.png)
 
 Expand the "Cab OBS Sources" section, pick which cab you're setting up, and click the copy button on any row to put that URL on your clipboard.
 
