@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1798104829095
+    "lastUpdated": 1798169837719
   },
   "defaults": {
     "style": "single",
@@ -2159,7 +2159,8 @@
           "style": "single",
           "diffClass": "challenge",
           "lvl": 17,
-          "flags": ["grandPrixPack"]
+          "flags": ["grandPrixPack"],
+          "maxScore": 2058
         },
         {
           "lvl": 9,
@@ -2186,7 +2187,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 17,
-          "flags": ["grandPrixPack"]
+          "flags": ["grandPrixPack"],
+          "maxScore": 1998
         }
       ],
       "remyLink": "https://remywiki.com/Access_super_(hyper)_focus",
@@ -23327,37 +23329,47 @@
         {
           "style": "single",
           "diffClass": "beginner",
-          "lvl": 2
+          "bpm": "131",
+          "lvl": 2,
+          "maxScore": 174
         },
         {
           "style": "single",
           "diffClass": "basic",
-          "lvl": 4
+          "bpm": "131",
+          "lvl": 4,
+          "maxScore": 441
         },
         {
           "style": "single",
           "diffClass": "difficult",
-          "lvl": 10
+          "lvl": 10,
+          "maxScore": 822
         },
         {
           "style": "single",
           "diffClass": "expert",
-          "lvl": 14
+          "lvl": 14,
+          "maxScore": 1374
         },
         {
           "style": "double",
           "diffClass": "basic",
-          "lvl": 4
+          "bpm": "131",
+          "lvl": 4,
+          "maxScore": 438
         },
         {
           "style": "double",
           "diffClass": "difficult",
-          "lvl": 10
+          "lvl": 10,
+          "maxScore": 783
         },
         {
           "style": "double",
           "diffClass": "expert",
-          "lvl": 13
+          "lvl": 13,
+          "maxScore": 1368
         }
       ],
       "flags": ["euLocked"],
@@ -34047,7 +34059,8 @@
           "style": "single",
           "diffClass": "challenge",
           "lvl": 18,
-          "flags": ["grandPrixPack"]
+          "flags": ["grandPrixPack"],
+          "maxScore": 2397
         },
         {
           "lvl": 7,
@@ -34074,7 +34087,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 18,
-          "flags": ["grandPrixPack"]
+          "flags": ["grandPrixPack"],
+          "maxScore": 2316
         }
       ],
       "flags": ["euLocked"],
@@ -47441,37 +47455,44 @@
         {
           "style": "single",
           "diffClass": "beginner",
-          "lvl": 2
+          "lvl": 2,
+          "maxScore": 210
         },
         {
           "style": "single",
           "diffClass": "basic",
-          "lvl": 6
+          "lvl": 6,
+          "maxScore": 810
         },
         {
           "style": "single",
           "diffClass": "difficult",
-          "lvl": 11
+          "lvl": 11,
+          "maxScore": 1503
         },
         {
           "style": "single",
           "diffClass": "expert",
-          "lvl": 14
+          "lvl": 14,
+          "maxScore": 1965
         },
         {
           "style": "double",
           "diffClass": "basic",
-          "lvl": 6
+          "lvl": 6,
+          "maxScore": 795
         },
         {
           "style": "double",
           "diffClass": "difficult",
-          "lvl": 11
+          "lvl": 11,
+          "maxScore": 1425
         },
         {
           "style": "double",
           "diffClass": "expert",
-          "lvl": 15
+          "lvl": 15,
+          "maxScore": 1917
         }
       ],
       "flags": ["euLocked"],
@@ -60672,47 +60693,56 @@
         {
           "style": "single",
           "diffClass": "beginner",
-          "lvl": 1
+          "lvl": 1,
+          "maxScore": 123
         },
         {
           "style": "single",
           "diffClass": "basic",
-          "lvl": 5
+          "lvl": 5,
+          "maxScore": 519
         },
         {
           "style": "single",
           "diffClass": "difficult",
-          "lvl": 10
+          "lvl": 10,
+          "maxScore": 960
         },
         {
           "style": "single",
           "diffClass": "expert",
-          "lvl": 13
+          "lvl": 13,
+          "maxScore": 1356
         },
         {
           "style": "single",
           "diffClass": "challenge",
-          "lvl": 15
+          "lvl": 15,
+          "maxScore": 1779
         },
         {
           "style": "double",
           "diffClass": "basic",
-          "lvl": 5
+          "lvl": 5,
+          "maxScore": 513
         },
         {
           "style": "double",
           "diffClass": "difficult",
-          "lvl": 10
+          "lvl": 10,
+          "maxScore": 957
         },
         {
           "style": "double",
           "diffClass": "expert",
-          "lvl": 13
+          "lvl": 13,
+          "maxScore": 1335
         },
         {
           "style": "double",
           "diffClass": "challenge",
-          "lvl": 16
+          "lvl": 16,
+          "maxScore": 1767
         }
       ],
       "flags": ["euLocked"],
@@ -62470,7 +62500,8 @@
           "style": "single",
           "diffClass": "challenge",
           "lvl": 17,
-          "flags": ["grandPrixPack"]
+          "flags": ["grandPrixPack"],
+          "maxScore": 2100
         },
         {
           "lvl": 6,
@@ -62497,7 +62528,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 17,
-          "flags": ["grandPrixPack"]
+          "flags": ["grandPrixPack"],
+          "maxScore": 2055
         }
       ],
       "flags": ["euLocked"],
@@ -67493,7 +67525,8 @@
           "style": "single",
           "diffClass": "challenge",
           "lvl": 17,
-          "flags": ["grandPrixPack"]
+          "flags": ["grandPrixPack"],
+          "maxScore": 2076
         },
         {
           "lvl": 7,
@@ -67520,7 +67553,8 @@
           "style": "double",
           "diffClass": "challenge",
           "lvl": 17,
-          "flags": ["grandPrixPack"]
+          "flags": ["grandPrixPack"],
+          "maxScore": 2145
         }
       ],
       "flags": ["euLocked"],
@@ -85667,37 +85701,44 @@
         {
           "style": "single",
           "diffClass": "beginner",
-          "lvl": 4
+          "lvl": 4,
+          "maxScore": 372
         },
         {
           "style": "single",
           "diffClass": "basic",
-          "lvl": 7
+          "lvl": 7,
+          "maxScore": 831
         },
         {
           "style": "single",
           "diffClass": "difficult",
-          "lvl": 12
+          "lvl": 12,
+          "maxScore": 1491
         },
         {
           "style": "single",
           "diffClass": "expert",
-          "lvl": 15
+          "lvl": 15,
+          "maxScore": 2223
         },
         {
           "style": "double",
           "diffClass": "basic",
-          "lvl": 7
+          "lvl": 7,
+          "maxScore": 831
         },
         {
           "style": "double",
           "diffClass": "difficult",
-          "lvl": 12
+          "lvl": 12,
+          "maxScore": 1467
         },
         {
           "style": "double",
           "diffClass": "expert",
-          "lvl": 15
+          "lvl": 15,
+          "maxScore": 2181
         }
       ],
       "flags": ["euLocked"],

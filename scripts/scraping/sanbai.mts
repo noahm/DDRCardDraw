@@ -73,18 +73,6 @@ const titleList: Map<SanbaiSong["version_num"], Song["folder"]> = new Map([
  * - [2] Partial song data to apply after effective time
  */
 const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
-  // EXTRA SAVIOR WORLD (The 1st CLASSIC CHALLENGE)
-  ...[
-    "P0O81Dl9Oiiid8bdOi0oqbD8DqolObbP", // BE LOVIN
-    "ODq019O9o1OPdq9PiPl0o8D8DQ8bid88", // Holic
-    "DPQo8Q0l9D8IPiDiq11l8OI6i11OOb6O", // PARANOIA EVOLUTION
-    "1oIo1DliQqPol00Q1l1bPODbdOilodod", // Übertreffen
-    "6iq1dqQ1PDQlDO0bio0l89oDDDi6b0oD", // 華爛漫 -Flowers-
-  ].map<(typeof timedCorrections)[number]>((id) => [
-    new Date("2026-12-24T15:00:00+09:00"),
-    id,
-    { lock_types: undefined },
-  ]),
   ...[
     // グランプリ譜面パック vol.6
     "Pd99DQo0bD9D9oIbPIId18P6l8qlDQO6", // AFRONOVA
@@ -149,17 +137,6 @@ const invalidDataOnSanbai = new Map<string, Partial<SanbaiSong>>([
     "dbod1o098DoibO0PoiPIiQ11Pdlqdoo9", // テレキャスタービーボーイ
     { deleted: 1 },
   ],
-  // #region BEMANI SELECTION楽曲パック vol.6
-  ...[
-    "ooil0dl9OobDPblIPlqoi1P9lll6DD89", // access super [hyper] focus
-    "q0I018lPqbdi66qiiiQlqIb9O19O9061", // Is this dance a Hakken?
-    "q6o1id8doDb988l1o01P8dllQ0d6IP9P", // Time to HYPERDRIVE
-    "IdPl6QoiqIl86iQ1QdIoDQdqlq98OIib", // STOMP!!
-  ].map<[string, Partial<SanbaiSong>]>((id) => [
-    id,
-    { lock_types: [0, 0, 0, 0, 190, 0, 0, 0, 190] },
-  ]),
-  // #endregion BEMANI SELECTION楽曲パック vol.6
   ...timedCorrections
     .filter(([time]) => _currentDate >= time)
     .map(([, id, data]) => [id, data] as const),
