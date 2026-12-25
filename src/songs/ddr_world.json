@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1798076262379
+    "lastUpdated": 1798104829095
   },
   "defaults": {
     "style": "single",
@@ -6735,7 +6735,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 15.65,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1269
         },
         {
@@ -6764,7 +6764,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 15.55,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1329
         }
       ],
@@ -30546,7 +30546,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 15.35,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1338
         },
         {
@@ -30575,7 +30575,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 15.05,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1332
         }
       ],
@@ -47664,7 +47664,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 18.95,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1863
         },
         {
@@ -47693,7 +47693,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 18.95,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1842
         }
       ],
@@ -75274,7 +75274,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 18.45,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1905
         },
         {
@@ -75303,7 +75303,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 18.4,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1818
         }
       ],
@@ -94851,7 +94851,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 14.2,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1467
         },
         {
@@ -94880,7 +94880,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 14.25,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1422
         }
       ],
