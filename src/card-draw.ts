@@ -406,13 +406,10 @@ export function draw(gameData: GameData, configData: ConfigState): Drawing {
 
   if (configData.playerPicks) {
     charts.unshift(
-      ...times(
-        configData.playerPicks,
-        (): PlayerPickPlaceholder => ({
-          id: `pick_placeholder-` + nanoid(5),
-          type: CHART_PLACEHOLDER,
-        }),
-      ),
+      ...times(configData.playerPicks, (): PlayerPickPlaceholder => ({
+        id: `pick_placeholder-` + nanoid(5),
+        type: CHART_PLACEHOLDER,
+      })),
     );
   }
 
