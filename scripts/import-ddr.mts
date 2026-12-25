@@ -3,12 +3,13 @@
  * Usage: `node scripts/import-ddr.mts --skip-eagate`
  * (Note: This script is registered in npm script, so you can also call it with `yarn import:ddr`)
  * Arguments: [skip-eagate] (optional) - whether to skip fetching songs from e-amusement GATE
+ *            [--skip-tier] (optional) - whether to skip updating `sanbaiTier`
  *
  * If you want to import a different series (ex. DDR EXTREME), change the `MIX_META` import from `./scraping/ddr-sources.mts`.
  */
-import * as path from "path";
-import { readFile } from "fs/promises";
-import { fileURLToPath } from "url";
+import * as path from "node:path";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 import type { GameData, Song } from "../src/models/SongData.ts";
 import {
@@ -30,8 +31,14 @@ import { SanbaiSongImporter } from "./scraping/sanbai.mts";
 import { ZivSongImporter } from "./scraping/ziv.mts";
 import { GrandPrixSongImporter } from "./scraping/grand-prix.mts";
 
+// #region Arguments
 /** Fetch songs from e-amusement GATE or not */
 const skipEagate = process.argv.includes("--skip-eagate");
+/** Skip updating `sanbaiTier` or not */
+const skipTier = process.argv.includes("--skip-tier");
+// #endregion Arguments
+
+const placeholderJacket = "ddr_world/_placeholder.jpg";
 
 for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
   setJacketPrefix(MIX_META.jacketPrefix);
@@ -80,7 +87,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
               // Try to get meta data from remyLink
               await tryGetMetaFromRemy(worldSong, "DanceDanceRevolution");
               // If still no jacket, try to get from e-amusement GATE
-              if (!worldSong.jacket) {
+              if (!worldSong.jacket || worldSong.jacket === placeholderJacket) {
                 worldSong.jacket = downloadJacket(
                   worldSong.getJacketUrl(),
                   worldSong.name,
@@ -97,7 +104,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
                 folder: existingData.meta.folders?.[0],
                 charts: worldSong.charts,
                 remyLink: worldSong.remyLink,
-                jacket: worldSong.jacket,
+                jacket: worldSong.jacket || placeholderJacket,
               };
 
               existingData.songs.push(newSong);
@@ -120,7 +127,11 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
             );
             if (existingSong) {
               await tryGetMetaFromRemy(existingSong, "DanceDanceRevolution");
-              if (existingSong.remyLink) {
+              if (
+                existingSong.remyLink &&
+                (!existingSong.jacket ||
+                  existingSong.jacket === placeholderJacket)
+              ) {
                 existingSong.jacket ||=
                   (await getJacketFromRemySong(
                     existingSong.remyLink,
@@ -135,15 +146,6 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
 
             // Try to get meta data from remyLink
             await tryGetMetaFromRemy(gpSong, "DanceDanceRevolution");
-            if (gpSong.remyLink) {
-              gpSong.jacket ||= await getJacketFromRemySong(
-                gpSong.remyLink,
-                gpSong.name,
-                "DanceDanceRevolution GRAND PRIX",
-                "DanceDanceRevolution",
-                "DDR",
-              );
-            }
             const newSong: Song = {
               // copyFrom swaps in the 3icecream id below, if DDR WORLD has one
               id: deriveSongId(gpSong.name, gpSong.artist),
@@ -152,7 +154,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
               bpm: gpSong.bpm!,
               folder: existingData.meta.folders?.[0],
               charts: gpSong.charts ?? [],
-              jacket: gpSong.jacket!,
+              jacket: gpSong.jacket || placeholderJacket,
               remyLink: gpSong.remyLink,
             };
 
@@ -168,7 +170,10 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
 
     if (MIX_META.sanbai) {
       // Fetch 3icecream data using SanbaiSongImporter
-      const importer = new SanbaiSongImporter(MIX_META.unmanagedFlags ?? []);
+      const importer = new SanbaiSongImporter(
+        MIX_META.unmanagedFlags ?? [],
+        !skipTier,
+      );
       const fetchedSongs = await importer.fetchSongs();
 
       // Merge with existing data
