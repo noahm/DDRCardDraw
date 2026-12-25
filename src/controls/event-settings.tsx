@@ -1,8 +1,19 @@
-import { Callout, Checkbox, FormGroup } from "@blueprintjs/core";
+import {
+  Callout,
+  Checkbox,
+  FormGroup,
+  Radio,
+  RadioGroup,
+} from "@blueprintjs/core";
 import { useIntl } from "../hooks/useIntl";
 import { drawingSelectors, selectChartUsage } from "../state/drawings.slice";
 import { useEventSettings, useUpdateEventSettings } from "../state/hooks";
 import { useAppState } from "../state/store";
+import {
+  DEFAULT_SCORE_ENTRY_TYPE,
+  SCORE_ENTRY_TYPES,
+  type ScoreEntryType,
+} from "../models/score-entry";
 import { isGauntletScored } from "../models/Drawing";
 import { DEFAULT_PAYOUT_SCHEME } from "../models/payout-scheme";
 import { piuTourneyEnabled } from "../piu-tourney/config";
@@ -73,6 +84,26 @@ export function EventSettings() {
         }
         label={t("controls.playerLabels")}
       />
+      {/* a form group's label rather than the radio group's own, which sits
+          much further from its options than every other setting's label */}
+      <FormGroup label={t("controls.scoreEntryType")}>
+        <RadioGroup
+          selectedValue={settings.scoreEntryType ?? DEFAULT_SCORE_ENTRY_TYPE}
+          onChange={(e) =>
+            updateSettings({
+              scoreEntryType: e.currentTarget.value as ScoreEntryType,
+            })
+          }
+        >
+          {SCORE_ENTRY_TYPES.map((type) => (
+            <Radio
+              key={type}
+              value={type}
+              label={t(`controls.scoreEntryTypes.${type}`)}
+            />
+          ))}
+        </RadioGroup>
+      </FormGroup>
       <FormGroup
         label={t("controls.gauntletPayout")}
         helperText={

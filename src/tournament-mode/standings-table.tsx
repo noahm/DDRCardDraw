@@ -5,6 +5,7 @@ import {
   computeGauntletStandings,
   playableCharts,
 } from "../models/gauntlet-standings";
+import { formatScore } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
 import styles from "./standings-table.css";
 
@@ -21,6 +22,7 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
   const bans = useDrawing((d) => d.bans);
   const pocketPicks = useDrawing((d) => d.pocketPicks);
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
+  const scoreEntryType = useEventSettings((s) => s.scoreEntryType);
 
   const standings = computeGauntletStandings(
     meta,
@@ -70,7 +72,7 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
                     {result ? (
                       <>
                         <span className={styles.score}>
-                          {result.score.toLocaleString()}
+                          {formatScore(result.score, scoreEntryType)}
                         </span>
                         <Tag
                           minimal
