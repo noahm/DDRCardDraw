@@ -39,6 +39,7 @@ const styles = new Set();
 const data = {
   meta: {
     menuParent: "events",
+    cardVariant: "itg",
     flags: ["noCmod"],
     lastUpdated: Date.now(),
     usesDrawGroups: useTiers,

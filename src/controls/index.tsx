@@ -1,64 +1,86 @@
-import {
-  Button,
-  ButtonGroup,
-  Dialog,
-  Intent,
-  Position,
-  Tooltip,
-} from "@blueprintjs/core";
-import { NewLayers, Cog } from "@blueprintjs/icons";
+import { Button, Tooltip } from "@mantine/core";
+import { IconStack2, IconSettings } from "@tabler/icons-react";
 import { useState } from "react";
 import { FormattedMessage } from "react-intl";
+import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useAppState } from "../state/store";
 import { DrawDialog } from "./draw-dialog";
 
 import { ConfigSelect } from "./config-select";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useSetAtom } from "jotai";
+import { FormModal } from "../common-components/form-modal";
+import { revealDrawAtom } from "../state/reveal-draw.atoms";
 export { ConfigSelect };
 
 export function HeaderControls() {
   const [lastDrawFailed, setLastDrawFailed] = useState(false);
   const [matchPickerOpen, setMatchPickerOpen] = useState(false);
+  const basePath = useAppBasePath();
+  const navigate = useNavigate();
+  const revealDraw = useSetAtom(revealDrawAtom);
   const hasAnyConfig = useAppState((s) => !!s.config.ids.length);
+
+  function handleDrawAttempt(matchId: string | undefined) {
+    setLastDrawFailed(!matchId);
+    if (!matchId) return;
+    // draws can be made from any page, but the result only shows on this one
+    if (window.location.pathname !== basePath) {
+      navigate(basePath);
+    }
+    revealDraw({ matchId });
+  }
 
   return (
     <>
-      <Dialog
-        isOpen={matchPickerOpen}
+      <FormModal
+        opened={matchPickerOpen}
         title="New Draw"
         onClose={() => setMatchPickerOpen(false)}
       >
         <DrawDialog
           onClose={() => setMatchPickerOpen(false)}
-          onDrawAttempt={(success) => setLastDrawFailed(!success)}
+          onDrawAttempt={handleDrawAttempt}
         />
-      </Dialog>
-      <ButtonGroup>
+      </FormModal>
+      {/* joined as one control, the way the app has always shown them. The
+          group only styles buttons that are its direct children, hence the
+          settings link rendering as a Button itself */}
+      <Button.Group>
         <Tooltip
-          isOpen={lastDrawFailed}
-          content={<FormattedMessage id="controls.invalid" />}
-          intent={Intent.DANGER}
-          usePortal={false}
-          position={Position.BOTTOM_RIGHT}
+          label={
+            lastDrawFailed ? (
+              <FormattedMessage id="controls.invalid" />
+            ) : (
+              "Create a config before drawing"
+            )
+          }
+          color={lastDrawFailed ? "red" : undefined}
+          opened={lastDrawFailed || undefined}
+          disabled={!lastDrawFailed && hasAnyConfig}
+          position="bottom-end"
         >
-          <Tooltip
-            content="Create a config before drawing"
-            disabled={hasAnyConfig}
+          <Button
+            onClick={() => setMatchPickerOpen(true)}
+            leftSection={<IconStack2 size={18} />}
+            disabled={!hasAnyConfig}
           >
-            <Button
-              onClick={() => setMatchPickerOpen(true)}
-              icon={<NewLayers />}
-              intent={Intent.PRIMARY}
-              disabled={!hasAnyConfig}
-            >
-              <FormattedMessage id="draw" />
-            </Button>
-          </Tooltip>
+            <FormattedMessage id="draw" />
+          </Button>
         </Tooltip>
-        <Link to="config" data-umami-event="settings-open">
-          <Button icon={<Cog />} />
-        </Link>
-      </ButtonGroup>
+        <Button
+          component={Link}
+          to={`${basePath}/settings`}
+          data-umami-event="settings-open"
+          variant="default"
+          aria-label="Settings"
+          // square, to match the button height
+          w="var(--button-height)"
+          px={0}
+        >
+          <IconSettings size={18} />
+        </Button>
+      </Button.Group>
     </>
   );
 }

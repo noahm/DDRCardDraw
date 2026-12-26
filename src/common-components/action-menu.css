@@ -1,0 +1,32 @@
+/* a dropdown's portal isn't a child of its target in the DOM, but it is in
+   React; this wrapper only exists to stop its clicks there */
+.portalBoundary {
+  display: contents;
+}
+
+/* only as tall as its actions, leaving the draw behind it in view */
+.sheetInner {
+  align-items: flex-end;
+}
+
+.sheet {
+  height: auto;
+  max-height: 85%;
+  border-radius: 12px 12px 0 0;
+}
+
+.sheetContent {
+  /* clears the home indicator on phones that have one */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* sized for a thumb */
+.row {
+  min-height: 48px;
+  border-radius: var(--mantine-radius-default);
+}
+
+.divided {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--mantine-color-default-border);
+}

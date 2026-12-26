@@ -1,4 +1,4 @@
-import { Popover } from "@blueprintjs/core";
+import { Popover } from "@mantine/core";
 import classNames from "classnames";
 import {
   type JSX,
@@ -18,7 +18,8 @@ import {
   PlayerPickPlaceholder,
 } from "../models/Drawing";
 import { CardLabel, LabelType } from "./card-label";
-import { FillPlaceholderList, ActionMenu } from "./acton-menu";
+import { ActionMenu } from "../common-components/action-menu";
+import { CardActions, FillPlaceholderActions } from "./card-actions";
 import styles from "./song-card.css";
 import { useAppDispatch } from "../state/store";
 import { createPickBanPocket, createRedrawChart } from "../state/thunks";
@@ -125,9 +126,11 @@ export function SongCardBase(props: Props) {
   }, [wasRandomlySelected]);
 
   const [showingContextMenu, setContextMenuOpen] = useState(false);
-  const [songSearchMounted, setSongSearchMounted] = useState(false);
+  // A draw list can hold hundreds of cards, most of which never get clicked, so
+  // the menu and what it leads to are only set up once they're first needed.
+  const [menuMounted, setMenuMounted] = useState(false);
   const showMenu = () => {
-    setSongSearchMounted(true);
+    setMenuMounted(true);
     setContextMenuOpen(true);
   };
   const hideMenu = () => setContextMenuOpen(false);
@@ -187,13 +190,13 @@ export function SongCardBase(props: Props) {
   if (actionsEnabled && !hasWinner) {
     if (replacedWith === undefined && baseChartIsPlaceholder) {
       menuContent = (
-        <FillPlaceholderList
+        <FillPlaceholderActions
           onFillPlaceholder={setPocketPickPendingForPlayer}
         />
       );
     } else if (!hasLabel) {
       menuContent = (
-        <ActionMenu
+        <CardActions
           onProtect={iconCallbacks.onProtect}
           onStartPocketPick={setPocketPickPendingForPlayer}
           onVeto={iconCallbacks.onVeto}
@@ -205,7 +208,7 @@ export function SongCardBase(props: Props) {
       );
     } else if (vetoedBy === undefined) {
       menuContent = (
-        <ActionMenu
+        <CardActions
           onSetWinner={iconCallbacks.onSetWinner}
           onCopy={handleCopy}
           infoActions={infoActions}
@@ -216,7 +219,7 @@ export function SongCardBase(props: Props) {
   // even without other actions, variant info actions are still worth offering
   if (!menuContent && infoActions) {
     menuContent = (
-      <ActionMenu
+      <CardActions
         infoActions={infoActions}
         onCopy={canCopy ? handleCopy : undefined}
       />
@@ -267,60 +270,79 @@ export function SongCardBase(props: Props) {
     </>
   );
 
+  const footer = (
+    <div>
+      <FooterContent chart={replacedWith || chart} />
+    </div>
+  );
   return (
-    <Popover
-      isOpen={wasRandomlySelected}
-      onClose={clearRandomSelection}
-      content={<div style={{ padding: "0.5em" }}>This one!</div>}
-      targetTagName="div"
-      className={styles.popoverWrapper}
+    <div
+      ref={rootRef}
+      className={rootClassname}
+      onClick={
+        showingContextMenu || openAction || pocketPickPendingForPlayer !== null
+          ? undefined
+          : handleCardClick
+      }
+      style={jacketBg}
     >
-      <div
-        ref={rootRef}
-        className={rootClassname}
-        onClick={
-          showingContextMenu ||
-          openAction ||
-          pocketPickPendingForPlayer !== null
-            ? undefined
-            : handleCardClick
-        }
-        style={jacketBg}
-      >
-        {songSearchMounted && (
-          <Suspense fallback={null}>
-            <SongSearch
-              isOpen={pocketPickPendingForPlayer !== null}
-              onSongSelect={(song, chart) => {
-                if (actionsEnabled && chart) {
-                  iconCallbacks.onReplace(pocketPickPendingForPlayer!, chart);
-                }
-                setPocketPickPendingForPlayer(null);
-              }}
-              onCancel={() => setPocketPickPendingForPlayer(null)}
-            />
-          </Suspense>
-        )}
-        <div className={styles.cardCenter}>
-          {actionLabels}
-          <CenterContent chart={replacedWith || chart} />
-        </div>
-
-        <Popover
-          content={openAction ? openAction.content : menuContent}
-          isOpen={showingContextMenu || !!openAction}
-          onClose={() => {
-            hideMenu();
-            setOpenActionKey(null);
-          }}
-          placement="top"
-          modifiers={{
-            offset: { options: { offset: [0, 35] } },
-          }}
-        >
-          <FooterContent chart={replacedWith || chart} />
-        </Popover>
+      {menuMounted && (
+        <Suspense fallback={null}>
+          <SongSearch
+            isOpen={pocketPickPendingForPlayer !== null}
+            onSongSelect={(song, chart) => {
+              if (actionsEnabled && chart) {
+                iconCallbacks.onReplace(pocketPickPendingForPlayer!, chart);
+              }
+              setPocketPickPendingForPlayer(null);
+            }}
+            onCancel={() => setPocketPickPendingForPlayer(null)}
+          />
+        </Suspense>
+      )}
+      <div className={styles.cardCenter}>
+        {actionLabels}
+        <CenterContent chart={replacedWith || chart} />
       </div>
-    </Popover>
+
+      {menuMounted ? (
+        <ActionMenu
+          title={name || ""}
+          opened={showingContextMenu || !!openAction}
+          onChange={(opened) => {
+            if (!opened) {
+              hideMenu();
+              setOpenActionKey(null);
+            }
+          }}
+          position="top"
+          withArrow
+          dropdown={openAction ? openAction.content : menuContent}
+        >
+          {footer}
+        </ActionMenu>
+      ) : (
+        footer
+      )}
+      {wasRandomlySelected && (
+        <Popover
+          opened
+          onDismiss={clearRandomSelection}
+          position="bottom"
+          withArrow
+        >
+          <Popover.Target>
+            <div className={styles.popoverAnchor} />
+          </Popover.Target>
+          <Popover.Dropdown
+            style={{ padding: "0.5em" }}
+            // portaled out of the card, but its clicks still bubble to it
+            onClick={(e) => e.stopPropagation()}
+          >
+            This one!
+          </Popover.Dropdown>
+        </Popover>
+      )}
+    </div>
   );
 }

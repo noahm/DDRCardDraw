@@ -6,6 +6,13 @@ body {
 
 :root {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  /* the header is sticky, so anything else that sticks goes under it. This is
+     its height in HeaderBar, put through the same scaling Mantine gives it */
+  --header-height: calc(3.125rem * var(--mantine-scale));
+  /* for anything on the draws page that gets scrolled into view, to stop short
+     of the header and toolbar. As scroll-padding on the page it would also make
+     focusing a button in the header scroll the page. */
+  --draws-scroll-margin: calc(var(--header-height) + 2.5rem);
 }
 
 body {
@@ -13,16 +20,30 @@ body {
   margin: 0;
 }
 
-body:global(.bp6-dark) {
+/* the page sits a shade off the slate of the header and dialogs, as it always
+   has; Mantine would paint it the same slate */
+:global([data-mantine-color-scheme="dark"]) body {
   background-color: #222;
+}
+
+/* bare links in the app's link blue, as Blueprint styled them. :where keeps
+   this from outranking any component that colors its own anchor */
+:where(a) {
+  color: var(--mantine-color-anchor);
+  text-decoration: none;
+}
+:where(a):hover {
+  text-decoration: underline;
+}
+
+/* someone who picks the light theme on a dark device means it, so Safari's
+   adaptive dark mode shouldn't darken it for them */
+:root:global([data-mantine-color-scheme="light"]) {
+  color-scheme: only light;
 }
 
 body:global(.obs-layer) {
   background-color: transparent !important;
-}
-
-:global(.bp6-dark) :global(.bp6-navbar) {
-  box-shadow: none;
 }
 
 .container {
@@ -49,9 +70,7 @@ input[type="number"],
 input[type="password"],
 input[type="search"],
 input[type="tel"],
-input[type="text"]
-  :not(:global(.bp6-editable-text-input))
-  :not(:global(.bp6-editable-text)),
+input[type="text"],
 input[type="time"],
 input[type="url"],
 input[type="week"],

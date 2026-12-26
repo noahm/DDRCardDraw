@@ -5,7 +5,7 @@
  */
 
 /**
- * What tourney-maker seeds a gauntlet round with. Used when a round leaves
+ * What Blame the Pads seeds a gauntlet round with. Used when a round leaves
  * points_per_stage unset, which roughly 40% of rounds in that project do.
  */
 export const DEFAULT_POINTS_PER_PLACE: readonly number[] = [5, 3, 2, 1];

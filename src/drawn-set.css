@@ -6,14 +6,21 @@
 }
 
 .drawing {
+  scroll-margin-top: var(--draws-scroll-margin);
   position: relative;
-}
-
-.drawing[data-focused] {
-  outline: 2px inset red;
-  outline-offset: -2px;
 }
 
 body:global(.obs-layer) .drawing {
   background-image: none !important;
+}
+
+/* keeps the cards clear of the set's actions */
+.actionsRow {
+  height: 15px;
+}
+
+@media (max-width: 600px) {
+  .actionsRow {
+    height: 32px;
+  }
 }

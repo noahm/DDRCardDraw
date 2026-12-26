@@ -1,4 +1,4 @@
-import { DragHandleVertical } from "@blueprintjs/icons";
+import { IconGripVertical } from "@tabler/icons-react";
 
 /**
  * The grip a `react-movable` list item is dragged by. Marking it with
@@ -15,7 +15,7 @@ export function DragHandle(props: { isDragged: boolean }) {
         padding: "0 2px",
       }}
     >
-      <DragHandleVertical />
+      <IconGripVertical size={16} />
     </span>
   );
 }

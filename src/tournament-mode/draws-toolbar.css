@@ -1,0 +1,21 @@
+.toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  position: sticky;
+  top: var(--header-height);
+  z-index: 5;
+  background-color: var(--mantine-color-body);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+:global([data-mantine-color-scheme="dark"]) .toolbar {
+  background-color: #222;
+}
+
+/* keeps clearing everything away from the controls used mid-event */
+.clear {
+  margin-left: auto;
+}

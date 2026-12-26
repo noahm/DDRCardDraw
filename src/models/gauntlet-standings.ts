@@ -1,4 +1,4 @@
-import { pointsForPlace } from "../piu-tourney/points";
+import { pointsForPlace } from "../blame-the-pads/points";
 import {
   type Drawing,
   type GauntletScoredMeta,

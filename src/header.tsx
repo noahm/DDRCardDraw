@@ -1,33 +1,21 @@
+import { ActionIcon, Divider, Menu, Modal, Text } from "@mantine/core";
 import {
-  Alignment,
-  Button,
-  Dialog,
-  Menu,
-  MenuItem,
-  Navbar,
-  Popover,
-} from "@blueprintjs/core";
-import {
-  Trash,
-  InfoSign,
-  Menu as MenuIcon,
-  Help,
-  Control,
-  Import,
-  Pulse,
-} from "@blueprintjs/icons";
-import { JSX, useCallback, useState } from "react";
-import { useAtom, useSetAtom } from "jotai";
+  IconInfoCircle,
+  IconMenu2,
+  IconHelp,
+  IconActivityHeartbeat,
+} from "@tabler/icons-react";
+import { JSX, useState } from "react";
+import { useAtom } from "jotai";
 import { About } from "./about";
-import { customDataDialogOpen } from "./state/game-data.atoms";
 import { HeaderControls } from "./controls";
+import { useAppBasePath } from "./hooks/useAppBasePath";
 import { useIntl } from "./hooks/useIntl";
 import { LastUpdate } from "./last-update";
 import { ThemeToggle, useInObs } from "./theme-toggle";
-import { useAppDispatch, useAppState } from "./state/store";
-import { drawingsSlice } from "./state/drawings.slice";
 import { EventModeGated } from "./common-components/app-mode";
-import { useNavigate, useHref } from "react-router-dom";
+import { HeaderBar } from "./common-components/header-bar";
+import { Link } from "react-router-dom";
 import { DiagnosticsDialog } from "./party/diagnostics-dialog";
 import { diagnosticsDialogOpen } from "./party/diagnostics.atoms";
 import { useRoomName } from "./hooks/useRoomName";
@@ -44,109 +32,103 @@ export function Header({
   if (inObs) return null;
 
   return (
-    <Navbar
+    <HeaderBar
       style={{
         position: "sticky",
         top: 0,
       }}
+      left={
+        <>
+          <HamburgerMenu />
+          <Divider orientation="vertical" />
+          {heading || <HomeLink />}
+        </>
+      }
+      right={controls || <HeaderControls />}
+    />
+  );
+}
+
+/** the app's name, which leads back to the draws from anywhere */
+function HomeLink() {
+  return (
+    <Text
+      component={Link}
+      to={useAppBasePath()}
+      fw={600}
+      c="inherit"
+      td="none"
+      style={{ whiteSpace: "nowrap" }}
     >
-      <Navbar.Group align={Alignment.LEFT}>
-        <HamburgerMenu />
-        <Navbar.Divider />
-        {heading || (
-          <Navbar.Heading>
-            Event Mode{" "}
-            <small>
-              <em>
-                <EventModeGated fallback="Classic Variant Alpha">
-                  Alpha Preview
-                </EventModeGated>
-              </em>
-            </small>
-          </Navbar.Heading>
-        )}
-      </Navbar.Group>
-      <Navbar.Group align={Alignment.RIGHT}>
-        {controls || <HeaderControls />}
-      </Navbar.Group>
-    </Navbar>
+      <EventModeGated fallback="Classic">Event Mode</EventModeGated>
+      <Text span inherit fz="smaller" fs="italic" visibleFrom="xs">
+        {" "}
+        <EventModeGated fallback="Variant Alpha">Alpha Preview</EventModeGated>
+      </Text>
+    </Text>
   );
 }
 
 export function HamburgerMenu() {
   const [aboutOpen, setAboutOpen] = useState(false);
-  const openCustomDataDialog = useSetAtom(customDataDialogOpen);
   const [diagnosticsOpen, setDiagnosticsOpen] = useAtom(diagnosticsDialogOpen);
   const roomName = useRoomName();
-  const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-  const dashHref = useHref("dash", { relative: "route" });
-  const clearDrawings = useCallback(
-    () => dispatch(drawingsSlice.actions.clearDrawings()),
-    [dispatch],
-  );
-  const haveDrawings = useAppState(drawingsSlice.selectors.haveDrawings);
   const { t } = useIntl();
 
-  const menu = (
-    <Menu>
-      <MenuItem
-        icon={<Control />}
-        text="Stream Dashboard"
-        href={dashHref}
-        onClick={(e) => {
-          e.preventDefault();
-          navigate("dash");
-        }}
-      />
-      <MenuItem
-        icon={<Trash />}
-        onClick={clearDrawings}
-        text={t("clearDrawings")}
-        disabled={!haveDrawings}
-      />
-      <EventModeGated>
-        <MenuItem
-          icon={<Pulse />}
-          onClick={() => setDiagnosticsOpen(true)}
-          text={t("party.diagnostics.menuItem")}
-          data-umami-event="party-diagnostics-open"
-        />
-      </EventModeGated>
-      <MenuItem
-        icon={<Import />}
-        onClick={() => openCustomDataDialog(true)}
-        text={t("createCustomData")}
-      />
-      <MenuItem
-        icon={<InfoSign />}
-        onClick={() => setAboutOpen(true)}
-        text={t("credits")}
-        data-umami-event="about-open"
-      />
-      <MenuItem
-        icon={<Help />}
-        target="_blank"
-        href="https://github.com/noahm/DDRCardDraw/blob/main/docs/readme.md"
-        text={t("help")}
-      />
-      <ThemeToggle />
-      <LastUpdate />
-    </Menu>
-  );
   return (
     <>
-      <Dialog isOpen={aboutOpen} onClose={() => setAboutOpen(false)}>
+      <Modal
+        opened={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        title={t("credits")}
+      >
         <About />
-      </Dialog>
+      </Modal>
       <DiagnosticsDialog
         isOpen={diagnosticsOpen}
         onClose={() => setDiagnosticsOpen(false)}
         roomName={roomName}
       />
-      <Popover content={menu} placement="bottom-start">
-        <Button icon={<MenuIcon />} data-umami-event="hamburger-menu-open" />
-      </Popover>
+      <Menu position="bottom-start">
+        <Menu.Target>
+          <ActionIcon
+            variant="default"
+            size="lg"
+            aria-label="Menu"
+            data-umami-event="hamburger-menu-open"
+          >
+            <IconMenu2 size={20} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <EventModeGated>
+            <Menu.Item
+              leftSection={<IconActivityHeartbeat size={16} />}
+              onClick={() => setDiagnosticsOpen(true)}
+              data-umami-event="party-diagnostics-open"
+            >
+              {t("party.diagnostics.menuItem")}
+            </Menu.Item>
+          </EventModeGated>
+          <Menu.Item
+            leftSection={<IconInfoCircle size={16} />}
+            onClick={() => setAboutOpen(true)}
+            data-umami-event="about-open"
+          >
+            {t("credits")}
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<IconHelp size={16} />}
+            component="a"
+            target="_blank"
+            href="https://github.com/noahm/DDRCardDraw/blob/main/docs/readme.md"
+          >
+            {t("help")}
+          </Menu.Item>
+          <ThemeToggle />
+          <LastUpdate />
+        </Menu.Dropdown>
+      </Menu>
     </>
   );
 }

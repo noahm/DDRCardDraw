@@ -1,9 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import { piuTourneyCredentials } from "./config";
+import { blameThePadsCredentials } from "./config";
 import type { Database } from "./database.types";
 
 /**
- * Read-only client for the piu-tourney-maker Supabase project.
+ * Read-only client for the Blame the Pads Supabase project.
  *
  * Credentials come from ./config, which is deliberately importable on its own:
  * this module pulls in @supabase/supabase-js, so it is only reached through a
@@ -12,15 +12,15 @@ import type { Database } from "./database.types";
  * Null when the build had no credentials, so the UI can say "not configured"
  * instead of throwing at import time.
  */
-export const piuClient = buildClient();
+export const blameThePadsClient = buildClient();
 
 function buildClient() {
-  if (!piuTourneyCredentials) {
+  if (!blameThePadsCredentials) {
     return null;
   }
-  const { url, anonKey } = piuTourneyCredentials;
+  const { url, anonKey } = blameThePadsCredentials;
   return createClient<Database>(url, anonKey, {
-    // nothing in this app ever signs in to tourney-maker, and persisting a
+    // nothing in this app ever signs in to Blame the Pads, and persisting a
     // session would collide with the partykit client's storage keys
     auth: { persistSession: false, autoRefreshToken: false },
   });

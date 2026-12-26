@@ -43,3 +43,34 @@
   flex-wrap: nowrap;
   max-width: 600px;
 }
+
+/* stands in for the labels when they're off */
+.actionsRow {
+  height: 20px;
+}
+
+@media (max-width: 600px) {
+  .actionsRow {
+    height: 36px;
+  }
+
+  /* room at both ends for the actions button, to stay centered beside it */
+  .headers {
+    font-size: 140%;
+    padding-inline: 48px;
+    min-height: 48px;
+  }
+
+  .title {
+    text-align: center;
+  }
+
+  .players {
+    justify-content: center;
+    column-gap: 0.75em;
+  }
+
+  .players > * {
+    flex: 0 1 auto;
+  }
+}

@@ -1,17 +1,9 @@
-import {
-  DialogBody,
-  FormGroup,
-  HTMLSelect,
-  Tabs,
-  Tab,
-  InputGroup,
-  Button,
-} from "@blueprintjs/core";
+import { Button, Input, NativeSelect, TextInput } from "@mantine/core";
 import { ConfigSelect } from ".";
 import { PlayerListInput } from "./player-list-input";
 import { MatchPicker, GauntletPicker, PickedMatch } from "../matches";
 import { StartggApiKeyGated } from "../startgg-gql/components";
-import { piuTourneyEnabled } from "../piu-tourney/config";
+import { blameThePadsEnabled } from "../blame-the-pads/config";
 import { createDraw } from "../state/thunks";
 import { useAppDispatch, useAppState } from "../state/store";
 import { eventSlice } from "../state/event.slice";
@@ -20,19 +12,38 @@ import { ExternalMeta, Player, SimpleMeta, newPlayer } from "../models/Drawing";
 import { PayoutSchemeInput } from "./payout-scheme-input";
 import { useEventSettings } from "../state/hooks";
 import { lazy, Suspense, useState } from "react";
+import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
+import styles from "./controls.css";
 import { useAppMode } from "../common-components/app-mode";
 import { DrawingMeta } from "../card-draw";
 import { useLastConfigSelected } from "../state/config.atoms";
 import { useLastCabSelected, useSetLastCabSelected } from "../state/cab.atoms";
 import { DelayedSpinner } from "../common-components/delayed-spinner";
 
-// keeps @supabase/supabase-js and the tourney maker UI out of the main bundle;
-// the chunk is fetched the first time this tab is opened
-const PiuTourneyTab = lazy(() => import("../piu-tourney/tab"));
+// keeps @supabase/supabase-js and the Blame the Pads UI out of the main bundle;
+// the chunk is fetched the first time this source is chosen
+const BlameThePadsTab = lazy(() => import("../blame-the-pads/tab"));
+
+/** where a draw's title and players come from */
+type DrawSource =
+  | "custom"
+  | "startgg-versus"
+  | "startgg-group"
+  | "blame-the-pads";
+
+const classicSources: DrawSource[] = ["custom"];
+const eventSources: DrawSource[] = [
+  "custom",
+  "startgg-versus",
+  "startgg-group",
+  ...(blameThePadsEnabled ? (["blame-the-pads"] as const) : []),
+];
 
 interface Props {
   onClose(): void;
-  onDrawAttempt(wasSuccess: boolean): void;
+  /** given the new match's id, or undefined if nothing could be drawn */
+  onDrawAttempt(this: void, matchId: string | undefined): void;
 }
 
 export function DrawDialog(props: Props) {
@@ -50,8 +61,10 @@ export function DrawDialog(props: Props) {
       : null,
   );
   const dispatch = useAppDispatch();
+  const { t } = useIntl();
   const appMode = useAppMode();
-  const [selectedTab, setSelectedTab] = useState<string | number>("custom");
+  const sources = appMode === "event" ? eventSources : classicSources;
+  const [source, setSource] = useState<DrawSource>("custom");
   const cabs = useAppState(eventSlice.selectors.allCabs);
   const rememberedCab = useLastCabSelected();
   const setRememberedCab = useSetLastCabSelected();
@@ -102,92 +115,66 @@ export function DrawDialog(props: Props) {
       return;
     }
     props.onClose();
-    void dispatch(createDraw({ meta }, configId, cabId)).then((result) => {
-      props.onDrawAttempt(result === "ok");
-    });
+    void dispatch(createDraw({ meta }, configId, cabId)).then(
+      props.onDrawAttempt,
+    );
   }
 
   return (
-    <DialogBody>
-      <FormGroup label="Config">
+    <div className={styles.fillDialog}>
+      <Input.Wrapper label="Config" mb="sm">
         <ConfigSelect
           onlyVisible
           selectedId={configId}
           onChange={setConfigId}
         />
-      </FormGroup>
+      </Input.Wrapper>
       {showCabPicker && (
-        <FormGroup label="Assign to cab">
-          <HTMLSelect
-            value={cabId || ""}
-            onChange={(e) =>
-              setRememberedCab(e.currentTarget.value || undefined)
-            }
-          >
-            <option value="">don't assign</option>
-            {cabs.map((cab) => (
-              <option key={cab.id} value={cab.id}>
-                {cab.name}
-              </option>
-            ))}
-          </HTMLSelect>
-        </FormGroup>
-      )}
-      <Tabs
-        id="new-draw"
-        selectedTabId={selectedTab}
-        onChange={(next) => setSelectedTab(next)}
-      >
-        <Tab
-          id="custom"
-          panel={
-            <CustomDrawForm disableCreate={!configId} onSubmit={handleDraw} />
-          }
+        <NativeSelect
+          label="Assign to cab"
+          mb="sm"
+          value={cabId || ""}
+          onChange={(e) => setRememberedCab(e.currentTarget.value || undefined)}
         >
-          custom draw
-        </Tab>
-        {appMode === "event" && (
-          <Tab
-            id="startgg-versus"
-            panel={
-              <StartggApiKeyGated>
-                <MatchPicker onPickMatch={handleExternalDraw} />
-              </StartggApiKeyGated>
-            }
-          >
-            start.gg (h2h)
-          </Tab>
-        )}
-        {appMode === "event" && (
-          <Tab
-            id="startgg-group"
-            panel={
-              <StartggApiKeyGated>
-                <GauntletPicker onPickMatch={handleExternalDraw} />
-              </StartggApiKeyGated>
-            }
-          >
-            start.gg (gauntlet)
-          </Tab>
-        )}
-        {appMode === "event" && piuTourneyEnabled && (
-          <Tab
-            id="piu-tourney"
-            panel={
-              // only reached once the tab is opened, so the chunk isn't
-              // fetched just for having the dialog on screen
-              selectedTab === "piu-tourney" ? (
-                <Suspense fallback={<DelayedSpinner />}>
-                  <PiuTourneyTab onPickMatch={handleExternalDraw} />
-                </Suspense>
-              ) : undefined
-            }
-          >
-            tourney maker
-          </Tab>
-        )}
-      </Tabs>
-    </DialogBody>
+          <option value="">don't assign</option>
+          {cabs.map((cab) => (
+            <option key={cab.id} value={cab.id}>
+              {cab.name}
+            </option>
+          ))}
+        </NativeSelect>
+      )}
+      {sources.length > 1 && (
+        <NativeSelect
+          label={t("drawDialog.source")}
+          mb="sm"
+          value={source}
+          onChange={(e) => setSource(e.currentTarget.value as DrawSource)}
+          data={sources.map((value) => ({
+            value,
+            label: t(`drawDialog.sources.${value}`),
+          }))}
+        />
+      )}
+      {source === "custom" && (
+        <CustomDrawForm disableCreate={!configId} onSubmit={handleDraw} />
+      )}
+      {source === "startgg-versus" && (
+        <StartggApiKeyGated>
+          <MatchPicker onPickMatch={handleExternalDraw} />
+        </StartggApiKeyGated>
+      )}
+      {source === "startgg-group" && (
+        <StartggApiKeyGated>
+          <GauntletPicker onPickMatch={handleExternalDraw} />
+        </StartggApiKeyGated>
+      )}
+      {source === "blame-the-pads" && (
+        <Suspense fallback={<DelayedSpinner />}>
+          <BlameThePadsTab onPickMatch={handleExternalDraw} />
+        </Suspense>
+      )}
+    </div>
   );
 }
 
@@ -218,6 +205,7 @@ export function CustomDrawForm<
    * where the draw is ranked on points at all.
    */
   const editingExistingDraw = !!props.initialMeta;
+  const isNarrow = useIsNarrow();
   const scoresOnPoints = players.length > 2;
 
   function handleSubmit() {
@@ -230,20 +218,21 @@ export function CustomDrawForm<
     });
   }
   return (
-    <>
-      <FormGroup label="title">
-        <InputGroup
-          value={title}
-          onChange={(e) => setTitle(e.currentTarget.value)}
-        />
-      </FormGroup>
-      <FormGroup label="players">
+    <div className={styles.fillDialog}>
+      <TextInput
+        label="title"
+        mb="sm"
+        value={title}
+        onChange={(e) => setTitle(e.currentTarget.value)}
+      />
+      <Input.Wrapper label="players" mb="sm">
         <PlayerListInput value={players} onChange={setPlayers} />
-      </FormGroup>
+      </Input.Wrapper>
       {editingExistingDraw && scoresOnPoints && (
-        <FormGroup
+        <Input.Wrapper
           label="payout"
-          helperText="points each place earns per chart, this draw only"
+          description="points each place earns per chart, this draw only"
+          mb="sm"
         >
           <PayoutSchemeInput
             value={payoutScheme}
@@ -252,15 +241,17 @@ export function CustomDrawForm<
             playerCount={players.length}
             inheritedScheme={eventScheme}
           />
-        </FormGroup>
+        </Input.Wrapper>
       )}
-      <Button
-        intent="primary"
-        onClick={handleSubmit}
-        disabled={props.disableCreate}
-      >
-        {props.submitText || "Create"}
-      </Button>
-    </>
+      <div className={styles.dialogFooter}>
+        <Button
+          fullWidth={isNarrow}
+          onClick={handleSubmit}
+          disabled={props.disableCreate}
+        >
+          {props.submitText || "Create"}
+        </Button>
+      </div>
+    </div>
   );
 }

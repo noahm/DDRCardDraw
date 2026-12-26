@@ -1,65 +1,109 @@
 import {
-  Button,
+  ActionIcon,
   Card,
-  ControlGroup,
-  InputGroup,
+  Drawer,
+  Group,
   Menu,
-  MenuItem,
-  Popover,
+  Text,
+  TextInput,
   Tooltip,
-} from "@blueprintjs/core";
+} from "@mantine/core";
+import classNames from "classnames";
+import { atom, useAtom, useSetAtom } from "jotai";
+import styles from "./main-view.css";
+import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
+import { revealDrawAtom } from "../state/reveal-draw.atoms";
 import { useAppDispatch, useAppState } from "../state/store";
 import React, { ReactNode, useCallback, useState } from "react";
 import { CabInfo, eventSlice } from "../state/event.slice";
 import {
-  Add,
-  CaretLeft,
-  CaretRight,
-  Cross,
-  MobileVideo,
-  More,
-  Remove,
-} from "@blueprintjs/icons";
+  IconPlus,
+  IconCaretLeft,
+  IconCaretRight,
+  IconX,
+  IconVideo,
+  IconDots,
+  IconCircleMinus,
+} from "@tabler/icons-react";
 import { detectedLanguage } from "../utils";
-import { useSetAtom } from "jotai";
-import { mainTabAtom } from "./main-view";
 import { drawingsSlice } from "../state/drawings.slice";
 import { playerDisplayName } from "../models/Drawing";
 import { useHref, useNavigate } from "react-router-dom";
 import { routableCabDashboardPath } from "./copy-obs-source";
 
+/** whether the cabs are showing on a phone, where they open over the draws */
+export const cabDrawerOpenAtom = atom(false);
+
 export function CabManagement() {
-  const [isCollapsed, setCollapsed] = useState(true);
+  return useIsNarrow() ? <CabDrawer /> : <CabPanel />;
+}
+
+function CabDrawer() {
+  const { t } = useIntl();
+  const [opened, setOpened] = useAtom(cabDrawerOpenAtom);
+  return (
+    <Drawer
+      opened={opened}
+      onClose={() => setOpened(false)}
+      title={t("nav.cabs")}
+      size="85%"
+    >
+      <AddCabControl />
+      <CabList />
+    </Drawer>
+  );
+}
+
+function CabList() {
   const cabs = useAppState(eventSlice.selectors.allCabs);
+  return (
+    <div>
+      {cabs.map((cab) => (
+        <CabSummary key={cab.id} cab={cab} />
+      ))}
+    </div>
+  );
+}
+
+function CabPanel() {
+  const [isCollapsed, setCollapsed] = useState(true);
 
   if (isCollapsed) {
     return (
-      <div style={{ width: "40px", paddingTop: "1em" }}>
-        <Tooltip content="Show cabs">
-          <Button minimal onClick={() => setCollapsed(false)}>
-            <CaretRight />
-          </Button>
+      <div className={classNames(styles.cabPanel, styles.collapsed)}>
+        <Tooltip label="Show cabs">
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            onClick={() => setCollapsed(false)}
+            aria-label="Show cabs"
+          >
+            <IconCaretRight size={18} />
+          </ActionIcon>
         </Tooltip>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: "1em", overflow: "auto" }}>
+    <div className={styles.cabPanel}>
       <div>
         <AddCabControl>
-          <Tooltip content="Hide cabs">
-            <Button minimal onClick={() => setCollapsed(true)}>
-              <CaretLeft />
-            </Button>
+          <Tooltip label="Hide cabs">
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size={36}
+              onClick={() => setCollapsed(true)}
+              aria-label="Hide cabs"
+            >
+              <IconCaretLeft size={18} />
+            </ActionIcon>
           </Tooltip>
         </AddCabControl>
       </div>
-      <div>
-        {cabs.map((cab) => (
-          <CabSummary key={cab.id} cab={cab} />
-        ))}
-      </div>
+      <CabList />
     </div>
   );
 }
@@ -78,15 +122,22 @@ function AddCabControl(props: { children?: ReactNode }) {
         addCab();
       }}
     >
-      <ControlGroup>
-        <InputGroup
+      <Group gap={4} wrap="nowrap">
+        <TextInput
           value={name}
           onChange={(e) => setName(e.currentTarget.value)}
           placeholder="Cab name"
         />
-        <Button onClick={addCab} icon={<Add />} />
+        <ActionIcon
+          variant="default"
+          size={36}
+          onClick={addCab}
+          aria-label="Add cab"
+        >
+          <IconPlus size={16} />
+        </ActionIcon>
         {props.children}
-      </ControlGroup>
+      </Group>
     </form>
   );
 }
@@ -101,29 +152,41 @@ function CabSummary({ cab }: { cab: CabInfo }) {
     [dispatch, cab.id],
   );
 
-  const cabMenu = (
-    <Menu>
-      <MenuItem
-        icon={<MobileVideo />}
-        text="OBS Sources"
-        label="dashboard"
-        href={dashHref}
-        onClick={(e) => {
-          e.preventDefault();
-          navigate(dashPath);
-        }}
-      />
-      <MenuItem icon={<Remove />} text="Remove Cab" onClick={removeCab} />
-    </Menu>
-  );
-
   return (
     <div id={cab.id}>
       <h1>
         {cab.name}{" "}
-        <Popover content={cabMenu}>
-          <Button minimal icon={<More />} />
-        </Popover>{" "}
+        <Menu>
+          <Menu.Target>
+            <ActionIcon variant="subtle" color="gray" aria-label="Cab actions">
+              <IconDots size={16} />
+            </ActionIcon>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item
+              leftSection={<IconVideo size={16} />}
+              rightSection={
+                <Text size="xs" c="dimmed">
+                  dashboard
+                </Text>
+              }
+              component="a"
+              href={dashHref}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(dashPath);
+              }}
+            >
+              OBS Sources
+            </Menu.Item>
+            <Menu.Item
+              leftSection={<IconCircleMinus size={16} />}
+              onClick={removeCab}
+            >
+              Remove Cab
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>{" "}
       </h1>
       <CurrentMatch cab={cab} />
     </div>
@@ -151,26 +214,20 @@ function CurrentMatch(props: { cab: CabInfo }) {
       props.cab.activeMatch,
     );
   });
-  const setMainTab = useSetAtom(mainTabAtom);
 
-  const scrollToDrawing = useCallback(() => {
-    if (!drawing) {
-      return;
-    }
-    const el = document.getElementById(`drawing:${drawing.id}`);
-    if (!el) {
-      return;
-    }
-    const priorFocus = document.querySelector(
-      "[data-focused]",
-    ) as HTMLElement | null;
-    if (priorFocus) {
-      delete priorFocus.dataset.focused;
-    }
-    setMainTab("drawings");
-    el.scrollIntoView({ behavior: "smooth" });
-    el.dataset.focused = "";
-  }, [drawing, setMainTab]);
+  const revealDraw = useSetAtom(revealDrawAtom);
+  const closeDrawer = useSetAtom(cabDrawerOpenAtom);
+
+  function showDrawing() {
+    const { activeMatch } = props.cab;
+    if (!activeMatch) return;
+    closeDrawer(false);
+    revealDraw(
+      typeof activeMatch === "string"
+        ? { matchId: activeMatch }
+        : { matchId: activeMatch[0], setId: activeMatch[1] },
+    );
+  }
 
   if (!drawing) {
     return <p>No match</p>;
@@ -180,19 +237,25 @@ function CurrentMatch(props: { cab: CabInfo }) {
     typeof props.cab.activeMatch === "string" ? "match" : "set";
   return (
     <Card
-      elevation={2}
-      style={{ position: "relative" }}
-      compact
-      interactive
-      onClick={scrollToDrawing}
+      withBorder
+      shadow="md"
+      padding="sm"
+      style={{ position: "relative", cursor: "pointer" }}
+      onClick={showDrawing}
     >
-      <Button
-        minimal
-        small
-        icon={<Cross />}
+      <ActionIcon
+        variant="subtle"
+        color="gray"
+        size="sm"
         style={{ position: "absolute", right: "0.5em", top: "0.5em" }}
-        onClick={removeCab}
-      />
+        onClick={(e) => {
+          e.stopPropagation();
+          removeCab();
+        }}
+        aria-label="Clear assignment"
+      >
+        <IconX size={14} />
+      </ActionIcon>
       <h3>
         {drawing.meta.title} ({assignmentType})
       </h3>

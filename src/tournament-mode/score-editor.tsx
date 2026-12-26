@@ -1,18 +1,176 @@
-import { HotkeysProvider } from "@blueprintjs/core";
+import { ActionIcon, Group, Menu, Table, TextInput } from "@mantine/core";
 import {
-  Column,
-  Table2,
-  EditableCell2,
-  ColumnProps,
-  Cell,
-} from "@blueprintjs/table";
+  IconSortAscending,
+  IconSortDescending,
+  IconCaretDown,
+} from "@tabler/icons-react";
 import { useDrawing } from "../drawing-context";
 import { type Drawing, scoreableCharts } from "../models/Drawing";
-import { ReactElement, useState } from "react";
+import { useRef, useState } from "react";
 import { inferShortname } from "../controls/player-names";
 import { useDispatch } from "react-redux";
 import { drawingsSlice } from "../state/drawings.slice";
-import { ScoreSortableColumn } from "./sortable-columns";
+import styles from "./score-editor.css";
+import {
+  formatScore,
+  parseScoreInput,
+  scoreTypeOf,
+  type ScoreType,
+} from "../models/score-entry";
+
+type Comparator = (a: number | undefined, b: number | undefined) => number;
+
+function compareScores(a: number | undefined, b: number | undefined) {
+  return (a ?? -1) < (b ?? -1) ? 1 : -1;
+}
+
+function SortableColumnHeader(props: {
+  name: string;
+  onSort(comparator: Comparator): void;
+}) {
+  return (
+    <Group gap={4} wrap="nowrap" justify="space-between">
+      <span className={styles.songName} title={props.name}>
+        {props.name}
+      </span>
+      <Menu position="bottom-end">
+        <Menu.Target>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="xs"
+            className={styles.sortButton}
+            aria-label={`Sort by ${props.name}`}
+          >
+            <IconCaretDown size={14} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item
+            leftSection={<IconSortAscending size={16} />}
+            onClick={() => props.onSort((a, b) => compareScores(a, b))}
+          >
+            Sort Asc
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<IconSortDescending size={16} />}
+            onClick={() => props.onSort((a, b) => compareScores(b, a))}
+          >
+            Sort Desc
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    </Group>
+  );
+}
+
+/**
+ * The cell `step` places from `from` in entry order: down a chart's column,
+ * then on to the top of the next chart's, which is the order scores come in
+ * as each player finishes a song. Null past either end of the grid.
+ */
+function cellAfter(from: HTMLInputElement, step: 1 | -1) {
+  const table = from.closest("table");
+  if (!table) return null;
+  const rows = Number(table.dataset.rows);
+  const cols = Number(table.dataset.cols);
+  const idx = Number(from.dataset.col) * rows + Number(from.dataset.row) + step;
+  if (idx < 0 || idx >= rows * cols) return null;
+  return table.querySelector<HTMLInputElement>(
+    `input[data-row="${idx % rows}"][data-col="${Math.floor(idx / rows)}"]`,
+  );
+}
+
+function EditableScoreCell(props: {
+  value: string | undefined;
+  /** display position, for keyboard navigation between cells */
+  row: number;
+  col: number;
+  inputMode: "numeric" | "decimal";
+  onConfirm(value: string): void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  // a click focuses the cell and then places the caret on mouseup, which
+  // would undo the select-all from focusing; skip that one mouseup
+  const keepSelection = useRef(false);
+
+  function confirm() {
+    if (draft !== null) {
+      props.onConfirm(draft);
+      setDraft(null);
+    }
+  }
+
+  return (
+    <TextInput
+      variant="unstyled"
+      size="xs"
+      classNames={{
+        root: styles.scoreRoot,
+        wrapper: styles.scoreWrapper,
+        input: styles.scoreInput,
+      }}
+      data-row={props.row}
+      data-col={props.col}
+      // the dialog closes on Escape from a window listener that runs before
+      // anything here can stop it, unless the key comes from an element marked
+      // like this; marked only mid-edit, so Escape from a saved cell still
+      // closes the dialog
+      data-mantine-stop-propagation={draft !== null ? "true" : undefined}
+      value={draft ?? props.value ?? ""}
+      inputMode={props.inputMode}
+      onChange={(e) => setDraft(e.currentTarget.value)}
+      // the whole score is selected on the way in, so typing replaces it
+      // rather than adding digits to it
+      onFocus={(e) => {
+        e.currentTarget.select();
+        keepSelection.current = true;
+      }}
+      onMouseUp={(e) => {
+        if (keepSelection.current) {
+          e.preventDefault();
+          keepSelection.current = false;
+        }
+      }}
+      // moving to another cell blurs this one, which saves it
+      onBlur={confirm}
+      onKeyDown={(e) => {
+        keepSelection.current = false;
+        const input = e.currentTarget;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const next = cellAfter(input, e.shiftKey ? -1 : 1);
+          if (next) {
+            next.focus();
+          } else {
+            // the last cell (or first, going back) saves and stays put
+            confirm();
+            requestAnimationFrame(() => input.select());
+          }
+        } else if (e.key === "Tab") {
+          // past either end, Tab leaves the table as it normally would
+          const next = cellAfter(input, e.shiftKey ? -1 : 1);
+          if (next) {
+            e.preventDefault();
+            next.focus();
+          }
+        } else if (e.key === "Escape" && draft !== null) {
+          // cancels the edit, rather than closing the dialog around it
+          e.preventDefault();
+          setDraft(null);
+          requestAnimationFrame(() => input.select());
+        }
+      }}
+    />
+  );
+}
+
+/** one chart's column of scores */
+interface ScoreColumn {
+  chartId: string;
+  songName: string;
+  scoreType: ScoreType;
+}
 
 export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
   const drawingId = useDrawing((d) => d.compoundId);
@@ -29,10 +187,15 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
 
   const players = meta.players;
 
-  function updateScore(playerIdx: number, chartId: string, rawInput: string) {
+  function updateScore(
+    playerIdx: number,
+    { chartId, scoreType }: ScoreColumn,
+    rawInput: string,
+  ) {
     const playerId = players[playerIdx].id;
-    const score = Number.parseInt(rawInput, 10);
-    if (!Number.isSafeInteger(score)) {
+    const score = parseScoreInput(rawInput, scoreType);
+    // null can't be read as a score, so what's there stays; undefined clears it
+    if (score === null || score === getPlayerScore(playerIdx, chartId)) {
       return;
     }
     dispatch(
@@ -43,12 +206,7 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
     );
   }
 
-  function playerCellRenderer(displayIdx: number) {
-    const playerIdx = playerOrderMap[displayIdx];
-    return <Cell>{inferShortname(players[playerIdx].name)}</Cell>;
-  }
-  function getPlayerScore(displayIdx: number, chartId: string) {
-    const playerIdx = playerOrderMap[displayIdx];
+  function getPlayerScore(playerIdx: number, chartId: string) {
     const playerId = players[playerIdx].id;
     // a player added after scores were first entered has no bucket yet
     const scoreNum = meta.scoresByEntrant?.[playerId]?.[chartId];
@@ -57,58 +215,77 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
     }
   }
 
-  function playerScoreRenderer(displayIdx: number, chartId: string) {
-    const playerIdx = playerOrderMap[displayIdx];
-    const score = getPlayerScore(displayIdx, chartId)?.toLocaleString();
-    return (
-      <EditableCell2
-        style={{ textAlign: "right" }}
-        value={score}
-        onConfirm={(value) => updateScore(playerIdx, chartId, value)}
-      />
-    );
+  function displayScore(
+    playerIdx: number,
+    { chartId, scoreType }: ScoreColumn,
+  ) {
+    const score = getPlayerScore(playerIdx, chartId);
+    return score === undefined ? undefined : formatScore(score, scoreType);
   }
 
-  const chartCols = charts.map<ReactElement<ColumnProps>>(({ id, chart }) => {
+  function sortPlayers(chartId: string, comparator: Comparator) {
+    setPlayerOrderMap((prev) => {
+      const next = prev.slice();
+      next.sort((aIdx, bIdx) => {
+        const aScore = getPlayerScore(aIdx, chartId);
+        const bScore = getPlayerScore(bIdx, chartId);
+        return comparator(aScore, bScore);
+      });
+      return next;
+    });
+  }
+
+  const chartColumns = charts.map<ScoreColumn>(({ id, chart }) => {
     const songName = chart.nameTranslation || chart.name;
-    const sortableColumn = new ScoreSortableColumn(songName, id);
-    return sortableColumn.getColumn(
-      (rowIdx) => playerScoreRenderer(rowIdx, id),
-      (chartId, comparator) => {
-        setPlayerOrderMap((prev) => {
-          const next = prev.slice();
-          next.sort((aIdx, bIdx) => {
-            const aScore = getPlayerScore(aIdx, chartId);
-            const bScore = getPlayerScore(bIdx, chartId);
-            return comparator(aScore, bScore);
-          });
-          return next;
-        });
-      },
-    );
+    return { chartId: id, songName, scoreType: scoreTypeOf(chart) };
   });
 
-  chartCols.unshift(
-    <Column key="players" name="Player" cellRenderer={playerCellRenderer} />,
-  );
-
   return (
-    <HotkeysProvider>
-      <Table2
-        numRows={players.length}
-        enableFocusedCell
-        defaultColumnWidth={80}
-        cellRendererDependencies={[
-          playerOrderMap,
-          players,
-          charts,
-          bans,
-          pocketPicks,
-          meta.scoresByEntrant,
-        ]}
-      >
-        {chartCols}
-      </Table2>
-    </HotkeysProvider>
+    <Table
+      withTableBorder
+      withColumnBorders
+      verticalSpacing={4}
+      horizontalSpacing="xs"
+      className={styles.grid}
+      data-rows={playerOrderMap.length}
+      data-cols={chartColumns.length}
+    >
+      <Table.Thead>
+        <Table.Tr>
+          <Table.Th>Player</Table.Th>
+          {chartColumns.map((col) => (
+            <Table.Th key={col.chartId} miw={110}>
+              <SortableColumnHeader
+                name={col.songName}
+                onSort={(comparator) => sortPlayers(col.chartId, comparator)}
+              />
+            </Table.Th>
+          ))}
+        </Table.Tr>
+      </Table.Thead>
+      <Table.Tbody>
+        {playerOrderMap.map((playerIdx, rowIdx) => (
+          <Table.Tr key={players[playerIdx].id}>
+            <Table.Td className={styles.player}>
+              {inferShortname(players[playerIdx].name)}
+            </Table.Td>
+            {chartColumns.map((col, colIdx) => (
+              <Table.Td key={col.chartId} className={styles.cell}>
+                <EditableScoreCell
+                  row={rowIdx}
+                  col={colIdx}
+                  // phones only offer a decimal point when asked for one
+                  inputMode={
+                    col.scoreType === "percentage" ? "decimal" : "numeric"
+                  }
+                  value={displayScore(playerIdx, col)}
+                  onConfirm={(value) => updateScore(playerIdx, col, value)}
+                />
+              </Table.Td>
+            ))}
+          </Table.Tr>
+        ))}
+      </Table.Tbody>
+    </Table>
   );
 }

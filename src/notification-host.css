@@ -1,0 +1,5 @@
+/* below the header, so its buttons stay in reach and Safari's status bar keeps
+   the header's color rather than the toast's */
+.host.host[data-position="top-center"] {
+  top: calc(var(--header-height) + var(--mantine-spacing-xs));
+}

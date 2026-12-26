@@ -1,20 +1,20 @@
-import { Button, Card, Classes, Spinner, Text } from "@blueprintjs/core";
-import { Refresh } from "@blueprintjs/icons";
+import { ActionIcon, Card, Loader, Text } from "@mantine/core";
+import { IconRefresh } from "@tabler/icons-react";
 import { useIntl } from "../hooks/useIntl";
-import { associatedMatchIds, PickedMatch } from "../matches";
+import { associatedMatchIds, LoadingCard, PickedMatch } from "../matches";
 import { useAppState } from "../state/store";
-import { PiuTourneyHeader } from "./components";
+import { BlameThePadsHeader } from "./components";
 import {
   parsePointsPerPlace,
   PiuMatch,
   usePiuMatches,
-  usePiuTourney,
-  usePiuTourneyId,
+  useBlameThePadsTourney,
+  useBlameThePadsTourneyId,
 } from ".";
 import type { TourneyType } from "./database.types";
 
 /**
- * A tourney-maker round holds every entrant of a gauntlet, or the two sides of
+ * A Blame the Pads round holds every entrant of a gauntlet, or the two sides of
  * a bracket match. Gauntlet-format tournaments only ever produce the former;
  * elsewhere we go by headcount, so an oversized round still scores sanely.
  */
@@ -48,7 +48,7 @@ function matchTitle(match: PiuMatch) {
     .join(" - ");
 }
 
-/** unordered entrants sort last, then by insertion order, as tourney-maker does */
+/** unordered entrants sort last, then by insertion order, as Blame the Pads does */
 function entrantOrder(entrant: PiuMatch["player_rounds"][number]) {
   return entrant.sort_order ?? Number.MAX_SAFE_INTEGER;
 }
@@ -58,7 +58,7 @@ function matchPlayers(match: PiuMatch) {
     .sort((a, b) => entrantOrder(a) - entrantOrder(b) || a.id - b.id)
     .map((entrant) => ({
       id: String(entrant.player_tourney_id),
-      // tourney-maker names carry no sponsor prefix, so no inferShortname here
+      // Blame the Pads names carry no sponsor prefix, so no inferShortname here
       name: entrant.player_tourneys?.player_name ?? "",
     }));
 }
@@ -67,19 +67,23 @@ export function PiuMatchPicker(props: {
   onPickMatch?(match: PickedMatch): void;
 }) {
   const { t } = useIntl();
-  const tourneyId = usePiuTourneyId();
-  const [tourney] = usePiuTourney(tourneyId);
+  const tourneyId = useBlameThePadsTourneyId();
+  const [tourney] = useBlameThePadsTourney(tourneyId);
   const [resp, refetch] = usePiuMatches(tourneyId);
   const existingMatches = useAppState(associatedMatchIds);
 
   const reloadButton = (
-    <Button
-      icon={resp.fetching ? <Spinner size={20} /> : <Refresh size={20} />}
+    <ActionIcon
+      variant="default"
+      size={36}
+      aria-label="Refresh"
       onClick={refetch}
-    />
+    >
+      {resp.fetching ? <Loader size={20} /> : <IconRefresh size={20} />}
+    </ActionIcon>
   );
 
-  const header = <PiuTourneyHeader rightElement={reloadButton} />;
+  const header = <BlameThePadsHeader rightElement={reloadButton} />;
 
   if (resp.error) {
     return (
@@ -93,9 +97,7 @@ export function PiuMatchPicker(props: {
       <div>
         {header}
         {[0, 1, 2].map((i) => (
-          <Card key={i}>
-            <p className={Classes.SKELETON}>loading content for a match</p>
-          </Card>
+          <LoadingCard key={i}>loading content for a match</LoadingCard>
         ))}
       </div>
     );
@@ -111,12 +113,12 @@ export function PiuMatchPicker(props: {
         {header}{" "}
         {resp.data.length
           ? t(
-              "piuTourney.noSeededMatches",
+              "blameThePads.noSeededMatches",
               undefined,
               "no unfinished matches have entrants yet",
             )
           : t(
-              "piuTourney.noMatches",
+              "blameThePads.noMatches",
               undefined,
               "no unfinished matches found in this tournament",
             )}
@@ -137,9 +139,13 @@ export function PiuMatchPicker(props: {
     return (
       <Card
         key={match.id}
-        interactive={!matchUsed}
-        style={{ opacity: matchUsed ? 0.5 : undefined }}
-        compact
+        withBorder
+        my="xs"
+        padding="sm"
+        style={{
+          opacity: matchUsed ? 0.5 : undefined,
+          cursor: matchUsed ? undefined : "pointer",
+        }}
         onClick={
           matchUsed
             ? undefined
@@ -159,7 +165,7 @@ export function PiuMatchPicker(props: {
                 })
         }
       >
-        <Text tagName="p">
+        <Text component="p" my={0}>
           <strong>{title}</strong>
           {" - "}
           {players
@@ -174,14 +180,14 @@ export function PiuMatchPicker(props: {
     <div>
       {header}
       {!!headToHead.length && !!gauntlets.length && (
-        <Text tagName="h4">
-          {t("piuTourney.headToHead", undefined, "Head to head")}
+        <Text component="h4">
+          {t("blameThePads.headToHead", undefined, "Head to head")}
         </Text>
       )}
       {headToHead.map(renderMatch)}
       {!!headToHead.length && !!gauntlets.length && (
-        <Text tagName="h4">
-          {t("piuTourney.gauntlet", undefined, "Gauntlet")}
+        <Text component="h4">
+          {t("blameThePads.gauntlet", undefined, "Gauntlet")}
         </Text>
       )}
       {gauntlets.map(renderMatch)}

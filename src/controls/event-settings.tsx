@@ -1,11 +1,11 @@
-import { Callout, Checkbox, FormGroup } from "@blueprintjs/core";
+import { Alert, Checkbox, Input } from "@mantine/core";
 import { useIntl } from "../hooks/useIntl";
 import { drawingSelectors, selectChartUsage } from "../state/drawings.slice";
 import { useEventSettings, useUpdateEventSettings } from "../state/hooks";
 import { useAppState } from "../state/store";
 import { isGauntletScored } from "../models/Drawing";
 import { DEFAULT_PAYOUT_SCHEME } from "../models/payout-scheme";
-import { piuTourneyEnabled } from "../piu-tourney/config";
+import { blameThePadsEnabled } from "../blame-the-pads/config";
 import { PayoutSchemeInput } from "./payout-scheme-input";
 import styles from "./controls.css";
 
@@ -38,12 +38,9 @@ export function EventSettings() {
 
   return (
     <div className={styles.eventSettings}>
-      <h2>{t("controls.eventSettings")}</h2>
-      <p className={styles.eventSettingsHint}>
-        {t("controls.eventSettingsHint")}
-      </p>
       <Checkbox
         id="preventChartReuse"
+        my={4}
         checked={settings.preventChartReuse}
         onChange={(e) =>
           updateSettings({ preventChartReuse: !!e.currentTarget.checked })
@@ -51,12 +48,13 @@ export function EventSettings() {
         label={t("controls.preventChartReuse")}
       />
       {settings.preventChartReuse && (
-        <Callout compact intent="primary" icon={null}>
+        <Alert color="blue" p="xs" className={styles.usedCount}>
           {t("controls.chartsUsedSoFar", { count: usedChartCount })}
-        </Callout>
+        </Alert>
       )}
       <Checkbox
         id="showMaxScore"
+        my={4}
         checked={settings.showMaxScore}
         onChange={(e) =>
           updateSettings({ showMaxScore: !!e.currentTarget.checked })
@@ -65,6 +63,7 @@ export function EventSettings() {
       />
       <Checkbox
         id="showPlayerAndRoundLabels"
+        my={4}
         checked={settings.showPlayerAndRoundLabels}
         onChange={(e) =>
           updateSettings({
@@ -73,17 +72,18 @@ export function EventSettings() {
         }
         label={t("controls.playerLabels")}
       />
-      <FormGroup
+      <Input.Wrapper
+        mt="md"
         label={t("controls.gauntletPayout")}
-        helperText={
+        description={
           <>
-            <div>{t("controls.gauntletPayoutHint")}</div>
-            {/* a tourney maker round brings its own payout, so saying so here
+            {t("controls.gauntletPayoutHint")}
+            {/* a Blame the Pads round brings its own payout, so saying so here
                 saves an organizer wondering why theirs didn't take */}
-            {piuTourneyEnabled && (
-              <div className={styles.settingNote}>
-                {t("controls.gauntletPayoutPiuNote")}
-              </div>
+            {blameThePadsEnabled && (
+              <span className={styles.settingNote}>
+                {t("controls.gauntletPayoutBlameThePadsNote")}
+              </span>
             )}
           </>
         }
@@ -95,7 +95,7 @@ export function EventSettings() {
           onCommit={(gauntletPayout) => updateSettings({ gauntletPayout })}
           playerCount={largestHeat > 2 ? largestHeat : undefined}
         />
-      </FormGroup>
+      </Input.Wrapper>
     </div>
   );
 }

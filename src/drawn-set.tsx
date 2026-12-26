@@ -34,15 +34,8 @@ function ChartFromContext({ chartId }: { chartId: string }) {
   if (!chart) {
     return null;
   }
-  /*
-   * A hidden veto has to leave the tree rather than be styled out of sight.
-   * Every card sits in a popover target wrapper of its own, and that wrapper is
-   * a `flex: 1 0 0` child of the chart list. Hiding just the card leaves the
-   * wrapper behind as an empty flex item that still claims its share of the
-   * row: a hole in the layout, and narrower cards on whichever rows hold one.
-   * A merged multi-set draw shows it worst, since every sub-draw's cards share
-   * one wrapping list and re-ordering piles the bans up at the end of it.
-   */
+  // Left out rather than styled out of sight, so that it can't go on claiming a
+  // share of its row and leave a hole among the cards still showing.
   if (hideVetos && veto) {
     return null;
   }
@@ -60,7 +53,7 @@ function ChartFromContext({ chartId }: { chartId: string }) {
 }
 
 function TournamentModeSpacer() {
-  return <div style={{ height: "15px" }} />;
+  return <div className={styles.actionsRow} />;
 }
 
 const DrawnSet = memo(function DrawnSet() {

@@ -39,7 +39,7 @@ export const customDataCache = atom<Record<string, GameData>>({});
 
 /**
  * Whether the "create custom data" dialog is open. Global so it can be opened
- * from anywhere — the hamburger menu, the game-data picker's "Create custom
+ * from anywhere — the config list, the game-data picker's "Create custom
  * data…" item, or a folder drop.
  */
 export const customDataDialogOpen = atom(false);
