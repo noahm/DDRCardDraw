@@ -11,8 +11,12 @@ import { inferShortname } from "../controls/player-names";
 import { useDispatch } from "react-redux";
 import { drawingsSlice } from "../state/drawings.slice";
 import styles from "./score-editor.css";
-import { formatScore, parseScoreInput } from "../models/score-entry";
-import { useEventSettings } from "../state/hooks";
+import {
+  formatScore,
+  parseScoreInput,
+  scoreTypeOf,
+  type ScoreType,
+} from "../models/score-entry";
 
 type Comparator = (a: number | undefined, b: number | undefined) => number;
 
@@ -161,6 +165,13 @@ function EditableScoreCell(props: {
   );
 }
 
+/** one chart's column of scores */
+interface ScoreColumn {
+  chartId: string;
+  songName: string;
+  scoreType: ScoreType;
+}
+
 export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
   const drawingId = useDrawing((d) => d.compoundId);
   const bans = useDrawing((d) => d.bans);
@@ -175,11 +186,14 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
   );
 
   const players = meta.players;
-  const scoreEntryType = useEventSettings((s) => s.scoreEntryType);
 
-  function updateScore(playerIdx: number, chartId: string, rawInput: string) {
+  function updateScore(
+    playerIdx: number,
+    { chartId, scoreType }: ScoreColumn,
+    rawInput: string,
+  ) {
     const playerId = players[playerIdx].id;
-    const score = parseScoreInput(rawInput, scoreEntryType);
+    const score = parseScoreInput(rawInput, scoreType);
     // null can't be read as a score, so what's there stays; undefined clears it
     if (score === null || score === getPlayerScore(playerIdx, chartId)) {
       return;
@@ -201,9 +215,12 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
     }
   }
 
-  function displayScore(playerIdx: number, chartId: string) {
+  function displayScore(
+    playerIdx: number,
+    { chartId, scoreType }: ScoreColumn,
+  ) {
     const score = getPlayerScore(playerIdx, chartId);
-    return score === undefined ? undefined : formatScore(score, scoreEntryType);
+    return score === undefined ? undefined : formatScore(score, scoreType);
   }
 
   function sortPlayers(chartId: string, comparator: Comparator) {
@@ -218,9 +235,9 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
     });
   }
 
-  const chartColumns = charts.map(({ id, chart }) => {
+  const chartColumns = charts.map<ScoreColumn>(({ id, chart }) => {
     const songName = chart.nameTranslation || chart.name;
-    return { chartId: id, songName };
+    return { chartId: id, songName, scoreType: scoreTypeOf(chart) };
   });
 
   return (
@@ -259,12 +276,10 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
                   col={colIdx}
                   // phones only offer a decimal point when asked for one
                   inputMode={
-                    scoreEntryType === "percentage" ? "decimal" : "numeric"
+                    col.scoreType === "percentage" ? "decimal" : "numeric"
                   }
-                  value={displayScore(playerIdx, col.chartId)}
-                  onConfirm={(value) =>
-                    updateScore(playerIdx, col.chartId, value)
-                  }
+                  value={displayScore(playerIdx, col)}
+                  onConfirm={(value) => updateScore(playerIdx, col, value)}
                 />
               </Table.Td>
             ))}

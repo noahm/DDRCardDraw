@@ -8,7 +8,7 @@ import {
   type ChartResult,
 } from "../models/gauntlet-standings";
 import { ordinalPlace } from "../models/payout-scheme";
-import { formatScore } from "../models/score-entry";
+import { formatScore, scoreTypeOf } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
 import { useAppState } from "../state/store";
 import { getJacketUrl } from "../utils/jackets";
@@ -122,8 +122,8 @@ export function CabStandings() {
             <td className={styles.player} data-field="player">
               <span className={styles.playerName}>{row.name}</span>
             </td>
-            {columns.map(({ id }) => (
-              <ResultCell key={id} result={row.results[id]} />
+            {columns.map(({ id, chart }) => (
+              <ResultCell key={id} chart={chart} result={row.results[id]} />
             ))}
             <td className={styles.total} data-field="total">
               {row.totalPoints}
@@ -161,8 +161,13 @@ function SongHeading({ chart }: { chart: EligibleChart }) {
   );
 }
 
-function ResultCell({ result }: { result: ChartResult | undefined }) {
-  const scoreEntryType = useEventSettings((s) => s.scoreEntryType);
+function ResultCell({
+  chart,
+  result,
+}: {
+  chart: EligibleChart;
+  result: ChartResult | undefined;
+}) {
   if (!result) {
     // this player hasn't been scored on a song others already have
     return (
@@ -174,7 +179,7 @@ function ResultCell({ result }: { result: ChartResult | undefined }) {
   return (
     <td data-field="result">
       <span className={styles.score} data-field="score">
-        {formatScore(result.score, scoreEntryType)}
+        {formatScore(result.score, scoreTypeOf(chart))}
       </span>
       {/* where a player came on this song and what that paid, on one line:
           the pair is what makes a total add up on screen */}

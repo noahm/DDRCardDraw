@@ -1,20 +1,28 @@
+import type { EligibleChart } from "./Drawing";
+
 /**
- * How scores are typed into the score editor, and so how they're stored and
- * shown everywhere else. Either way a score is kept as a whole number:
+ * How a chart's scores are typed, stored and shown. Which one applies is a
+ * matter of what game the chart is from. Either way a score is kept as a whole
+ * number:
  *
- * - `smx`: the score itself, shown with digit grouping (987,650).
+ * - `points`: the score itself, shown with digit grouping (987,650).
  * - `percentage`: hundredths of a percent, so 9876 is 98.76%. Typing the
- *   digits alone implies the two decimal places, the same way an SMX score is
- *   typed without its commas. Digits up to 100 are whole percents instead, so
- *   that a perfect score can be typed as 100.
+ *   digits alone implies the two decimal places, the same way a points score
+ *   is typed without its commas. Digits up to 100 are whole percents instead,
+ *   so that a perfect score can be typed as 100.
  */
-export const SCORE_ENTRY_TYPES = ["smx", "percentage"] as const;
-export type ScoreEntryType = (typeof SCORE_ENTRY_TYPES)[number];
-export const DEFAULT_SCORE_ENTRY_TYPE: ScoreEntryType = "smx";
+export type ScoreType = "points" | "percentage";
+
+/** ITG is always scored in percentages, and nothing else is */
+export function scoreTypeOf(
+  chart: Pick<EligibleChart, "cardVariant">,
+): ScoreType {
+  return chart.cardVariant === "itg" ? "percentage" : "points";
+}
 
 /** a stored score as it should read on screen */
-export function formatScore(score: number, type?: ScoreEntryType) {
-  if ((type ?? DEFAULT_SCORE_ENTRY_TYPE) === "percentage") {
+export function formatScore(score: number, type: ScoreType) {
+  if (type === "percentage") {
     // always a dot, whatever the locale, so the text parses back unchanged
     return `${(score / 100).toFixed(2)}%`;
   }
@@ -28,12 +36,12 @@ export function formatScore(score: number, type?: ScoreEntryType) {
  */
 export function parseScoreInput(
   rawInput: string,
-  type?: ScoreEntryType,
+  type: ScoreType,
 ): number | undefined | null {
   if (!rawInput.trim()) {
     return undefined;
   }
-  if ((type ?? DEFAULT_SCORE_ENTRY_TYPE) === "percentage") {
+  if (type === "percentage") {
     return parsePercentage(rawInput);
   }
   // the cell shows scores with locale digit grouping, so drop separators
@@ -46,7 +54,7 @@ export function parseScoreInput(
 }
 
 function parsePercentage(rawInput: string) {
-  // like an SMX score, a percentage has no bounds and can be negative
+  // like a points score, a percentage has no bounds and can be negative
   const cleaned = rawInput.replace(/[^\d.-]/g, "");
   if (!/\d/.test(cleaned)) {
     return null;

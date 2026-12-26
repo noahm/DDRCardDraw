@@ -5,7 +5,7 @@ import {
   computeGauntletStandings,
   playableCharts,
 } from "../models/gauntlet-standings";
-import { formatScore } from "../models/score-entry";
+import { formatScore, scoreTypeOf } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
 import styles from "./standings-table.css";
 
@@ -22,7 +22,6 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
   const bans = useDrawing((d) => d.bans);
   const pocketPicks = useDrawing((d) => d.pocketPicks);
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
-  const scoreEntryType = useEventSettings((s) => s.scoreEntryType);
 
   const standings = computeGauntletStandings(
     meta,
@@ -65,14 +64,14 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
             <Table.Tr key={row.player.id}>
               <Table.Td className={styles.rank}>{row.place}</Table.Td>
               <Table.Td>{row.name}</Table.Td>
-              {playedCharts.map(({ id }) => {
+              {playedCharts.map(({ id, chart }) => {
                 const result = row.results[id];
                 return (
                   <Table.Td key={id} className={styles.numeric}>
                     {result ? (
                       <>
                         <span className={styles.score}>
-                          {formatScore(result.score, scoreEntryType)}
+                          {formatScore(result.score, scoreTypeOf(chart))}
                         </span>
                         <Badge
                           variant="light"

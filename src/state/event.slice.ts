@@ -2,7 +2,6 @@ import { PayloadAction, createSelector, createSlice } from "@reduxjs/toolkit";
 import { nanoid } from "nanoid";
 import { CompoundSetId } from "../models/Drawing";
 import { DEFAULT_PAYOUT_SCHEME } from "../models/payout-scheme";
-import type { ScoreEntryType } from "../models/score-entry";
 import { mergeDraws } from "./central";
 import { drawingsSlice } from "./drawings.slice";
 
@@ -36,11 +35,6 @@ export interface EventSettings {
    * and a round drawn from a bracket that carries its own table keeps that.
    */
   gauntletPayout: string;
-  /**
-   * How scores are typed into the score editor. Left unset in rooms that
-   * predate it, which reads as `DEFAULT_SCORE_ENTRY_TYPE` in `models/score-entry.ts`.
-   */
-  scoreEntryType?: ScoreEntryType;
 }
 
 export const defaultEventSettings: EventSettings = {
