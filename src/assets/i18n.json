@@ -150,6 +150,11 @@
       "vetosHide": "Hide vetos",
       "useWeightedDistributions": "Use Weighted Distributions",
       "playerLabels": "Show player & round labels on draws",
+      "scoreEntryType": "Score entry type",
+      "scoreEntryTypes": {
+        "smx": "SMX",
+        "percentage": "Percentage"
+      },
       "gauntletPayout": "Gauntlet payout",
       "gauntletPayoutHint": "Points each place earns on one chart, for draws of more than two players. Written in terms of n, the number of players, so one line covers a heat of any size. Each draw keeps the scheme it was taken under.",
       "gauntletPayoutBlameThePadsNote": "Rounds drawn from Blame the Pads ignore this and pay out the points set on the round there.",

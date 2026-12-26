@@ -11,6 +11,8 @@ import { inferShortname } from "../controls/player-names";
 import { useDispatch } from "react-redux";
 import { drawingsSlice } from "../state/drawings.slice";
 import styles from "./score-editor.css";
+import { formatScore, parseScoreInput } from "../models/score-entry";
+import { useEventSettings } from "../state/hooks";
 
 type Comparator = (a: number | undefined, b: number | undefined) => number;
 
@@ -80,6 +82,7 @@ function EditableScoreCell(props: {
   /** display position, for keyboard navigation between cells */
   row: number;
   col: number;
+  inputMode: "numeric" | "decimal";
   onConfirm(value: string): void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -111,7 +114,7 @@ function EditableScoreCell(props: {
       // closes the dialog
       data-mantine-stop-propagation={draft !== null ? "true" : undefined}
       value={draft ?? props.value ?? ""}
-      inputMode="numeric"
+      inputMode={props.inputMode}
       onChange={(e) => setDraft(e.currentTarget.value)}
       // the whole score is selected on the way in, so typing replaces it
       // rather than adding digits to it
@@ -172,11 +175,13 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
   );
 
   const players = meta.players;
+  const scoreEntryType = useEventSettings((s) => s.scoreEntryType);
 
   function updateScore(playerIdx: number, chartId: string, rawInput: string) {
     const playerId = players[playerIdx].id;
-    const score = Number.parseInt(rawInput.replace(/[^\d-]/g, ""), 10);
-    if (!Number.isSafeInteger(score)) {
+    const score = parseScoreInput(rawInput, scoreEntryType);
+    // null can't be read as a score, so what's there stays; undefined clears it
+    if (score === null || score === getPlayerScore(playerIdx, chartId)) {
       return;
     }
     dispatch(
@@ -194,6 +199,11 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
     if (typeof scoreNum === "number") {
       return scoreNum;
     }
+  }
+
+  function displayScore(playerIdx: number, chartId: string) {
+    const score = getPlayerScore(playerIdx, chartId);
+    return score === undefined ? undefined : formatScore(score, scoreEntryType);
   }
 
   function sortPlayers(chartId: string, comparator: Comparator) {
@@ -247,10 +257,11 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
                 <EditableScoreCell
                   row={rowIdx}
                   col={colIdx}
-                  value={getPlayerScore(
-                    playerIdx,
-                    col.chartId,
-                  )?.toLocaleString()}
+                  // phones only offer a decimal point when asked for one
+                  inputMode={
+                    scoreEntryType === "percentage" ? "decimal" : "numeric"
+                  }
+                  value={displayScore(playerIdx, col.chartId)}
                   onConfirm={(value) =>
                     updateScore(playerIdx, col.chartId, value)
                   }
