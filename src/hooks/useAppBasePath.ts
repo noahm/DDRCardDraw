@@ -1,4 +1,4 @@
-import { generatePath, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 /**
  * Root path of the event (or classic mode) currently on screen, for building
@@ -6,5 +6,12 @@ import { generatePath, useParams } from "react-router-dom";
  */
 export function useAppBasePath() {
   const { roomName } = useParams<"roomName">();
-  return roomName ? generatePath("/e/:roomName", { roomName }) : "/classic";
+  const { pathname } = useLocation();
+  if (!roomName) {
+    return "/classic";
+  }
+  // The name as it's spelled in the address, straight after the first segment
+  // of every route that has one. The param is decoded, so a path built from it
+  // wouldn't match the current one for names that need encoding.
+  return `/e/${pathname.split("/")[2]}`;
 }

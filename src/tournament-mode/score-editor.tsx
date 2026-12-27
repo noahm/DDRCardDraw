@@ -5,7 +5,7 @@ import {
   IconCaretDown,
 } from "@tabler/icons-react";
 import { useDrawing } from "../drawing-context";
-import { type Drawing, scoreableCharts } from "../models/Drawing";
+import { type Drawing, type Player, scoreableCharts } from "../models/Drawing";
 import { useRef, useState } from "react";
 import { inferShortname } from "../controls/player-names";
 import { useDispatch } from "react-redux";
@@ -181,21 +181,24 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
   // card — scores on them key off the placeholder that was drawn
   const charts = scoreableCharts(drawnCards, { bans, pocketPicks });
   const dispatch = useDispatch();
-  const [playerOrderMap, setPlayerOrderMap] = useState(
-    meta.players.map((_, idx) => idx),
-  );
-
-  const players = meta.players;
+  // Player ids as last sorted, or empty for the order of the draw. By id, since
+  // anyone in the room can add or remove players while this is open.
+  const [sortedIds, setSortedIds] = useState<string[]>([]);
+  const rank = (player: Player) => {
+    const idx = sortedIds.indexOf(player.id);
+    // players added since the last sort go at the end
+    return idx < 0 ? sortedIds.length : idx;
+  };
+  const players = meta.players.slice().sort((a, b) => rank(a) - rank(b));
 
   function updateScore(
-    playerIdx: number,
+    playerId: string,
     { chartId, scoreType }: ScoreColumn,
     rawInput: string,
   ) {
-    const playerId = players[playerIdx].id;
     const score = parseScoreInput(rawInput, scoreType);
     // null can't be read as a score, so what's there stays; undefined clears it
-    if (score === null || score === getPlayerScore(playerIdx, chartId)) {
+    if (score === null || score === getPlayerScore(playerId, chartId)) {
       return;
     }
     dispatch(
@@ -206,8 +209,7 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
     );
   }
 
-  function getPlayerScore(playerIdx: number, chartId: string) {
-    const playerId = players[playerIdx].id;
+  function getPlayerScore(playerId: string, chartId: string) {
     // a player added after scores were first entered has no bucket yet
     const scoreNum = meta.scoresByEntrant?.[playerId]?.[chartId];
     if (typeof scoreNum === "number") {
@@ -215,24 +217,19 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
     }
   }
 
-  function displayScore(
-    playerIdx: number,
-    { chartId, scoreType }: ScoreColumn,
-  ) {
-    const score = getPlayerScore(playerIdx, chartId);
+  function displayScore(playerId: string, { chartId, scoreType }: ScoreColumn) {
+    const score = getPlayerScore(playerId, chartId);
     return score === undefined ? undefined : formatScore(score, scoreType);
   }
 
   function sortPlayers(chartId: string, comparator: Comparator) {
-    setPlayerOrderMap((prev) => {
-      const next = prev.slice();
-      next.sort((aIdx, bIdx) => {
-        const aScore = getPlayerScore(aIdx, chartId);
-        const bScore = getPlayerScore(bIdx, chartId);
-        return comparator(aScore, bScore);
-      });
-      return next;
-    });
+    setSortedIds(
+      players
+        .map((player) => player.id)
+        .sort((a, b) =>
+          comparator(getPlayerScore(a, chartId), getPlayerScore(b, chartId)),
+        ),
+    );
   }
 
   const chartColumns = charts.map<ScoreColumn>(({ id, chart }) => {
@@ -247,7 +244,7 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
       verticalSpacing={4}
       horizontalSpacing="xs"
       className={styles.grid}
-      data-rows={playerOrderMap.length}
+      data-rows={players.length}
       data-cols={chartColumns.length}
     >
       <Table.Thead>
@@ -264,10 +261,10 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
-        {playerOrderMap.map((playerIdx, rowIdx) => (
-          <Table.Tr key={players[playerIdx].id}>
+        {players.map((player, rowIdx) => (
+          <Table.Tr key={player.id}>
             <Table.Td className={styles.player}>
-              {inferShortname(players[playerIdx].name)}
+              {inferShortname(player.name)}
             </Table.Td>
             {chartColumns.map((col, colIdx) => (
               <Table.Td key={col.chartId} className={styles.cell}>
@@ -278,8 +275,8 @@ export default function ScoreEditor({ meta }: { meta: Drawing["meta"] }) {
                   inputMode={
                     col.scoreType === "percentage" ? "decimal" : "numeric"
                   }
-                  value={displayScore(playerIdx, col)}
-                  onConfirm={(value) => updateScore(playerIdx, col, value)}
+                  value={displayScore(player.id, col)}
+                  onConfirm={(value) => updateScore(player.id, col, value)}
                 />
               </Table.Td>
             ))}

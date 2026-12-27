@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, ScrollArea, TextInput } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { chartIsValid, getDrawnChart, songIsValid } from "../card-draw";
@@ -96,6 +96,12 @@ export function SongSearch(props: Props) {
     return start - direction;
   }
 
+  // keep the highlighted row in view as the keyboard moves through the list
+  const selectedRow = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    selectedRow.current?.scrollIntoView({ block: "nearest" });
+  }, [effectiveIndex, searchTerm]);
+
   return (
     <Modal
       opened={isOpen}
@@ -119,6 +125,12 @@ export function SongSearch(props: Props) {
           setActiveIndex(0);
         }}
         onKeyDown={(e) => {
+          // keys belong to the IME while it's converting text, enter most of
+          // all. Safari reports the enter that ends a conversion as no longer
+          // composing, but still with the key code reserved for IME input.
+          if (e.nativeEvent.isComposing || e.keyCode === 229) {
+            return;
+          }
           switch (e.key) {
             case "ArrowDown":
               e.preventDefault();
@@ -157,6 +169,7 @@ export function SongSearch(props: Props) {
             }`}
             data={data}
             selected={idx === effectiveIndex}
+            ref={idx === effectiveIndex ? selectedRow : undefined}
             handleClick={(e) => {
               e.stopPropagation();
               selectItem(data);

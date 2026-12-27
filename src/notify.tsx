@@ -43,10 +43,30 @@ function toNotification({ intent, ...rest }: NotifyOptions): NotificationData {
   };
 }
 
+/**
+ * Mantine ignores a notification whose id is already on screen, and updating
+ * one in place doesn't restart its auto close. Ours stand for a kind of notice
+ * ("the connection", "the last copy") whose latest news should always win, so
+ * each showing gets a Mantine id of its own, kept here under ours.
+ */
+const shownIds = new Map<string, string>();
+let showings = 0;
+
 export const notify = {
-  /** show a notification; pass `id` to be able to update or hide it later */
+  /**
+   * show a notification; pass `id` to be able to update or hide it later. One
+   * already showing under that id is replaced.
+   */
   show(options: NotifyOptions) {
-    return notifications.show(toNotification(options));
+    const { id } = options;
+    if (!id) {
+      return notifications.show(toNotification(options));
+    }
+    notify.hide(id);
+    const shownId = `${id}:${++showings}`;
+    shownIds.set(id, shownId);
+    notifications.show({ ...toNotification(options), id: shownId });
+    return id;
   },
   /**
    * update a notification already on screen, in place. Handy for work that
@@ -54,14 +74,19 @@ export const notify = {
    * disappearing and popping back.
    */
   update(options: NotifyOptions & { id: string }) {
-    return notifications.update(toNotification(options));
+    return notifications.update({
+      ...toNotification(options),
+      id: shownIds.get(options.id) ?? options.id,
+    });
   },
   /** hide one notification by id */
   hide(id: string) {
-    notifications.hide(id);
+    notifications.hide(shownIds.get(id) ?? id);
+    shownIds.delete(id);
   },
   /** hide everything, on screen and queued */
   clean() {
     notifications.clean();
+    shownIds.clear();
   },
 };

@@ -44,6 +44,12 @@ export function parseScoreInput(
   if (type === "percentage") {
     return parsePercentage(rawInput);
   }
+  // Whole numbers only, so a decimal is a mistake, or a percentage typed on a
+  // chart that isn't marked as ITG (one drawn before they were, say). Dropping
+  // the point would rank 99.5, as 995, below 98.76, as 9876.
+  if (/[.,]\d{1,2}\D*$/.test(rawInput)) {
+    return null;
+  }
   // the cell shows scores with locale digit grouping, so drop separators
   const digits = rawInput.replace(/[^\d-]/g, "");
   if (!digits) {
@@ -55,7 +61,8 @@ export function parseScoreInput(
 
 function parsePercentage(rawInput: string) {
   // like a points score, a percentage has no bounds and can be negative
-  const cleaned = rawInput.replace(/[^\d.-]/g, "");
+  // and many phone keypads only offer a comma for the decimal point
+  const cleaned = rawInput.replace(/,/g, ".").replace(/[^\d.-]/g, "");
   if (!/\d/.test(cleaned)) {
     return null;
   }

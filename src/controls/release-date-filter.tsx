@@ -1,6 +1,5 @@
 import { DateInput } from "@mantine/dates";
 import parse from "date-fns/parse";
-import format from "date-fns/format";
 import { useIntl } from "../hooks/useIntl";
 import { useConfigState, useUpdateConfig } from "../state/hooks";
 
@@ -21,15 +20,15 @@ export default function ReleaseDateFilterControl(props: {
       label={t("controls.releaseHeader")}
       mb="md"
       valueFormat="YYYY-MM-DD"
-      value={cutoffDate || props.mostRecentRelease}
-      onChange={(newDate) => {
-        if (!newDate) {
-          updateState({ cutoffDate: "" });
-          return;
-        }
-        updateState({ cutoffDate: format(new Date(newDate), dateFormat) });
-      }}
-      placeholder={t("controls.releaseInputPlaceholder", { dateFormat })}
+      // empty means no cutoff. Standing in the latest release date for that
+      // would refill the field as soon as it's emptied to type a new date
+      value={cutoffDate || null}
+      defaultDate={props.mostRecentRelease}
+      clearable
+      // already a plain yyyy-MM-dd string. Going through a Date would read it
+      // as midnight UTC, which is the day before anywhere to the west
+      onChange={(newDate) => updateState({ cutoffDate: newDate || "" })}
+      placeholder="YYYY-MM-DD"
       maxDate={maxDate}
       minDate={minDate}
     />
