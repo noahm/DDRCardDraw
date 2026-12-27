@@ -1,10 +1,4 @@
-import {
-  Button,
-  NativeSelect,
-  NumberInput,
-  Stack,
-  Tooltip,
-} from "@mantine/core";
+import { Button, NativeSelect, Stack, Tooltip } from "@mantine/core";
 import {
   IconBinaryTree,
   IconStack2,
@@ -39,6 +33,7 @@ import {
   type PickerMode,
   type SongMode,
 } from "../obs-sources/standings-options";
+import { NumberField } from "../common-components/number-field";
 import { eventSlice } from "../state/event.slice";
 import { useAppState } from "../state/store";
 import { CAB_SOURCES_PARAM, routableCabSourcePath } from "./copy-obs-source";
@@ -98,7 +93,7 @@ export function CabObsSources() {
           next.set(CAB_SOURCES_PARAM, cabId || "");
           return next;
         },
-        { replace: true },
+        { replace: true, preventScrollReset: true },
       ),
     [setSearchParams],
   );
@@ -114,7 +109,7 @@ export function CabObsSources() {
         next.delete(CAB_SOURCES_PARAM);
         return next;
       },
-      { replace: true },
+      { replace: true, preventScrollReset: true },
     );
   }, [cab?.id, isOpen, setSearchParams, showCab]);
 
@@ -278,17 +273,15 @@ function PlayerSourceCard({ cabId }: { cabId: string }) {
         <>
           <IconUser size={16} />
           <span>{t("obsDashboard.sourcePlayer")}</span>
-          <NumberInput
+          <NumberField
             size="xs"
             value={player}
-            onChange={(value) => {
-              if (typeof value !== "number" || Number.isNaN(value)) return;
-              setPlayer(Math.min(Math.max(value, 1), MAX_PLAYERS));
-            }}
+            onChange={(value) =>
+              setPlayer(Math.min(Math.max(value, 1), MAX_PLAYERS))
+            }
             min={1}
             max={MAX_PLAYERS}
             clampBehavior="blur"
-            allowDecimal={false}
             w="4.5em"
             aria-label={t("obsDashboard.playerNumber")}
           />

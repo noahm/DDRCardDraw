@@ -5,8 +5,9 @@ import { useCallback, useMemo } from "react";
 import type { ConfigState } from "../state/config.slice";
 import { useConfigState, useGameData, useUpdateConfig } from "../state/hooks";
 import { useBufferedEdit } from "../hooks/useBufferedEdit";
+import { NumberField } from "../common-components/number-field";
 import { useIntl } from "../hooks/useIntl";
-import { Checkbox, NumberInput, Text } from "@mantine/core";
+import { Checkbox, Text } from "@mantine/core";
 import { getAvailableLevels } from "../game-data-utils";
 import { LevelRangeBucket, getBuckets } from "../card-draw";
 
@@ -129,23 +130,15 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
     });
   }
 
-  function handleBucketCountChange(next: number | string) {
-    const parsed = typeof next === "string" ? parseInt(next) : next;
-    if (isNaN(parsed)) {
-      return;
-    }
+  function handleBucketCountChange(next: number) {
     if (!bucketCount) {
       return;
     }
-    updateConfig({ probabilityBucketCount: parsed });
+    updateConfig({ probabilityBucketCount: next });
   }
 
-  function setWeight(groupIndex: number, value: number | string) {
-    const parsed = typeof value === "string" ? parseInt(value) : value;
-    setEdit((prev) => ({
-      ...prev,
-      [groupIndex]: Number.isInteger(parsed) ? parsed : undefined,
-    }));
+  function setWeight(groupIndex: number, value: number) {
+    setEdit((prev) => ({ ...prev, [groupIndex]: value }));
   }
 
   const totalWeight = groups.reduce<number>(
@@ -190,9 +183,8 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
         checked={!!bucketCount}
         onChange={toggleBucketCount}
       />
-      <NumberInput
+      <NumberField
         className={styles.narrow}
-        inputMode="numeric"
         disabled={!bucketCount}
         value={bucketCount || Math.floor(high - low + 1)}
         min={2}
@@ -208,17 +200,13 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
               : undefined,
           )}
         >
-          <NumberInput
-            inputMode="numeric"
+          <NumberField
             name={`weight-${printGroup(group, useGranularLevels ? gameData?.meta.granularTierResolution : undefined)}`}
-            value={weights[idx] || ""}
+            value={weights[idx] ?? 0}
             min={0}
-            // stepping a blank weight starts here; from the default of 0, which
-            // is shown as blank, it could never get anywhere
-            startValue={1}
+            emptyValue={0}
             onChange={(v) => setWeight(idx, v)}
             onBlur={flush}
-            placeholder="0"
           />
           {usesTiers && typeof group === "number"
             ? `T${zeroPad(group, 2)}`

@@ -20,6 +20,12 @@ export function scoreTypeOf(
   return chart.cardVariant === "itg" ? "percentage" : "points";
 }
 
+/** what `toLocaleString` puts between groups of digits, a comma in English */
+const groupSeparator =
+  new Intl.NumberFormat()
+    .formatToParts(1_000_000)
+    .find((part) => part.type === "group")?.value ?? "";
+
 /** a stored score as it should read on screen */
 export function formatScore(score: number, type: ScoreType) {
   if (type === "percentage") {
@@ -47,7 +53,9 @@ export function parseScoreInput(
   // Whole numbers only, so a decimal is a mistake, or a percentage typed on a
   // chart that isn't marked as ITG (one drawn before they were, say). Dropping
   // the point would rank 99.5, as 995, below 98.76, as 9876.
-  if (/[.,]\d{1,2}\D*$/.test(rawInput)) {
+  // The locale's own separator isn't one: it lands anywhere while editing the
+  // score shown, as when deleting the last digit of 987,650.
+  if (/[.,]\d{1,2}\D*$/.test(rawInput.replaceAll(groupSeparator, ""))) {
     return null;
   }
   // the cell shows scores with locale digit grouping, so drop separators

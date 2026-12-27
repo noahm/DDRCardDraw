@@ -134,14 +134,17 @@ export function SongSearch(props: Props) {
           switch (e.key) {
             case "ArrowDown":
               e.preventDefault();
-              setActiveIndex((prev) =>
-                Math.min(nextEnabledIndex(prev + 1, 1), items.length - 1),
+              setActiveIndex(
+                Math.min(
+                  nextEnabledIndex(effectiveIndex + 1, 1),
+                  items.length - 1,
+                ),
               );
               break;
             case "ArrowUp":
               e.preventDefault();
-              setActiveIndex((prev) =>
-                Math.max(nextEnabledIndex(prev - 1, -1), 0),
+              setActiveIndex(
+                Math.max(nextEnabledIndex(effectiveIndex - 1, -1), 0),
               );
               break;
             case "Enter":
