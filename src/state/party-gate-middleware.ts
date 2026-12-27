@@ -3,14 +3,18 @@ import {
   isPartyConnectionHealthy,
   reportBlockedAction,
 } from "../party/connection-status";
+import { isViewOnly } from "../party/access";
 import { receivePartyState } from "./central";
 
 /**
  * Drops locally-dispatched actions while the partykit websocket is down,
- * so local state can't silently drift from the shared room state.
+ * so local state can't silently drift from the shared room state. Drops them
+ * for observers too: the server would refuse them anyway, but only after they
+ * had flashed up on screen.
  */
 export const partyGateMiddleware: Middleware = () => (next) => (action) => {
-  if (isPartyConnectionHealthy()) {
+  const healthy = isPartyConnectionHealthy();
+  if (healthy && !isViewOnly()) {
     return next(action);
   }
   // always let server-originated messages through, in case any arrive
@@ -21,5 +25,5 @@ export const partyGateMiddleware: Middleware = () => (next) => (action) => {
   ) {
     return next(action);
   }
-  reportBlockedAction();
+  reportBlockedAction(healthy ? "view-only" : "disconnected");
 };

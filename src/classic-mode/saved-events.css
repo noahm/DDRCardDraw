@@ -1,0 +1,43 @@
+.strip {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.75em 1em;
+}
+
+.strip h2 {
+  font-size: 1em;
+  margin: 0 0.5em 0 0;
+}
+
+.event {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 18em;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.list {
+  max-height: 50vh;
+  margin-top: 1em;
+  overflow-y: auto;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+}

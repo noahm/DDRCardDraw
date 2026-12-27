@@ -41,6 +41,10 @@ import { SourceRow } from "./obs-source-row";
 import styles from "./dashboard.css";
 import { useInObs, useTheme } from "../theme-toggle";
 import { useHref } from "react-router-dom";
+import { EditorGated, useCanEdit } from "../party/access";
+import { adminLink } from "../party/links";
+import { useRoomName } from "../hooks/useRoomName";
+import { useSavedEvent } from "../state/saved-events.atoms";
 import { useIntl } from "../hooks/useIntl";
 import ReactCodeMirror from "@uiw/react-codemirror";
 
@@ -61,7 +65,8 @@ export function Dashboard() {
                 { id: "obsDashboard.dockHint" },
                 { b: (text) => <b>{text}</b> },
               )}
-            </em>
+            </em>{" "}
+            <CopyDockLink />
           </p>
         )}
         <section style={{ maxWidth: "600px" }}>
@@ -71,10 +76,12 @@ export function Dashboard() {
           />
           <H3>
             {t("obsDashboard.textSources")}{" "}
-            <Button
-              icon={<Add />}
-              onClick={() => setCurrentEdit(nanoid())}
-            ></Button>
+            <EditorGated>
+              <Button
+                icon={<Add />}
+                onClick={() => setCurrentEdit(nanoid())}
+              ></Button>
+            </EditorGated>
           </H3>
           <CardList>
             {Object.entries(labels).map(([id, { label, value }]) => (
@@ -95,9 +102,35 @@ export function Dashboard() {
           <CabObsSources />
         </section>
         <DrawnChartsSources />
-        <CssEditor />
+        <EditorGated>
+          <CssEditor />
+        </EditorGated>
       </div>
     </>
+  );
+}
+
+/**
+ * OBS docks don't share the browser's storage, so this page's plain url would
+ * be view-only in one. It takes an admin link to bring the key along.
+ */
+function CopyDockLink() {
+  const { t } = useIntl();
+  const roomName = useRoomName();
+  const adminKey = useSavedEvent(roomName)?.adminKey;
+  if (!adminKey) return null;
+  return (
+    <Button
+      size="small"
+      icon={<Duplicate />}
+      text={t("obsDashboard.copyDockUrl")}
+      onClick={() =>
+        copyObsSource(
+          adminLink(roomName, adminKey, "/dash"),
+          t("obsDashboard.copiedToClipboard"),
+        )
+      }
+    />
   );
 }
 
@@ -186,22 +219,27 @@ function LabelCard(props: {
   onDelete(this: void): void;
 }) {
   const { t } = useIntl();
+  const canEdit = useCanEdit();
   const href = useHref(routableGlobalSourcePath(props.id));
   return (
     <Card
-      interactive
+      interactive={canEdit}
       className={styles.textSourceCard}
-      title={t("obsDashboard.editLabel", { label: props.label })}
+      title={
+        canEdit
+          ? t("obsDashboard.editLabel", { label: props.label })
+          : undefined
+      }
       // a Blueprint card is a div, so editing by clicking the row costs the
       // keyboard access the edit button used to provide unless we put it back
-      role="button"
-      tabIndex={0}
+      role={canEdit ? "button" : undefined}
+      tabIndex={canEdit ? 0 : undefined}
       // the buttons inside mark their own clicks handled, so copying or
       // deleting doesn't also open the editor
-      onClick={(e) => e.defaultPrevented || props.onEdit()}
+      onClick={(e) => !canEdit || e.defaultPrevented || props.onEdit()}
       onKeyDown={(e) => {
         // a button inside the row answers its own Enter/Space first
-        if (e.target !== e.currentTarget) return;
+        if (!canEdit || e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           props.onEdit();
@@ -225,21 +263,23 @@ function LabelCard(props: {
           }}
           href={href}
         />
-        <Button
-          icon={<Trash />}
-          intent="danger"
-          title={t("obsDashboard.deleteLabel")}
-          onClick={(e) => {
-            e.preventDefault();
-            if (
-              confirm(
-                t("obsDashboard.deleteLabelConfirm", { label: props.label }),
-              )
-            ) {
-              props.onDelete();
-            }
-          }}
-        />
+        <EditorGated>
+          <Button
+            icon={<Trash />}
+            intent="danger"
+            title={t("obsDashboard.deleteLabel")}
+            onClick={(e) => {
+              e.preventDefault();
+              if (
+                confirm(
+                  t("obsDashboard.deleteLabelConfirm", { label: props.label }),
+                )
+              ) {
+                props.onDelete();
+              }
+            }}
+          />
+        </EditorGated>
       </ButtonGroup>
     </Card>
   );

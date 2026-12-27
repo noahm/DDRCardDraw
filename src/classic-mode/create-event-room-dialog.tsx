@@ -13,6 +13,7 @@ import { FormEvent, useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LOCAL_ROOM_NAME } from "../hooks/useRoomName";
 import { useIntl } from "../hooks/useIntl";
+import { newAdminKey, observerPath } from "../party/links";
 import { createRoom } from "../party/host";
 import type { CreateRoomRequest } from "../party/types";
 import {
@@ -25,6 +26,8 @@ import {
 } from "../state/game-data.atoms";
 import { copyLocalSettings } from "../state/local-settings.atoms";
 import { useAppState, useAppStore } from "../state/store";
+import { saveEvent } from "../state/saved-events.atoms";
+import { JUST_CREATED_STATE } from "../tournament-mode/share-event-dialog";
 import { buildStarterConfig } from "../state/thunks";
 
 interface Props {
@@ -71,7 +74,9 @@ function CreateEventRoomForm({ onClose }: { onClose: () => void }) {
       // a new id each attempt, in case a failed one did reach the server
       const roomName = nanoid();
       const { drawings, config, event } = store.getState();
-      const contents: CreateRoomRequest = { eventName: name.trim() };
+      const eventName = name.trim();
+      const adminKey = newAdminKey();
+      const contents: CreateRoomRequest = { eventName, adminKey };
       if (copyDraws) contents.drawings = drawings;
       let selectedConfig = lastConfigSelected;
       if (copyConfigs) {
@@ -88,11 +93,16 @@ function CreateEventRoomForm({ onClose }: { onClose: () => void }) {
         }
       }
       await createRoom(roomName, contents);
+      saveEvent(roomName, {
+        name: eventName,
+        adminKey,
+        createdAt: Date.now(),
+      });
       // what this browser remembers about a room is keyed by the room's name
       setLastConfigSelected(roomName, selectedConfig);
       setLastGameSelected(roomName, getLastGameSelected(LOCAL_ROOM_NAME));
       copyLocalSettings(LOCAL_ROOM_NAME, roomName);
-      navigate(`/e/${roomName}`);
+      navigate(observerPath(roomName), { state: JUST_CREATED_STATE });
     } catch (err) {
       console.error("failed to create event room", err);
       setFailed(true);

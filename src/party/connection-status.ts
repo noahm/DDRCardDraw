@@ -5,7 +5,10 @@
  */
 
 let healthy = true;
-let blockedActionHandler: (() => void) | undefined;
+/** why an action never left this client */
+export type BlockedReason = "disconnected" | "view-only";
+
+let blockedActionHandler: ((reason: BlockedReason) => void) | undefined;
 
 export function setPartyConnectionHealthy(value: boolean) {
   healthy = value;
@@ -16,10 +19,12 @@ export function isPartyConnectionHealthy() {
 }
 
 /** registered by the socket manager to give user feedback when an action is dropped */
-export function setBlockedActionHandler(handler: (() => void) | undefined) {
+export function setBlockedActionHandler(
+  handler: ((reason: BlockedReason) => void) | undefined,
+) {
   blockedActionHandler = handler;
 }
 
-export function reportBlockedAction() {
-  blockedActionHandler?.();
+export function reportBlockedAction(reason: BlockedReason) {
+  blockedActionHandler?.(reason);
 }

@@ -1,6 +1,17 @@
 import { Action } from "@reduxjs/toolkit";
 import { AppState } from "../state/store";
 
+/**
+ * What a connection may do in a room:
+ * - `open`: the room has no admin key, so anyone may change it
+ * - `admin`: the room has one, and this connection presented it
+ * - `observer`: the room has one, and this connection didn't
+ */
+export type RoomAccess = "open" | "admin" | "observer";
+
+/** reason on the {@link ActionReject} an observer gets for any action */
+export const VIEW_ONLY_REJECTION = "view-only";
+
 export interface Roomstate {
   type: "roomstate";
   state: AppState;
@@ -17,6 +28,8 @@ export interface Roomstate {
    * with the real lag rather than assuming zero.
    */
   persistedSeq?: number;
+  /** what this client may do; absent from older servers, where rooms are open */
+  access?: RoomAccess;
 }
 
 export interface ReduxAction {
@@ -133,4 +146,9 @@ export interface CreateRoomRequest {
   drawings?: AppState["drawings"];
   config?: AppState["config"];
   settings?: AppState["event"]["settings"];
+  /**
+   * Whoever presents this can change the room, and everyone else can only
+   * watch. Without one, anyone can change it. The server keeps only a hash.
+   */
+  adminKey?: string;
 }

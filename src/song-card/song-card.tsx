@@ -25,6 +25,7 @@ import { createPickBanPocket, createRedrawChart } from "../state/thunks";
 import { getJacketUrl } from "../utils/jackets";
 import { drawingsSlice } from "../state/drawings.slice";
 import { copyTextToClipboard } from "../utils/share";
+import { useCanEdit } from "../party/access";
 import { useChartRandomSelected } from "../tournament-mode/highlight-random";
 
 import { baseChartValues, CardContentsProps } from "./variants";
@@ -107,11 +108,13 @@ export function SongCardBase(props: Props) {
     replacedBy,
     replacedWith,
     winner,
-    actionsEnabled,
+    actionsEnabled: actionsRequested,
     CenterContent,
     FooterContent,
     getActions,
   } = props;
+  const canEdit = useCanEdit();
+  const actionsEnabled = actionsRequested && canEdit;
   const [wasRandomlySelected, clearRandomSelection] =
     useChartRandomSelected(chart);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -234,34 +237,37 @@ export function SongCardBase(props: Props) {
 
   const handleCardClick = menuContent ? showMenu : props.onClick || handleCopy;
 
+  const onResetLabel = canEdit ? iconCallbacks?.onReset : undefined;
   const actionLabels = (
     <>
       {vetoedBy !== undefined && (
         <CardLabel
           playerId={vetoedBy}
           type={LabelType.Ban}
-          onRemove={iconCallbacks?.onReset}
+          onRemove={onResetLabel}
         />
       )}
       {protectedBy !== undefined && (
         <CardLabel
           playerId={protectedBy}
           type={LabelType.Protect}
-          onRemove={iconCallbacks?.onReset}
+          onRemove={onResetLabel}
         />
       )}
       {replacedBy !== undefined && (
         <CardLabel
           playerId={replacedBy}
           type={baseChartIsPlaceholder ? LabelType.FreePick : LabelType.Pocket}
-          onRemove={iconCallbacks?.onReset}
+          onRemove={onResetLabel}
         />
       )}
       {winner !== undefined && winner !== null && (
         <CardLabel
           playerId={winner}
           type={LabelType.Winner}
-          onRemove={() => iconCallbacks?.onSetWinner(null)}
+          onRemove={
+            canEdit ? () => iconCallbacks?.onSetWinner(null) : undefined
+          }
         />
       )}
     </>

@@ -6,6 +6,7 @@ import {
   MenuItem,
   Navbar,
   Popover,
+  Tag,
 } from "@blueprintjs/core";
 import {
   Trash,
@@ -16,6 +17,8 @@ import {
   Import,
   Pulse,
   GlobeNetwork,
+  EyeOpen,
+  History,
 } from "@blueprintjs/icons";
 import { JSX, useCallback, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
@@ -29,6 +32,9 @@ import { useAppDispatch, useAppState } from "./state/store";
 import { drawingsSlice } from "./state/drawings.slice";
 import { EventModeGated, useAppMode } from "./common-components/app-mode";
 import { CreateEventRoomDialog } from "./classic-mode/create-event-room-dialog";
+import { SavedEventsDialog } from "./classic-mode/saved-events";
+import { useSavedEvents } from "./state/saved-events.atoms";
+import { useCanEdit } from "./party/access";
 import { useNavigate, useHref } from "react-router-dom";
 import { DiagnosticsDialog } from "./party/diagnostics-dialog";
 import { diagnosticsDialogOpen } from "./party/diagnostics.atoms";
@@ -62,6 +68,7 @@ export function Header({
               <small>
                 <em>Alpha Preview</em>
               </small>
+              <ViewOnlyTag />
             </EventModeGated>
           </Navbar.Heading>
         )}
@@ -73,12 +80,29 @@ export function Header({
   );
 }
 
+function ViewOnlyTag() {
+  const { t } = useIntl();
+  if (useCanEdit()) return null;
+  return (
+    <Tag
+      minimal
+      icon={<EyeOpen />}
+      style={{ marginLeft: 10, verticalAlign: "middle" }}
+    >
+      {t("access.viewOnly")}
+    </Tag>
+  );
+}
+
 function EventName() {
   return useAppState((s) => s.event.eventName) || "Event Mode";
 }
 
 export function HamburgerMenu() {
   const [createRoomOpen, setCreateRoomOpen] = useState(false);
+  const [savedEventsOpen, setSavedEventsOpen] = useState(false);
+  const hasSavedEvents = !!useSavedEvents().length;
+  const canEdit = useCanEdit();
   const [aboutOpen, setAboutOpen] = useState(false);
   const openCustomDataDialog = useSetAtom(customDataDialogOpen);
   const [diagnosticsOpen, setDiagnosticsOpen] = useAtom(diagnosticsDialogOpen);
@@ -106,6 +130,13 @@ export function HamburgerMenu() {
           data-umami-event="create-room-open"
         />
       )}
+      {hasSavedEvents && (
+        <MenuItem
+          icon={<History />}
+          onClick={() => setSavedEventsOpen(true)}
+          text={t("savedEvents.menuItem")}
+        />
+      )}
       <EventModeGated>
         <MenuItem
           icon={<Control />}
@@ -117,12 +148,14 @@ export function HamburgerMenu() {
           }}
         />
       </EventModeGated>
-      <MenuItem
-        icon={<Trash />}
-        onClick={clearDrawings}
-        text={t("clearDrawings")}
-        disabled={!haveDrawings}
-      />
+      {canEdit && (
+        <MenuItem
+          icon={<Trash />}
+          onClick={clearDrawings}
+          text={t("clearDrawings")}
+          disabled={!haveDrawings}
+        />
+      )}
       <EventModeGated>
         <MenuItem
           icon={<Pulse />}
@@ -131,11 +164,13 @@ export function HamburgerMenu() {
           data-umami-event="party-diagnostics-open"
         />
       </EventModeGated>
-      <MenuItem
-        icon={<Import />}
-        onClick={() => openCustomDataDialog(true)}
-        text={t("createCustomData")}
-      />
+      {canEdit && (
+        <MenuItem
+          icon={<Import />}
+          onClick={() => openCustomDataDialog(true)}
+          text={t("createCustomData")}
+        />
+      )}
       <MenuItem
         icon={<InfoSign />}
         onClick={() => setAboutOpen(true)}
@@ -163,6 +198,10 @@ export function HamburgerMenu() {
           onClose={() => setCreateRoomOpen(false)}
         />
       )}
+      <SavedEventsDialog
+        isOpen={savedEventsOpen}
+        onClose={() => setSavedEventsOpen(false)}
+      />
       <DiagnosticsDialog
         isOpen={diagnosticsOpen}
         onClose={() => setDiagnosticsOpen(false)}

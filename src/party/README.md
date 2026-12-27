@@ -52,6 +52,17 @@ rm -rf .wrangler/state                         # start every local room over
 Seeding a local room from a production snapshot is a one-line rehearsal of the
 R2 hydration path: `get` it without `--local`, then `put` it with `--local`.
 
+### Protected rooms
+
+A snapshot with an `adminKeyHash` can only be changed with the matching key;
+`?debug` reports this as `protected`. Only the hash is stored, so nobody can
+look a lost key up. Two things to watch:
+
+- Rolling back to a server from before admin keys drops the hash on a room's
+  next write, which leaves that room open to anyone for good.
+- Keys are in websocket urls, so they can show up in this Worker's request
+  logs. Treat those as sensitive.
+
 ### Checking on a live room
 
 ```bash

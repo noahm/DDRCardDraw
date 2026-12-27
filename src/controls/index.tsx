@@ -22,6 +22,8 @@ import {
   useSetLastConfigSelected,
 } from "../state/config.atoms";
 import { createDraw } from "../state/thunks";
+import { ShareEventButton } from "../tournament-mode/share-event-dialog";
+import { EditorGated } from "../party/access";
 import { newPlayer } from "../models/Drawing";
 export { ConfigSelect };
 
@@ -99,6 +101,17 @@ function LocalHeaderControls() {
 }
 
 function EventHeaderControls() {
+  return (
+    <>
+      <EditorGated>
+        <DrawAndConfigButtons />
+      </EditorGated>
+      <ShareEventButton />
+    </>
+  );
+}
+
+function DrawAndConfigButtons() {
   const [lastDrawFailed, setLastDrawFailed] = useState(false);
   const [matchPickerOpen, setMatchPickerOpen] = useState(false);
   const hasAnyConfig = useAppState((s) => !!s.config.ids.length);

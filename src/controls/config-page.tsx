@@ -4,8 +4,15 @@ import ControlsDrawer from "./controls-drawer";
 import React, { useEffect } from "react";
 import { FormattedMessage } from "react-intl";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { CircleArrowLeft } from "@blueprintjs/icons";
-import { Checkbox, FormGroup, InputGroup } from "@blueprintjs/core";
+import { CircleArrowLeft, EyeOpen } from "@blueprintjs/icons";
+import {
+  Checkbox,
+  FormGroup,
+  InputGroup,
+  NonIdealState,
+} from "@blueprintjs/core";
+import { useIntl } from "../hooks/useIntl";
+import { EditorGated } from "../party/access";
 import { useBufferedEdit } from "../hooks/useBufferedEdit";
 import { useAppDispatch, useAppState } from "../state/store";
 import {
@@ -21,6 +28,24 @@ import { EventSettings } from "./event-settings";
 import { LocalSettings } from "./local-settings";
 
 export function ConfigPage() {
+  const { t } = useIntl();
+  return (
+    <EditorGated
+      fallback={
+        <NonIdealState
+          icon={<EyeOpen />}
+          title={t("access.viewOnly")}
+          description={t("access.viewOnlyConfigs")}
+          action={<Link to="..">{t("access.backToEvent")}</Link>}
+        />
+      }
+    >
+      <ConfigEditor />
+    </EditorGated>
+  );
+}
+
+function ConfigEditor() {
   const navigate = useNavigate();
   // The selected config lives in the path (config/:configId) so it's linkable and
   // survives remounts. All navigation is route-relative: ".." pops the whole

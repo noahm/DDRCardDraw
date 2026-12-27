@@ -36,8 +36,8 @@ const router = createBrowserRouter([
       {
         index: true,
         lazy: async () => {
-          const mod = await import("./drawing-list");
-          return { Component: mod.DrawingList };
+          const mod = await import("./classic-mode/local-main");
+          return { Component: mod.LocalMain };
         },
       },
       {

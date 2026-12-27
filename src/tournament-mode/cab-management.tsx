@@ -26,6 +26,7 @@ import { mainTabAtom } from "./main-view";
 import { drawingsSlice } from "../state/drawings.slice";
 import { playerDisplayName } from "../models/Drawing";
 import { useHref, useNavigate } from "react-router-dom";
+import { EditorGated, useCanEdit } from "../party/access";
 import { routableCabDashboardPath } from "./copy-obs-source";
 
 export function CabManagement() {
@@ -44,16 +45,20 @@ export function CabManagement() {
     );
   }
 
+  const hideButton = (
+    <Tooltip content="Hide cabs">
+      <Button minimal onClick={() => setCollapsed(true)}>
+        <CaretLeft />
+      </Button>
+    </Tooltip>
+  );
+
   return (
     <div style={{ padding: "1em", overflow: "auto" }}>
       <div>
-        <AddCabControl>
-          <Tooltip content="Hide cabs">
-            <Button minimal onClick={() => setCollapsed(true)}>
-              <CaretLeft />
-            </Button>
-          </Tooltip>
-        </AddCabControl>
+        <EditorGated fallback={hideButton}>
+          <AddCabControl>{hideButton}</AddCabControl>
+        </EditorGated>
       </div>
       <div>
         {cabs.map((cab) => (
@@ -94,6 +99,7 @@ function AddCabControl(props: { children?: ReactNode }) {
 function CabSummary({ cab }: { cab: CabInfo }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const canEdit = useCanEdit();
   const dashPath = routableCabDashboardPath(cab.id);
   const dashHref = useHref(dashPath, { relative: "route" });
   const removeCab = useCallback(
@@ -113,7 +119,9 @@ function CabSummary({ cab }: { cab: CabInfo }) {
           navigate(dashPath);
         }}
       />
-      <MenuItem icon={<Remove />} text="Remove Cab" onClick={removeCab} />
+      {canEdit && (
+        <MenuItem icon={<Remove />} text="Remove Cab" onClick={removeCab} />
+      )}
     </Menu>
   );
 
@@ -186,13 +194,15 @@ function CurrentMatch(props: { cab: CabInfo }) {
       interactive
       onClick={scrollToDrawing}
     >
-      <Button
-        minimal
-        small
-        icon={<Cross />}
-        style={{ position: "absolute", right: "0.5em", top: "0.5em" }}
-        onClick={removeCab}
-      />
+      <EditorGated>
+        <Button
+          minimal
+          small
+          icon={<Cross />}
+          style={{ position: "absolute", right: "0.5em", top: "0.5em" }}
+          onClick={removeCab}
+        />
+      </EditorGated>
       <h3>
         {drawing.meta.title} ({assignmentType})
       </h3>

@@ -7,6 +7,7 @@ import { useEventSettings } from "../state/hooks";
 import { useAppDispatch, useAppState } from "../state/store";
 import { drawingsSlice } from "../state/drawings.slice";
 import { playerDisplayName } from "../models/Drawing";
+import { useCanEdit } from "../party/access";
 import { playerScores } from "../models/gauntlet-standings";
 
 export function MatchLabels() {
@@ -54,6 +55,7 @@ export function MatchLabels() {
 
 function Versus() {
   const dispatch = useAppDispatch();
+  const canEdit = useCanEdit();
   const parentId = useDrawing((s) => s.id);
   const ipp = useCallback(
     () => dispatch(drawingsSlice.actions.incrementPriorityPlayer(parentId)),
@@ -62,7 +64,11 @@ function Versus() {
   const priorityPlayer = useDrawing((s) => s.priorityPlayer);
   const players = useDrawing((s) => s.meta.players);
   return (
-    <div className={styles.versus} onClick={ipp}>
+    <div
+      className={styles.versus}
+      onClick={canEdit ? ipp : undefined}
+      style={canEdit ? undefined : { cursor: "default" }}
+    >
       <Icon
         icon={
           <CaretLeft

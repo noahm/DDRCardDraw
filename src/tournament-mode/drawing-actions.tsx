@@ -64,6 +64,7 @@ import { CountingSet } from "../utils/counting-set";
 import { shareCharts, shareImage } from "../utils/share";
 import styles from "./drawing-actions.css";
 import { EventModeGated } from "../common-components/app-mode";
+import { EditorGated, useCanEdit } from "../party/access";
 import { DelayedSpinner } from "../common-components/delayed-spinner";
 import { isSmxGameData } from "../utils/smx-scores";
 import { useIntl } from "../hooks/useIntl";
@@ -256,9 +257,10 @@ export function DrawingActions() {
   const highlighAtRandom = useHighlightRandom();
   const gameKey = useConfigState((c) => c.gameKey);
   const gameData = useGameData();
+  const canEdit = useCanEdit();
   // any draw can hold scores — an externally sourced match, h2h or gauntlet,
   // or a custom draw — but there has to be somebody to attribute them to
-  const canScore = !!drawingMeta.players.length;
+  const canScore = canEdit && !!drawingMeta.players.length;
   // ...and the SMX score feed can fill them in, when that's the game in play
   const canImportSmxScores = canScore && isSmxGameData(gameKey, gameData);
   const { showBoundary } = useErrorBoundary();
@@ -337,7 +339,7 @@ export function DrawingActions() {
         </Tooltip>
       )}
       <EventModeGated>
-        {!!cabs.length && (
+        {canEdit && !!cabs.length && (
           <Tooltip content="Assign Set to Cab">
             <Popover content={addToCabMenu} placement="bottom">
               <Button variant="minimal" icon={<SendTo />} />
@@ -410,12 +412,15 @@ export function DrawingActions() {
           </Dialog>
         </>
       )}
-      <EditSetMenu />
+      <EditorGated>
+        <EditSetMenu />
+      </EditorGated>
     </div>
   );
 }
 
 export function MatchActions({ drawingId }: { drawingId: string }) {
+  const canEdit = useCanEdit();
   const dispatch = useAppDispatch();
   const cabs = useAppState(eventSlice.selectors.allCabs);
 
@@ -437,6 +442,8 @@ export function MatchActions({ drawingId }: { drawingId: string }) {
       ))}
     </Menu>
   );
+
+  if (!canEdit) return null;
 
   return (
     <div className={styles.networkButtons}>

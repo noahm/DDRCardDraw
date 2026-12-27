@@ -15,9 +15,16 @@ import type {
   Ping,
   Pong,
   ReduxAction,
+  RoomAccess,
   Roomstate,
   StampedAction,
 } from "./types";
+import { VIEW_ONLY_REJECTION } from "./types";
+import {
+  ADMIN_KEY_HASH_HEADER,
+  hashAdminKey,
+  isAcceptableAdminKey,
+} from "./admin-key";
 import { configureStore } from "@reduxjs/toolkit";
 import { reducer } from "../state/root-reducer";
 import type { AppState } from "../state/store";
@@ -147,15 +154,22 @@ function isEntityState(value: unknown): boolean {
 /** a shallow check: enough that the reducers can run on what was sent */
 function isCreateRoomRequest(value: unknown): value is CreateRoomRequest {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const { eventName, drawings, config, settings } =
+  const { eventName, drawings, config, settings, adminKey } =
     value as Partial<CreateRoomRequest>;
   return (
     (eventName === undefined || typeof eventName === "string") &&
+    (adminKey === undefined || isAcceptableAdminKey(adminKey)) &&
     (drawings === undefined || isEntityState(drawings)) &&
     (config === undefined || isEntityState(config)) &&
     (settings === undefined ||
       (!!settings && typeof settings === "object" && !Array.isArray(settings)))
   );
+}
+
+/** kept on each socket, where it outlives the instance across hibernation */
+interface ConnectionState {
+  /** hash of the admin key it connected with, whether or not it's the right one */
+  keyHash: string | null;
 }
 
 /** running tally of one persistence target's writes, for `?debug` */
@@ -204,6 +218,9 @@ export class Main extends Server<Env> {
   private remoteStore: SnapshotStore | undefined = this.env.SNAPSHOTS
     ? getR2SnapshotStore(this.env.SNAPSHOTS)
     : undefined;
+
+  /** see `RoomSnapshot.adminKeyHash` */
+  private adminKeyHash: string | undefined;
 
   /** monotonic counter assigning the canonical order of applied actions */
   private seq = 0;
@@ -345,6 +362,7 @@ export class Main extends Server<Env> {
       this.store = configureStore({ reducer, preloadedState: snapshot.state });
       this.seq = snapshot.seq;
       this.persistedSeq = snapshot.seq;
+      this.adminKeyHash = snapshot.adminKeyHash;
       this.seenActionIds = new Map(
         snapshot.seenIds.map((id) => [id, snapshot.seq] as const),
       );
@@ -442,6 +460,9 @@ export class Main extends Server<Env> {
     if (this.hydration?.error) {
       return new Response("Room storage unavailable", { status: 503 });
     }
+    const adminKeyHash = body.adminKey
+      ? await hashAdminKey(body.adminKey)
+      : undefined;
     // no awaits from here until seq moves, or two requests could both pass
     if (!this.isUntouched) {
       return new Response("Room already exists", { status: 409 });
@@ -466,12 +487,16 @@ export class Main extends Server<Env> {
       return new Response("Bad request", { status: 400 });
     }
     this.store.dispatch(receivePartyState(state));
+    this.adminKeyHash = adminKeyHash;
     this.seq = 1;
 
     const fingerprint = stateFingerprint(state);
     this.log("created", `seq=${this.seq} ${fingerprint}`);
-    // anyone already waiting in the room is still looking at a blank one
-    this.broadcast(JSON.stringify(this.roomstateMessage()));
+    // anyone already waiting in the room is still looking at a blank one, and
+    // may have just lost the right to change it
+    for (const conn of this.getConnections<ConnectionState>()) {
+      conn.send(JSON.stringify(this.roomstateMessage(conn)));
+    }
 
     // don't call it created until it would survive a restart
     this.localPending = { snapshot: this.buildSnapshot(state), fingerprint };
@@ -554,6 +579,7 @@ export class Main extends Server<Env> {
           startedAt: new Date(this.instanceStartedAt).toISOString(),
           uptimeMs: Date.now() - this.instanceStartedAt,
         },
+        protected: !!this.adminKeyHash,
         seq: this.seq,
         persistedSeq: this.persistedSeq,
         durabilityLag,
@@ -606,7 +632,25 @@ export class Main extends Server<Env> {
     }
   }
 
-  onConnect(conn: Connection, ctx: ConnectionContext) {
+  /**
+   * What a connection may do. Worked out on each use rather than stored, so a
+   * socket opened before the room was created doesn't stay an editor of it.
+   */
+  private accessFor(conn: Connection<ConnectionState>): RoomAccess {
+    if (this.adminKeyHash) {
+      return conn.state?.keyHash === this.adminKeyHash ? "admin" : "observer";
+    }
+    // Storage couldn't be read, so this may be a protected room that only
+    // looks blank. Changes would also be made to, and saved from, a room
+    // missing everything it had.
+    if (this.hydration?.source === "fresh" && this.hydration.error) {
+      return "observer";
+    }
+    return "open";
+  }
+
+  // must stay synchronous: see `withHashedAdminKey`
+  onConnect(conn: Connection<ConnectionState>, ctx: ConnectionContext) {
     // A websocket just connected!
     console.log(
       `Connected:
@@ -615,17 +659,20 @@ export class Main extends Server<Env> {
   url: ${new URL(ctx.request.url).pathname}`,
     );
 
+    conn.setState({ keyHash: ctx.request.headers.get(ADMIN_KEY_HASH_HEADER) });
+    const access = this.accessFor(conn);
+
     const servedState = this.store.getState();
     this.log(
       "onConnect",
-      `conn=${conn.id} connections=${this.connectionCount()} serving roomstate seq=${this.seq} persistedSeq=${this.persistedSeq} ${stateFingerprint(servedState)}`,
+      `conn=${conn.id} access=${access} connections=${this.connectionCount()} serving roomstate seq=${this.seq} persistedSeq=${this.persistedSeq} ${stateFingerprint(servedState)}`,
     );
 
     // send the initial state to this client
-    conn.send(JSON.stringify(this.roomstateMessage()));
+    conn.send(JSON.stringify(this.roomstateMessage(conn)));
   }
 
-  async onMessage(sender: Connection, message: WSMessage) {
+  async onMessage(sender: Connection<ConnectionState>, message: WSMessage) {
     // the protocol is JSON text frames only
     if (typeof message !== "string") return;
     let parsed: ClientMessage;
@@ -652,9 +699,18 @@ export class Main extends Server<Env> {
 
   private async handleAction(
     parsed: ReduxAction,
-    sender: Connection,
+    sender: Connection<ConnectionState>,
     rawMessage: string,
   ) {
+    if (this.accessFor(sender) === "observer") {
+      this.log(
+        "action:view-only",
+        `conn=${sender.id} type=${parsed.action?.type} id=${parsed.id ?? "none"}`,
+      );
+      if (parsed.id) this.sendReject(sender, parsed.id, VIEW_ONLY_REJECTION);
+      return;
+    }
+
     if (parsed.id && this.seenActionIds.has(parsed.id)) {
       // a re-send of an action already applied: confirm receipt again
       // (the original ack may have been lost) but don't apply it twice
@@ -725,6 +781,7 @@ export class Main extends Server<Env> {
       seenIds: Array.from(this.seenActionIds.keys()),
       state,
       savedAt: new Date().toISOString(),
+      adminKeyHash: this.adminKeyHash,
     };
   }
 
@@ -880,7 +937,10 @@ export class Main extends Server<Env> {
    * outlives the instance that served it, so the instance answering may have
    * just woken up.
    */
-  private handleCatchup(req: CatchupRequest, sender: Connection) {
+  private handleCatchup(
+    req: CatchupRequest,
+    sender: Connection<ConnectionState>,
+  ) {
     if (req.since >= this.seq) {
       // client is already current (or ahead); nothing to replay
       this.log(
@@ -917,17 +977,18 @@ export class Main extends Server<Env> {
         "catchup",
         `conn=${sender.id} since=${req.since} result=full-roomstate earliest=${earliest} seq=${this.seq}`,
       );
-      sender.send(JSON.stringify(this.roomstateMessage()));
+      sender.send(JSON.stringify(this.roomstateMessage(sender)));
     }
   }
 
-  private roomstateMessage(): Roomstate {
+  private roomstateMessage(conn: Connection<ConnectionState>): Roomstate {
     return {
       type: "roomstate",
       state: this.store.getState(),
       recentActionIds: Array.from(this.seenActionIds.keys()),
       seq: this.seq,
       persistedSeq: this.persistedSeq,
+      access: this.accessFor(conn),
     };
   }
 
