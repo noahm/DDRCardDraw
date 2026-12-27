@@ -7,6 +7,7 @@ import {
 import type {
   ActionAck,
   ActionReject,
+  AuthRequest,
   CatchupRequest,
   CatchupResponse,
   ClientMessage,
@@ -21,7 +22,7 @@ import type {
 } from "./types";
 import { VIEW_ONLY_REJECTION } from "./types";
 import {
-  ADMIN_KEY_HASH_HEADER,
+  AUTH_FLAG_PARAM,
   hashAdminKey,
   isAcceptableAdminKey,
 } from "./admin-key";
@@ -170,6 +171,11 @@ function isCreateRoomRequest(value: unknown): value is CreateRoomRequest {
 interface ConnectionState {
   /** hash of the admin key it connected with, whether or not it's the right one */
   keyHash: string | null;
+  /**
+   * It said it would send a key and hasn't yet. Until then it is sent nothing
+   * and nothing it asks for is acted on.
+   */
+  waiting: boolean;
 }
 
 /** running tally of one persistence target's writes, for `?debug` */
@@ -495,6 +501,7 @@ export class Main extends Server<Env> {
     // anyone already waiting in the room is still looking at a blank one, and
     // may have just lost the right to change it
     for (const conn of this.getConnections<ConnectionState>()) {
+      if (conn.state?.waiting) continue;
       conn.send(JSON.stringify(this.roomstateMessage(conn)));
     }
 
@@ -649,7 +656,18 @@ export class Main extends Server<Env> {
     return "open";
   }
 
-  // must stay synchronous: see `withHashedAdminKey`
+  /**
+   * Broadcast to everyone who has been sent a roomstate. Clients count on that
+   * coming first, so a socket still waiting on its key is left out; its
+   * roomstate will include whatever this was.
+   */
+  private broadcastToReady(message: string, without: string[] = []) {
+    const waiting = Array.from(this.getConnections<ConnectionState>())
+      .filter((conn) => conn.state?.waiting)
+      .map((conn) => conn.id);
+    this.broadcast(message, [...without, ...waiting]);
+  }
+
   onConnect(conn: Connection<ConnectionState>, ctx: ConnectionContext) {
     // A websocket just connected!
     console.log(
@@ -659,16 +677,40 @@ export class Main extends Server<Env> {
   url: ${new URL(ctx.request.url).pathname}`,
     );
 
-    conn.setState({ keyHash: ctx.request.headers.get(ADMIN_KEY_HASH_HEADER) });
-    const access = this.accessFor(conn);
+    const waiting = new URL(ctx.request.url).searchParams.has(AUTH_FLAG_PARAM);
+    conn.setState({ keyHash: null, waiting });
+    if (waiting) {
+      this.log("onConnect", `conn=${conn.id} waiting for its admin key`);
+      return;
+    }
+    this.serveRoomstate(conn);
+  }
 
+  /** check the key a waiting socket was opened to send, and let it in */
+  private async handleAuth(
+    req: AuthRequest,
+    sender: Connection<ConnectionState>,
+  ) {
+    const keyHash = isAcceptableAdminKey(req.key)
+      ? await hashAdminKey(req.key)
+      : null;
+    // checked after the await, so a repeated message can't be served twice
+    if (!sender.state?.waiting) return;
+    // no awaits between these, or a broadcast could reach it ahead of the
+    // roomstate
+    sender.setState({ keyHash, waiting: false });
+    this.serveRoomstate(sender);
+  }
+
+  /** send a client the initial state, from which it starts taking broadcasts */
+  private serveRoomstate(conn: Connection<ConnectionState>) {
+    const access = this.accessFor(conn);
     const servedState = this.store.getState();
     this.log(
       "onConnect",
       `conn=${conn.id} access=${access} connections=${this.connectionCount()} serving roomstate seq=${this.seq} persistedSeq=${this.persistedSeq} ${stateFingerprint(servedState)}`,
     );
 
-    // send the initial state to this client
     conn.send(JSON.stringify(this.roomstateMessage(conn)));
   }
 
@@ -681,6 +723,15 @@ export class Main extends Server<Env> {
     } catch {
       return;
     }
+
+    if (parsed.type === "auth") {
+      await this.handleAuth(parsed, sender);
+      return;
+    }
+    // Something sent right behind the key can get here while it's being
+    // hashed. Drop it without a reject, which would undo the change on their
+    // end: clients re-send what's unconfirmed once their roomstate arrives.
+    if (sender.state?.waiting && parsed.type !== "ping") return;
 
     switch (parsed.type) {
       case "ping":
@@ -751,12 +802,12 @@ export class Main extends Server<Env> {
       };
       const frame = JSON.stringify(stamped);
       this.rememberStampedAction(stamped, frame);
-      this.broadcast(frame);
+      this.broadcastToReady(frame);
     } else {
       // legacy client that can't recognize its own echo: relay the
       // unstamped action to everyone else only. It has no ack channel, so a
       // rejection can only be silent for these.
-      this.broadcast(rawMessage, [sender.id]);
+      this.broadcastToReady(rawMessage, [sender.id]);
     }
 
     const nextState = this.store.getState();
@@ -919,7 +970,7 @@ export class Main extends Server<Env> {
       return;
     }
     this.lastPersistedBroadcastAt = now;
-    this.broadcast(
+    this.broadcastToReady(
       JSON.stringify(<Persisted>{
         type: "persisted",
         seq: this.persistedSeq,

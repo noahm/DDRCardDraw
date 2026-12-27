@@ -80,9 +80,12 @@ before keys existed, and any made by just visiting an unused `/e/<id>`.
 - **On the client**, keys live in the saved event list
   (`src/state/saved-events.atoms.ts`), which is also what the landing page
   offers as "Your events". It is only in localStorage.
-- **On the wire**, the key is the socket url's `key` param. The Worker swaps it
-  for a hash in a header before the room sees it (`src/party/admin-key.ts`),
-  and discards any such header the client sent itself.
+- **On the wire**, the key is the socket's first message. It is never in the
+  url, which ends up in request logs. The url only carries an `auth` flag
+  saying a key is coming, and the server sends that socket nothing, broadcasts
+  included, until it has the key and can answer with the right `access`.
+  Anything else sent in the meantime is dropped, and re-sent by the client
+  after its roomstate.
 - **On the server**, only the hash is kept, as `adminKeyHash` in the
   `RoomSnapshot` and never in `AppState`, which is public. A lost key can't be
   recovered.
@@ -100,6 +103,7 @@ All messages are JSON. The types live in `src/party/types.ts`.
 
 | Message                                           | Direction                | Meaning                                                                                                                                                                                                                                                     |
 | ------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{type:"auth", key}`                              | client → server          | First message on a socket opened with `?auth=1`. Answered with a `roomstate`.                                                                                                                                                                               |
 | `{type:"action", action, id}`                     | client → server          | "Please apply this redux action." `id` is a unique message id (nanoid) used for receipt confirmation and dedupe.                                                                                                                                            |
 | `{type:"action", action, id, seq}`                | server → **all** clients | The same action, stamped with its canonical position. The copy sent back to the sender doubles as the receipt confirmation. Only ever sent for an action the server **already applied** — see "apply before ordering" below.                                |
 | `{type:"roomstate", state, seq, recentActionIds}` | server → one client      | Full state snapshot, sent on every (re)connect. `seq` is the last action baked into `state`; `recentActionIds` lets a reconnecting client drop pending re-sends that already landed. `access` says what this client may do: `open`, `admin` or `observer`.  |

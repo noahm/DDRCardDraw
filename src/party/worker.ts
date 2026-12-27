@@ -1,5 +1,4 @@
 import { routePartykitRequest } from "partyserver";
-import { withHashedAdminKey } from "./admin-key";
 import { routeApiRequest } from "./api";
 
 export { Main } from "./server";
@@ -29,10 +28,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     return (
       (await routeApiRequest(request, env)) ??
-      (await routePartykitRequest(request, env, {
-        cors: CORS_HEADERS,
-        onBeforeConnect: withHashedAdminKey,
-      })) ??
+      (await routePartykitRequest(request, env, { cors: CORS_HEADERS })) ??
       new Response("Not found", { status: 404 })
     );
   },

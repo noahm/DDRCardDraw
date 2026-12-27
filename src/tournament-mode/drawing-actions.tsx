@@ -261,6 +261,12 @@ export function DrawingActions() {
   // any draw can hold scores — an externally sourced match, h2h or gauntlet,
   // or a custom draw — but there has to be somebody to attribute them to
   const canScore = canEdit && !!drawingMeta.players.length;
+  // a gauntlet ranks on points rather than per-chart wins, so there's a table
+  // to look at even for someone who can't enter scores
+  const standings =
+    isGauntletScored(drawingMeta) && !!drawingMeta.players.length ? (
+      <StandingsTable meta={drawingMeta} />
+    ) : null;
   // ...and the SMX score feed can fill them in, when that's the game in play
   const canImportSmxScores = canScore && isSmxGameData(gameKey, gameData);
   const { showBoundary } = useErrorBoundary();
@@ -347,9 +353,9 @@ export function DrawingActions() {
           </Tooltip>
         )}
       </EventModeGated>
-      {canScore && (
+      {(canScore || standings) && (
         <>
-          <Tooltip content="Edit Scores">
+          <Tooltip content={canScore ? "Edit Scores" : "View Standings"}>
             <Button
               variant="minimal"
               icon={<Th />}
@@ -359,26 +365,21 @@ export function DrawingActions() {
           <Dialog
             onClose={() => setScoringOpen(false)}
             isOpen={scoringOpen}
-            title="Score Editor"
+            title={canScore ? "Score Editor" : "Standings"}
             style={{ width: "auto" }}
           >
             <DialogBody>
               <Suspense fallback={<DelayedSpinner />}>
-                {isGauntletScored(drawingMeta) ? (
-                  // a gauntlet ranks on points rather than per-chart wins, so
-                  // the table it adds up to belongs next to the grid it's typed
-                  // into
+                {!canScore ? (
+                  standings
+                ) : standings ? (
                   <Tabs id="score-editor" defaultSelectedTabId="scores">
                     <Tab
                       id="scores"
                       title="Scores"
                       panel={<ScoreEditor meta={drawingMeta} />}
                     />
-                    <Tab
-                      id="standings"
-                      title="Standings"
-                      panel={<StandingsTable meta={drawingMeta} />}
-                    />
+                    <Tab id="standings" title="Standings" panel={standings} />
                   </Tabs>
                 ) : (
                   <ScoreEditor meta={drawingMeta} />

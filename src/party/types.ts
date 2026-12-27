@@ -124,8 +124,18 @@ export interface Persisted {
   appliedSeq: number;
 }
 
+/**
+ * client → server: the admin key, as the first message on a socket opened with
+ * the `auth` flag. Answered with a {@link Roomstate}, whose `access` says
+ * whether the key was the right one.
+ */
+export interface AuthRequest {
+  type: "auth";
+  key: string;
+}
+
 /** All messages a client may send to the server */
-export type ClientMessage = ReduxAction | CatchupRequest | Ping;
+export type ClientMessage = AuthRequest | ReduxAction | CatchupRequest | Ping;
 
 /** All messages possibly sent by the server to clients */
 export type Broadcast =

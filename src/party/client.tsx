@@ -1,6 +1,11 @@
 import usePartySocket from "partysocket/react";
-import { VIEW_ONLY_REJECTION, type Broadcast, type RoomAccess } from "./types";
-import { ADMIN_KEY_PARAM } from "./admin-key";
+import {
+  VIEW_ONLY_REJECTION,
+  type AuthRequest,
+  type Broadcast,
+  type RoomAccess,
+} from "./types";
+import { AUTH_FLAG_PARAM } from "./admin-key";
 import { setRoomAccess } from "./access";
 import { useAppDispatch } from "../state/store";
 import { receivePartyState } from "../state/central";
@@ -144,7 +149,14 @@ export function PartySocketManager(props: {
   const socket = usePartySocket({
     room: props.roomName,
     host: PARTY_HOST,
-    query: props.adminKey ? { [ADMIN_KEY_PARAM]: props.adminKey } : {},
+    query: props.adminKey ? { [AUTH_FLAG_PARAM]: "1" } : {},
+    onOpen(evt) {
+      // has to be the first thing sent; the server answers with the roomstate
+      if (props.adminKey) {
+        const auth: AuthRequest = { type: "auth", key: props.adminKey };
+        (evt.target as WebSocket).send(JSON.stringify(auth));
+      }
+    },
     onMessage(evt) {
       try {
         const data: Broadcast = JSON.parse(evt.data);
