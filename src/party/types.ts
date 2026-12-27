@@ -123,3 +123,14 @@ export type Broadcast =
   | CatchupResponse
   | Pong
   | Persisted;
+
+/**
+ * Body of `POST /parties/main/<room>`, which creates a room with contents.
+ * Whatever is left out starts as it would in a brand new room.
+ */
+export interface CreateRoomRequest {
+  eventName?: string;
+  drawings?: AppState["drawings"];
+  config?: AppState["config"];
+  settings?: AppState["event"]["settings"];
+}

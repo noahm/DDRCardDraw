@@ -1,4 +1,4 @@
-import { useAtomValue, useSetAtom } from "jotai";
+import { getDefaultStore, useAtomValue, useSetAtom } from "jotai";
 import { atomFamily, atomWithStorage } from "jotai/utils";
 import { useCallback, useMemo } from "react";
 import { useRoomName } from "../hooks/useRoomName";
@@ -56,5 +56,14 @@ export function useUpdateLocalSettings() {
     (patch: Partial<LocalSettings>) =>
       setStored((prev) => ({ ...defaultLocalSettings, ...prev, ...patch })),
     [setStored],
+  );
+}
+
+/** start one room off with the answers this browser gave in another */
+export function copyLocalSettings(fromRoom: string, toRoom: string) {
+  const store = getDefaultStore();
+  store.set(
+    localSettingsByRoom(toRoom),
+    store.get(localSettingsByRoom(fromRoom)),
   );
 }

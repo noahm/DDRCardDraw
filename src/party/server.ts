@@ -10,6 +10,7 @@ import type {
   CatchupRequest,
   CatchupResponse,
   ClientMessage,
+  CreateRoomRequest,
   Persisted,
   Ping,
   Pong,
@@ -28,6 +29,7 @@ import {
   type SnapshotStore,
 } from "./snapshot-store";
 import { applyMigrations } from "../state/migrations";
+import { receivePartyState } from "../state/central";
 import { gunzipJson, gzipJson } from "./compression";
 
 /** upper bound on remembered action ids used to dedupe client re-sends */
@@ -129,6 +131,32 @@ function describeError(e: unknown): string {
 }
 
 const CORS_HEADERS = { "Access-Control-Allow-Origin": "*" };
+
+const MAX_EVENT_NAME_LENGTH = 80;
+
+function isEntityState(value: unknown): boolean {
+  const candidate = value as { ids?: unknown; entities?: unknown } | null;
+  return (
+    !!candidate &&
+    Array.isArray(candidate.ids) &&
+    !!candidate.entities &&
+    typeof candidate.entities === "object"
+  );
+}
+
+/** a shallow check: enough that the reducers can run on what was sent */
+function isCreateRoomRequest(value: unknown): value is CreateRoomRequest {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { eventName, drawings, config, settings } =
+    value as Partial<CreateRoomRequest>;
+  return (
+    (eventName === undefined || typeof eventName === "string") &&
+    (drawings === undefined || isEntityState(drawings)) &&
+    (config === undefined || isEntityState(config)) &&
+    (settings === undefined ||
+      (!!settings && typeof settings === "object" && !Array.isArray(settings)))
+  );
+}
 
 /** running tally of one persistence target's writes, for `?debug` */
 interface WriteTally {
@@ -388,7 +416,71 @@ export class Main extends Server<Env> {
       });
     }
 
+    if (req.method === "POST") return this.createWithContents(req);
+
     return new Response("Method not allowed", { status: 405 });
+  }
+
+  /** nothing saved for this room, and nothing done in it since it started */
+  private get isUntouched() {
+    return (
+      this.hydration?.source === "fresh" && this.seq === 0 && !this.lastAction
+    );
+  }
+
+  /**
+   * Fill in a brand new room, for someone taking their local session online.
+   * Only ever a room's first change: one with any history is refused, so this
+   * can't be used to overwrite an event.
+   */
+  private async createWithContents(req: Request): Promise<Response> {
+    const body: unknown = await req.json().catch((): undefined => undefined);
+    if (!isCreateRoomRequest(body)) {
+      return new Response("Bad request", { status: 400 });
+    }
+    // a failed read looks the same as an empty room, but may be hiding an event
+    if (this.hydration?.error) {
+      return new Response("Room storage unavailable", { status: 503 });
+    }
+    // no awaits from here until seq moves, or two requests could both pass
+    if (!this.isUntouched) {
+      return new Response("Room already exists", { status: 409 });
+    }
+
+    const blank = this.store.getState();
+    const state: AppState = {
+      drawings: body.drawings ?? blank.drawings,
+      config: body.config ?? blank.config,
+      event: {
+        ...blank.event,
+        eventName: (body.eventName ?? "")
+          .trim()
+          .slice(0, MAX_EVENT_NAME_LENGTH),
+        settings: { ...blank.event.settings, ...body.settings },
+      },
+    };
+    try {
+      applyMigrations(state);
+    } catch (e) {
+      this.recordError("createWithContents", e);
+      return new Response("Bad request", { status: 400 });
+    }
+    this.store.dispatch(receivePartyState(state));
+    this.seq = 1;
+
+    const fingerprint = stateFingerprint(state);
+    this.log("created", `seq=${this.seq} ${fingerprint}`);
+    // anyone already waiting in the room is still looking at a blank one
+    this.broadcast(JSON.stringify(this.roomstateMessage()));
+
+    // don't call it created until it would survive a restart
+    this.localPending = { snapshot: this.buildSnapshot(state), fingerprint };
+    await this.flushLocal();
+    if (this.remoteStore) this.scheduleRemoteWrite();
+    if (this.persistedSeq < 1) {
+      return new Response("Could not save room", { status: 500 });
+    }
+    return new Response(null, { status: 201 });
   }
 
   /**

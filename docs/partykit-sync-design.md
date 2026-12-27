@@ -57,6 +57,15 @@ state snapshot over HTTP (`getPartykitState` in `src/party/host.ts`, served
 by `onRequest` in `src/party/server.ts`). Classic mode uses the same store
 factory but never connects a socket.
 
+### Creating a room from a local session
+
+Classic mode is the landing page, and its "Create event room…" dialog
+(`src/classic-mode/create-event-room-dialog.tsx`) sends a
+`CreateRoomRequest` as `POST /parties/main/<new id>`. The server fills the
+room in and saves it before answering `201`. A room with any history answers
+`409`, so this can't overwrite an event. Visiting an unused `/e/<id>` still
+opens a blank room.
+
 ## Wire protocol
 
 All messages are JSON. The types live in `src/party/types.ts`.
