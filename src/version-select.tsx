@@ -10,7 +10,7 @@ import { IconFileImport, IconFolder } from "@tabler/icons-react";
 import { useDataSets } from "./hooks/useDataSets";
 import { groupGameData, CUSTOM_DATA_PARENT } from "./utils";
 import { useIntl } from "./hooks/useIntl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSetAtom } from "jotai";
 import {
   customDataDialogOpen,
@@ -94,6 +94,20 @@ export function GameDataSelect(props: {
       </Combobox.Group>,
     ];
   });
+
+  // The highlight is a position in the list, so it means something else once a
+  // search narrows it. Start over from the best match, which is also what lets
+  // typing a name and pressing enter pick it. With no matches the only option
+  // left is creating custom data, which isn't an answer to a search.
+  const { selectFirstOption, resetSelectedOption } = combobox;
+  const hasMatches = groups.length > 0;
+  useEffect(() => {
+    if (search && hasMatches) {
+      selectFirstOption();
+    } else {
+      resetSelectedOption();
+    }
+  }, [search, hasMatches, selectFirstOption, resetSelectedOption]);
 
   return (
     <>

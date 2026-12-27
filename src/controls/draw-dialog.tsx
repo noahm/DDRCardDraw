@@ -156,9 +156,11 @@ export function DrawDialog(props: Props) {
           }))}
         />
       )}
-      {source === "custom" && (
+      {/* hidden rather than unmounted, so a look at another source doesn't
+          lose the title and players typed here */}
+      <div hidden={source !== "custom"}>
         <CustomDrawForm disableCreate={!configId} onSubmit={handleDraw} />
-      )}
+      </div>
       {source === "startgg-versus" && (
         <StartggApiKeyGated>
           <MatchPicker onPickMatch={handleExternalDraw} />
