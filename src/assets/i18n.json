@@ -6,7 +6,7 @@
       "callout": "This is a new, fully redesigned version specifically for use in tournaments. It has many new features, but is under active development and not quite stable yet."
     },
     "clearDrawings": "Clear Draws",
-    "clearDrawingsConfirmEvent": "This will clear every draw for everyone connected to this event. Confirm?",
+    "clearDrawingsConfirmEvent": "This clears all draws for everyone in this event. Confirm?",
     "clearDrawingsConfirm": "This will clear all songs drawn so far. Confirm?",
     "createCustomData": "Create custom data…",
     "customData": {
@@ -90,7 +90,7 @@
       "export": "Export configs…",
       "newConfig": "New config",
       "emptyTitle": "No configs yet",
-      "emptyHint": "A config sets the game, levels and number of charts to draw from."
+      "emptyHint": "Pick a game, level range, and how many charts to draw."
     },
     "drawDialog": {
       "source": "Players from",
@@ -105,13 +105,13 @@
       "configs": "Draw configs",
       "eventRules": "Event rules",
       "integrations": "Integrations",
-      "integrationsHint": "Where to find brackets to draw for. These stay in this browser, so everyone who draws from a bracket needs to set them up.",
+      "integrationsHint": "Connect start.gg or Blame the Pads to pull matches from a bracket. Saved in this browser only, so anyone drawing from a bracket needs to set them up.",
       "streamDashboard": "Stream dashboard",
-      "copyDockUrl": "Copy dashboard URL for an OBS dock",
-      "dockUrlCopied": "Copied dashboard URL to clipboard",
+      "copyDockUrl": "Copy OBS dock URL",
+      "dockUrlCopied": "Copied OBS dock URL to clipboard",
       "eligibleCharts": "Eligible charts",
       "eligibleChartsCount": "Eligible charts ({count, number})",
-      "configMissing": "This config doesn't exist. It may have been deleted."
+      "configMissing": "Couldn't find this config. It may have been deleted."
     },
     "controls": {
       "drawerTitle": "Settings",

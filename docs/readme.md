@@ -26,7 +26,7 @@ Additional sets can be drawn within a single match, and kept separately, or merg
 
 The app has many detailed settings giving you fine-grained control over exactly which songs and charts are picked from the selected game. Access the settings page with the gear button in the top right.
 
-The settings page has a section for each kind of setting. _Draw configs_ holds the presets you can draw from, _Event rules_ (_Global Settings_ in classic mode) applies to every draw no matter which config it used, and _This Browser Only_ holds display choices that nobody else sees. Event mode adds _Integrations_, for linking start.gg and Blame the Pads brackets, and a link to the [stream dashboard](obs.md).
+Settings are grouped into sections: _Draw configs_ manages your presets, _Event rules_ (_Global Settings_ in classic mode) applies across all draws, and _This Browser Only_ stores your personal display options. Event mode also adds _Integrations_ (for start.gg and Blame the Pads) and a link to the [stream dashboard](obs.md).
 
 Some of the less self-explanatory settings are described below.
 
@@ -123,7 +123,7 @@ Every match can have a title and any number of players. Enter them in the "New D
 
 ![Screenshot of the New Draw dialog with a title and two players](images/new-draw.png)
 
-They appear above each drawn set of cards, along with a count of the charts each player has won. To change them later, use "Edit Title & Players" in the match's edit menu. If you would rather not see them at all, turn off "Show player & round labels on draws" in the settings page.
+They appear above each drawn set along with each player's win count. You can change them later via "Edit Title & Players" in the match menu, or hide them by turning off "Show player & round labels on draws" on the settings page.
 
 ![Screenshot of player labels on a drawn set](images/player-labels.png)
 
@@ -145,7 +145,7 @@ Each drawn set has a camera icon in the top right. This saves an image of the cu
 
 ## Save/Load Settings
 
-Draw configs can be exported to a JSON file and imported again, which makes them easy to share between devices or edit by hand. "Import configs…" and "Export configs…" are in the menu next to "New" above your list of configs. A single config can also be exported from its own menu.
+Draw configs can be exported to and imported from JSON, making them easy to share or edit by hand. Find "Import configs…" and "Export configs…" in the menu next to "New" above the config list, or export a single config from its own menu.
 
 ![Screenshot of the import and export menu above a list of draw configs](images/save-load.png)
 
@@ -155,13 +155,13 @@ The app is aware of when it is loaded into an OBS Browser Source and will automa
 
 ## SM5/ITG imports
 
-Running card draw based on local ITG song packs is easy. Simply drag and drop the pack's folder or `.zip` file into the browser window to begin, or choose "Create custom data…" at the bottom of a config's _Game Data_ menu. The imported pack is published online as a new custom data set, so that everyone in an event can draw from it.
+Drag and drop an ITG pack folder or `.zip` file into the browser window to import it, or choose "Create custom data…" at the bottom of a config's _Game Data_ menu. The pack is published as a custom data set so everyone in the event can draw from it.
 
 ![Screenshot of a dialog confirming a song pack import](images/local-import-dialog.png)
 
 The app has special support for tiered packs as used in some tournaments where each song title includes a tier tag `[T01] Song Name`. When importing in tiered mode, the draw settings will allow you to draw charts based on the given tier rather than the chart difficulty levels.
 
-You can also build a pack into your own copy of the app, using a local development copy of the project.
+You can also build a pack directly into a local development copy of the project.
 
 In a terminal:
 
