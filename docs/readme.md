@@ -6,11 +6,6 @@
 
 The app's primary feature is **Card Draw**, or the ability to pull a few random selections from the hundreds of possible songs in the game. This is most often used in tournament play to decide what songs competitors should play when facing off against each other.
 
-It is an offline-enabled PWA, which means:
-
-- After visiting once in any modern browser, most features are usable completely offline.
-- Most browsers give you the option to install it as a standalone app ("add to home page" on iOS), letting it exist on its own outside of the browser.
-
 # Card Draw
 
 DDR Tools has song data available from a variety of different games. Each [draw config](#settings) picks one from its _Game Data_ menu, and you can also [import packs from ITG/SM5](#sm5itg-imports). If there are other games you would like to see the app support, [please reach out](#contact)!

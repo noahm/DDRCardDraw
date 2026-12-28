@@ -9,6 +9,8 @@ https://next.ddr.tools/e/x0al49meVHr97AHKScNRd/cab/default/source/p1-name
                          ^^^^^^ eventId ^^^^^^     ^cabId^
 ```
 
+Note: the hostname in API examples is not the one you visit directly (`next.ddr.tools`) but the hostname of the live-sync backend that coordinates the whole app (`live.ddr.tools`).
+
 ## Player name
 
 ```

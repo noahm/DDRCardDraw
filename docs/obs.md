@@ -1,8 +1,8 @@
 # OBS Sources
 
-The app provides a number of single-purpose URLs for use within OBS as browser type source. Each individual cab has its own set of sources, which will update as the match assigned to that cab changes. A few sources cover the whole event rather than one cab — see [drawn chart sources](#drawn-chart-sources) below.
+The app provides a number of single-purpose URLs for use within OBS as browser source. Each individual cab has its own set of sources, which will update as the match assigned to that cab changes. A few sources cover the whole event rather than one cab — see [drawn chart sources](#drawn-chart-sources) below.
 
-They all live on the stream dashboard, which you can reach from the settings page (the gear button in the top right) or from any cab's menu in the sidebar.
+You have easy access to all URLs on the stream dashboard, which you can reach from the settings page (the gear button in the top right) or from any cab's menu in the sidebar. (Pro tip: add the stream dashboard as a custom browser dock in OBS directly. Go to `Docs > Custom Browser Docks...` in OBS and paste in the url of your event's stream dashboard.)
 
 ![Screenshot of a cab's menu, with a link to its OBS sources](images/obs/source-menu.png)
 
@@ -24,7 +24,7 @@ Paste the copied URL into the properties and click OK.
 
 If you have a match assigned to the chosen cab, then you should see the text appear immediately. If nothing is assigned to the cab, then the source will display nothing at all.
 
-Pronouns come from whatever a player has published on their start.gg profile, so they only fill in for matches drawn from start.gg, and only for players who have set them. A part with nothing behind it is left out entirely rather than showing empty parentheses, so a player with no pronouns still reads `Alice (3)`.
+Pronouns come from whatever a player has published on their start.gg profile, so they only fill in for matches drawn from start.gg, and only for players who have set them. A part with nothing behind it is left out entirely rather than showing empty parentheses, so a player with no pronouns simply reads `Alice (3)`.
 
 Inside OBS, sources always render in dark mode, so text is white by default. If you want dark text instead, set a `color` rule in your custom CSS as described below.
 
