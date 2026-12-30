@@ -31,6 +31,13 @@ function formatLevel(level: number) {
   return Number.isInteger(level) ? level.toString() : level.toFixed(1);
 }
 
+/** x axis labels small enough to fit one under every bar on a phone */
+const compactTick = {
+  transform: "translate(0, 10)",
+  fontSize: 10,
+  fill: "currentColor",
+};
+
 export function DiffHistogram({ charts }: Props) {
   const isNarrow = useIsNarrow();
   const gameData = useGameData();
@@ -106,11 +113,15 @@ export function DiffHistogram({ charts }: Props) {
   // is the one on top of the stack. Only it gets a label, showing the total.
   const topSeries = series[series.length - 1].name;
   // totals over every bar turn to mush once the bars get thin
-  const withTotals = data.length <= (isNarrow ? 10 : 24);
+  const withTotals = data.length <= (isNarrow ? 20 : 24);
+  // on a phone, give the room a y axis takes up to the bars, whose totals
+  // already say how tall they are
+  const compact = isNarrow && withTotals;
+  const phoneHeight = 240;
 
   return (
     <BarChart
-      h={isNarrow ? 200 : 300}
+      h={isNarrow ? phoneHeight : 300}
       data={data}
       dataKey="level"
       series={series}
@@ -120,11 +131,19 @@ export function DiffHistogram({ charts }: Props) {
       // leave headroom above the tallest stack for its total label
       barChartProps={{ margin: { top: 16, bottom: 30 } }}
       xAxisProps={{
-        interval: "preserveStartEnd",
+        interval: compact ? 0 : "preserveStartEnd",
         minTickGap: 8,
         tickFormatter: formatLevel,
+        ...(compact && { tick: compactTick }),
       }}
-      yAxisProps={{ allowDecimals: false }}
+      withYAxis={!compact}
+      gridAxis={compact ? "none" : "x"}
+      yAxisProps={{
+        allowDecimals: false,
+        // no scale to keep to round numbers, so fill the height
+        ...(compact && { domain: [0, "dataMax"] }),
+      }}
+      barLabelColor={compact ? "var(--mantine-color-text)" : undefined}
       withBarValueLabel={withTotals}
       valueLabelProps={(item: BarChartSeries) =>
         item.name === topSeries
@@ -132,11 +151,19 @@ export function DiffHistogram({ charts }: Props) {
               dataKey: "total",
               position: "top",
               offset: 6,
+              ...(compact && { fontSize: compactTick.fontSize }),
               formatter: (total) => (total ? String(total) : ""),
             }
           : { content: () => null }
       }
       tooltipProps={{
+        // there's no room beside the bars on a phone, so drop the tooltip
+        // below them, over the first of the cards
+        ...(isNarrow && {
+          position: { y: phoneHeight - 30 },
+          allowEscapeViewBox: { y: true },
+          wrapperStyle: { zIndex: 1 },
+        }),
         content: ({ label, payload }) => {
           const stack = (payload || []).filter((item) => item.value).reverse();
           if (!stack.length) {
