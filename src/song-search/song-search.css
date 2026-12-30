@@ -1,3 +1,7 @@
+.jacket {
+  flex: none;
+}
+
 .editAuthor {
   display: flex;
   align-items: center;

@@ -31,12 +31,16 @@ import { drawingsSlice } from "../state/drawings.slice";
 import { playerDisplayName } from "../models/Drawing";
 import { useHref, useNavigate } from "react-router-dom";
 import { routableCabDashboardPath } from "./copy-obs-source";
+import { useInObs } from "../theme-toggle";
 
 /** whether the cabs are showing on a phone, where they open over the draws */
 export const cabDrawerOpenAtom = atom(false);
 
 export function CabManagement() {
-  return useIsNarrow() ? <CabDrawer /> : <CabPanel />;
+  const isNarrow = useIsNarrow();
+  // the button that opens the drawer is in the toolbar, which OBS docks lack
+  const inObs = useInObs();
+  return isNarrow && !inObs ? <CabDrawer /> : <CabPanel />;
 }
 
 function CabDrawer() {

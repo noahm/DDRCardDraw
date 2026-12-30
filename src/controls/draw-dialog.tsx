@@ -158,7 +158,10 @@ export function DrawDialog(props: Props) {
       )}
       {/* hidden rather than unmounted, so a look at another source doesn't
           lose the title and players typed here */}
-      <div hidden={source !== "custom"}>
+      <div
+        hidden={source !== "custom"}
+        className={source === "custom" ? styles.fillDialog : undefined}
+      >
         <CustomDrawForm disableCreate={!configId} onSubmit={handleDraw} />
       </div>
       {source === "startgg-versus" && (

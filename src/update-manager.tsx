@@ -24,7 +24,11 @@ function getRunningBuild() {
   }
 }
 
-/** the build a reload would get, or undefined if that can't be determined */
+/**
+ * The build a reload would get, or undefined if that can't be determined. The
+ * service worker keeps this page as `/`, so asking for it by name always goes
+ * to the network rather than getting an old copy back.
+ */
 async function getDeployedBuild() {
   try {
     const response = await fetch("/index.html", { cache: "no-store" });

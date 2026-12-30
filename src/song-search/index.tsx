@@ -162,6 +162,9 @@ export function SongSearch(props: Props) {
         scrollbars="y"
         mah={isNarrow ? "calc(100dvh - 8rem)" : "60vh"}
         mt="xs"
+        // as wide as the dialog rather than the longest title, so that a title
+        // is what gets cut short and not the difficulty after it
+        styles={{ content: { minWidth: "100%", width: "100%" } }}
       >
         {items.map((data, idx) => (
           <SearchResult

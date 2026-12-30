@@ -74,9 +74,9 @@ export function SearchResult({
       }}
     >
       <Group justify="space-between" wrap="nowrap">
-        <Group gap="sm" wrap="nowrap">
-          <SongJacket song={song} height={26} className={styles.img} />
-          <Text size="sm" truncate>
+        <Group gap="sm" wrap="nowrap" miw={0} flex={1}>
+          <SongJacket song={song} height={26} className={styles.jacket} />
+          <Text size="sm" truncate title={title}>
             {text}
           </Text>
         </Group>

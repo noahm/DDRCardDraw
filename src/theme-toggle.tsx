@@ -76,6 +76,8 @@ if (window.obsstudio) {
   window.obsstudio.getControlLevel(() => {
     useThemeStore.getState().setIsObsSource(true);
   });
+  // there's no header in OBS for sticky things to keep clear of
+  document.documentElement.style.setProperty("--header-height", "0px");
 }
 
 export const useInObs = () => useThemeStore((s) => s.inObs);
