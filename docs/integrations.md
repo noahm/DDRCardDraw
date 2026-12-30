@@ -32,7 +32,7 @@ To draw a heat, click "Draw!", set "Players from" to "start.gg (gauntlet)", and 
 
 start.gg has no way for other apps to report results for more than two players, so enter them there yourself:
 
-1. In DDR Tools, open "Edit Scores" and switch to the [Standings](#standings) tab.
+1. In DDR Tools, open "Edit Scores", switch to the [Standings](#standings) tab, and turn on "Entry order". This lists players in the same order as start.gg, with just their points for each game.
 2. On start.gg, open the group's match details and go to the "Report" tab.
 3. Enter each player's points for every song, with one song per game. Or skip to "Finalize Match" and enter only the total points.
 4. Finalize the placements to move players into their next group.
@@ -60,8 +60,6 @@ Choose "Edit Scores" from the menu of a drawn set. `Enter` saves a score and mov
 ### Standings
 
 The "Standings" tab beside the scores shows each player's points per song and in total, across every set in the match. A song counts as soon as one player has a score on it. Players level on points share a place, and are listed in order of total score.
-
-"Copy points" copies the points per song and totals as a table, ready to paste into a spreadsheet or refer to while entering results elsewhere.
 
 To show standings on stream, use the [Gauntlet Standings](obs.md#gauntlet-standings) source.
 

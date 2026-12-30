@@ -1,15 +1,14 @@
-import { Badge, Button, Group, Table } from "@mantine/core";
-import { IconCopy } from "@tabler/icons-react";
+import { Badge, Group, Switch, Table } from "@mantine/core";
+import { useState } from "react";
 import { useDrawing } from "../drawing-context";
 import { type GauntletScoredMeta } from "../models/Drawing";
 import {
   computeGauntletStandings,
+  type GauntletStandings,
   playableCharts,
-  standingsToTsv,
 } from "../models/gauntlet-standings";
 import { formatScore, scoreTypeOf } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
-import { copyTextToClipboard } from "../utils/share";
 import styles from "./standings-table.css";
 
 /**
@@ -26,6 +25,7 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
   const pocketPicks = useDrawing((d) => d.pocketPicks);
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
   const showAverage = useEventSettings((s) => s.showAverageScore);
+  const [entryOrder, setEntryOrder] = useState(false);
 
   const standings = computeGauntletStandings(
     meta,
@@ -40,6 +40,33 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
       <p className={styles.empty}>
         No scores yet. Standings appear as soon as a song has one.
       </p>
+    );
+  }
+
+  // only start.gg needs results typed in by hand
+  const canUseEntryOrder = meta.type === "startgg";
+  const footer = (
+    <Group justify="space-between" mt="xs">
+      <p className={styles.payout}>
+        paying {pointsPerPlace.join(", ")} by place
+      </p>
+      {canUseEntryOrder && (
+        <Switch
+          size="sm"
+          label="Entry order"
+          checked={entryOrder}
+          onChange={(e) => setEntryOrder(e.currentTarget.checked)}
+        />
+      )}
+    </Group>
+  );
+
+  if (canUseEntryOrder && entryOrder) {
+    return (
+      <div>
+        <EntryTable meta={meta} standings={standings} />
+        {footer}
+      </div>
     );
   }
 
@@ -116,24 +143,61 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
           ))}
         </Table.Tbody>
       </Table>
-      <Group justify="space-between" mt="xs">
-        <p className={styles.payout}>
-          paying {pointsPerPlace.join(", ")} by place
-        </p>
-        <Button
-          size="compact-sm"
-          variant="light"
-          leftSection={<IconCopy size={16} />}
-          onClick={() =>
-            void copyTextToClipboard(
-              standingsToTsv(standings),
-              "Copied points to clipboard",
-            )
-          }
-        >
-          Copy points
-        </Button>
-      </Group>
+      {footer}
     </div>
+  );
+}
+
+/**
+ * Just the points, laid out like start.gg's report form for a free-for-all
+ * group: its players in its order, and a numbered game per song. Whoever types
+ * them in can then read straight down a column.
+ */
+function EntryTable(props: {
+  meta: GauntletScoredMeta;
+  standings: GauntletStandings;
+}) {
+  const { playedCharts, rows } = props.standings;
+  const rowsById = new Map(rows.map((row) => [row.player.id, row]));
+  return (
+    <Table striped verticalSpacing={6} horizontalSpacing="sm">
+      <Table.Thead>
+        <Table.Tr>
+          <Table.Th className={styles.player}>Player</Table.Th>
+          {playedCharts.map(({ id, chart }, index) => (
+            <Table.Th
+              key={id}
+              className={styles.songHeading}
+              title={chart.nameTranslation || chart.name}
+            >
+              Game {index + 1}
+              <span className={styles.picker}>
+                {chart.nameTranslation || chart.name}
+              </span>
+            </Table.Th>
+          ))}
+          <Table.Th className={styles.numeric}>Total</Table.Th>
+        </Table.Tr>
+      </Table.Thead>
+      <Table.Tbody>
+        {props.meta.players.map((player) => {
+          // standings hold a row for every player in the draw
+          const row = rowsById.get(player.id)!;
+          return (
+            <Table.Tr key={player.id}>
+              <Table.Td>{row.name}</Table.Td>
+              {playedCharts.map(({ id }) => (
+                <Table.Td key={id} className={styles.numeric}>
+                  {row.results[id]?.points ?? 0}
+                </Table.Td>
+              ))}
+              <Table.Td className={`${styles.numeric} ${styles.total}`}>
+                {row.totalPoints}
+              </Table.Td>
+            </Table.Tr>
+          );
+        })}
+      </Table.Tbody>
+    </Table>
   );
 }
