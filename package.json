@@ -72,7 +72,7 @@
     "@urql/exchange-graphcache": "^7.2.3",
     "autoprefixer": "10.4.23",
     "babel-loader": "10.0.0",
-    "better-sqlite3": "12.5.0",
+    "better-sqlite3": "^13.2.0",
     "cacheable-lookup": "7.0.0",
     "canvas": "3.2.3",
     "classnames": "2.5.1",
