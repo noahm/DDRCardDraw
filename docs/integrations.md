@@ -34,7 +34,7 @@ start.gg has no way for other apps to report results for more than two players, 
 
 1. In DDR Tools, open "Edit Scores", switch to the [Standings](#standings) tab, and turn on "Entry order". This lists players in the same order as start.gg, with just their points for each game.
 2. On start.gg, open the group's match details and go to the "Report" tab.
-3. Enter each player's points for every song, with one song per game. Or skip to "Finalize Match" and enter only the total points.
+3. Go straight to "Finalize Match" and enter each player's total points. To show points for every song on start.gg as well, fill in the "Game" tabs first instead, with one song per game.
 4. Finalize the placements to move players into their next group.
 
 See start.gg's guide to [reporting free-for-all scores](https://help.start.gg/en/articles/13766355-reporting-scores-in-a-free-for-all-event) for more.
