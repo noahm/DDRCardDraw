@@ -24,6 +24,7 @@ import { domToPng } from "modern-screenshot";
 import { useState, lazy, Suspense } from "react";
 import { useErrorBoundary } from "react-error-boundary";
 import { useDrawing } from "../drawing-context";
+import { playableCharts } from "../models/gauntlet-standings";
 import {
   CHART_DRAWN,
   CHART_PLACEHOLDER,
@@ -400,6 +401,14 @@ export function DrawingActions() {
   }
   actions.push(alterSet);
 
+  const gauntletScored = isGauntletScored(drawingMeta);
+  const showAverage = useEventSettings((s) => s.showAverageScore);
+  // Room for every song in the standings, which has the wider table: place,
+  // player and points, then about 7.7em a song. Set from the songs drawn, not
+  // the ones scored so far, so it holds still as scores come in.
+  const songs = useDrawing((d) => playableCharts(d).length);
+  const gauntletWidth = `${16 + songs * 7.7 + (showAverage ? 6 : 0)}em`;
+
   return (
     <>
       <ActionToolbar title={t("drawing.setActions")} actions={actions} />
@@ -408,7 +417,10 @@ export function DrawingActions() {
           onClose={() => setScoringOpen(false)}
           opened={scoringOpen}
           title="Score Editor"
-          size="auto"
+          // the same size on both tabs, and growing down from a fixed top edge,
+          // so the tabs stay where they are
+          size={gauntletScored ? gauntletWidth : "auto"}
+          centered={!gauntletScored}
         >
           <Suspense fallback={<DelayedSpinner />}>
             {isGauntletScored(drawingMeta) ? (
@@ -420,10 +432,10 @@ export function DrawingActions() {
                   <Tabs.Tab value="scores">Scores</Tabs.Tab>
                   <Tabs.Tab value="standings">Standings</Tabs.Tab>
                 </Tabs.List>
-                <Tabs.Panel value="scores">
+                <Tabs.Panel style={{ overflowX: "auto" }} value="scores">
                   <ScoreEditor meta={drawingMeta} />
                 </Tabs.Panel>
-                <Tabs.Panel value="standings">
+                <Tabs.Panel style={{ overflowX: "auto" }} value="standings">
                   <StandingsTable meta={drawingMeta} />
                 </Tabs.Panel>
               </Tabs>

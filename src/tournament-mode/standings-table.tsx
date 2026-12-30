@@ -41,14 +41,18 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
   }
 
   return (
-    <div className={styles.standings}>
+    <div>
       <Table striped verticalSpacing={6} horizontalSpacing="sm">
         <Table.Thead>
           <Table.Tr>
             <Table.Th>#</Table.Th>
-            <Table.Th>Player</Table.Th>
+            <Table.Th className={styles.player}>Player</Table.Th>
             {playedCharts.map(({ id, chart, pickedBy }) => (
-              <Table.Th key={id} className={styles.songHeading}>
+              <Table.Th
+                key={id}
+                className={styles.songHeading}
+                title={chart.nameTranslation || chart.name}
+              >
                 {chart.nameTranslation || chart.name}
                 {pickedBy && nameOf.has(pickedBy) && (
                   <span className={styles.picker}>
