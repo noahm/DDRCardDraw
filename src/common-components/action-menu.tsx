@@ -5,9 +5,9 @@ import {
   cloneElement,
   createContext,
   JSX,
+  type KeyboardEvent,
   ReactNode,
   useContext,
-  useRef,
   useState,
 } from "react";
 import { useIsNarrow } from "../hooks/useMediaQuery";
@@ -154,11 +154,33 @@ export function MenuActions(props: {
   );
 }
 
+/** Mantine only opens a submenu on the right arrow, so these stand in for it */
+function openSubMenuOnEnter(e: KeyboardEvent<HTMLButtonElement>) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  e.currentTarget.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+  );
+}
+
 function MenuItems({ actions }: { actions: MenuAction[] }) {
   return actions.map((action) => [
     action.divided && <Menu.Divider key={`${action.key}-divider`} />,
     action.children ? (
-      <SubMenu key={action.key} action={action} />
+      <Menu.Sub key={action.key}>
+        <Menu.Sub.Target>
+          <Menu.Sub.Item
+            leftSection={action.icon}
+            disabled={action.disabled}
+            onKeyDown={openSubMenuOnEnter}
+          >
+            {action.label}
+          </Menu.Sub.Item>
+        </Menu.Sub.Target>
+        <Menu.Sub.Dropdown>
+          <MenuItems actions={action.children} />
+        </Menu.Sub.Dropdown>
+      </Menu.Sub>
     ) : (
       <Menu.Item
         key={action.key}
@@ -172,45 +194,6 @@ function MenuItems({ actions }: { actions: MenuAction[] }) {
       </Menu.Item>
     ),
   ]);
-}
-
-/** an item with a submenu, filling in where Mantine's falls short on keyboards */
-function SubMenu({ action }: { action: MenuAction }) {
-  const itemRef = useRef<HTMLButtonElement>(null);
-  return (
-    <Menu.Sub>
-      <Menu.Sub.Target>
-        <Menu.Sub.Item
-          ref={itemRef}
-          leftSection={action.icon}
-          disabled={action.disabled}
-          onKeyDown={(e) => {
-            // only the right arrow opens a submenu by itself, so have these
-            // stand in for it
-            if (e.key !== "Enter" && e.key !== " ") return;
-            e.preventDefault();
-            e.currentTarget.dispatchEvent(
-              new KeyboardEvent("keydown", {
-                key: "ArrowRight",
-                bubbles: true,
-              }),
-            );
-          }}
-        >
-          {action.label}
-        </Menu.Sub.Item>
-      </Menu.Sub.Target>
-      <Menu.Sub.Dropdown
-        onKeyDown={(e) => {
-          // this closes the submenu, but Mantine 9.5 looks for the item to
-          // return focus to by the wrong id and loses it instead
-          if (e.key === "ArrowLeft") itemRef.current?.focus();
-        }}
-      >
-        <MenuItems actions={action.children!} />
-      </Menu.Sub.Dropdown>
-    </Menu.Sub>
-  );
 }
 
 function SheetRows(props: { actions: MenuAction[]; close: () => void }) {
