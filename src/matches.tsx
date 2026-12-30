@@ -275,7 +275,10 @@ function FreeForAllGroups(props: {
       <LoadingCard>loading content for a gauntlet</LoadingCard>
     ) : null;
   }
-  const groups = sets.nodes?.filter((s) => !!s) ?? [];
+  // start.gg's own filter runs up to a minute behind, and still returns a group
+  // that was only just completed (3)
+  const groups =
+    sets.nodes?.filter((s) => !!s).filter((s) => s.state !== 3) ?? [];
   // never fewer than the page being shown, so that finishing the last heats on
   // it still leaves a way back
   const totalPages = Math.max(sets.pageInfo?.totalPages ?? 1, props.page);

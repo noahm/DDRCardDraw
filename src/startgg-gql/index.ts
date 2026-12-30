@@ -158,6 +158,7 @@ const GauntletGroupsDoc: typeof GauntletGroupsDocument = gql`
           id
           fullRoundText
           identifier
+          state
           slots {
             id
             prereqType
