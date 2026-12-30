@@ -16,6 +16,7 @@ import {
   IconHistory,
   IconLayoutGrid,
   IconList,
+  IconRefresh,
   IconTrash,
 } from "@tabler/icons-react";
 import React, { JSX, useRef, useState } from "react";
@@ -39,6 +40,8 @@ import { useHref } from "react-router-dom";
 import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
 import { BackLink } from "../settings/back-link";
+import { notify } from "../notify";
+import { useReloadSources } from "../party/reload-sources";
 import ReactCodeMirror from "@uiw/react-codemirror";
 
 export function Dashboard() {
@@ -63,6 +66,9 @@ export function Dashboard() {
             </em>
           </p>
         )}
+        <section>
+          <ReloadSourcesButton />
+        </section>
         <section style={{ maxWidth: "600px" }}>
           <EditDialog
             sourceId={currentEdit}
@@ -100,6 +106,40 @@ export function Dashboard() {
         <CssEditor />
       </div>
     </>
+  );
+}
+
+/** sources keep running the version they loaded with until this is pressed */
+function ReloadSourcesButton() {
+  const { t } = useIntl();
+  const reloadSources = useReloadSources();
+  const [waiting, setWaiting] = useState(false);
+
+  async function handleClick() {
+    if (!confirm(t("obsDashboard.reloadSourcesConfirm"))) return;
+    setWaiting(true);
+    const sent = await reloadSources();
+    setWaiting(false);
+    notify.show({
+      id: "reload-sources",
+      intent: sent ? "success" : "danger",
+      message: t(
+        sent
+          ? "obsDashboard.reloadSourcesSent"
+          : "obsDashboard.reloadSourcesFailed",
+      ),
+    });
+  }
+
+  return (
+    <Button
+      variant="default"
+      leftSection={<IconRefresh size={16} />}
+      loading={waiting}
+      onClick={() => void handleClick()}
+    >
+      {t("obsDashboard.reloadSources")}
+    </Button>
   );
 }
 

@@ -4,7 +4,7 @@ import { Button, Stack } from "@mantine/core";
 import { notify } from "./notify";
 import { useIntl } from "./hooks/useIntl";
 import { IconHistory } from "@tabler/icons-react";
-import { useInObs } from "./theme-toggle";
+import { isSourcePage } from "./obs-sources/is-source-page";
 
 const UPDATE_NOTIFICATION = "app-update";
 
@@ -48,7 +48,6 @@ async function getDeployedBuild() {
  */
 export function UpdateManager() {
   const { t } = useIntl();
-  const isObs = useInObs();
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
 
@@ -57,6 +56,9 @@ export function UpdateManager() {
     let lastCheck = Date.now();
 
     async function offerNewBuild() {
+      // a stream source only updates when somebody asks for it on the stream
+      // dashboard, which reaches it through the event's connection
+      if (isSourcePage()) return;
       const build = await getDeployedBuild();
       // each build is only offered once, so dismissing it sticks
       if (!runningBuild || !build || build === offeredBuild) return;
@@ -64,10 +66,6 @@ export function UpdateManager() {
       // rolled back to what's already running
       if (build === runningBuild) {
         notify.hide(UPDATE_NOTIFICATION);
-        return;
-      }
-      if (isObs) {
-        window.location.reload();
         return;
       }
       notify.show({
@@ -98,8 +96,8 @@ export function UpdateManager() {
     });
 
     // The worker only announces a build once, and the check that follows can
-    // fail or be served the old page. An OBS source has nobody to come back to
-    // it, so without another look it would stay on the old build.
+    // fail or be served the old page. An OBS dock never goes out of view, so
+    // without another look it would stay on the old build.
     const checkTimer = setInterval(() => void offerNewBuild(), CHECK_INTERVAL);
 
     // timers don't run while a phone is asleep or the app is in the background,

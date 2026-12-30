@@ -28,6 +28,12 @@ Pronouns come from whatever a player has published on their start.gg profile, so
 
 Inside OBS, sources always render in dark mode, so text is white by default. If you want dark text instead, set a `color` rule in your custom CSS as described below.
 
+## Updating to a new version
+
+Sources never reload themselves, so an app update can't interrupt your stream. When you're ready for a new version, press "Reload all sources" at the top of the stream dashboard. Every source connected to the event reloads at once, and may go blank for a moment.
+
+The dashboard itself shows a message when an update is available. Apply that first, then reload your sources.
+
 ## Gauntlet standings
 
 The **Gauntlet Standings** row shows each player's scores and points for a match of more than two players. It has an average score column when "Show average scores in standings" is on under _Event rules_ in the settings. To override that for one source, pick "Show average" or "Hide average" on the dashboard, or add `average=show` or `average=hide` to its URL. Custom CSS can target the column with `[data-field="average-heading"]` and `[data-field="average"]`.

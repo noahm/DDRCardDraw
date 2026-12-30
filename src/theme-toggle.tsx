@@ -82,6 +82,9 @@ if (window.obsstudio) {
 
 export const useInObs = () => useThemeStore((s) => s.inObs);
 export const useInObsSource = () => useThemeStore((s) => s.obsBrowserSource);
+/** as `useInObsSource`, but for outside of rendering */
+export const isObsBrowserSource = () =>
+  useThemeStore.getState().obsBrowserSource;
 
 /**
  * Current app theme. A browser source in OBS is always dark regardless of the

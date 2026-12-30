@@ -1,5 +1,5 @@
 import usePartySocket from "partysocket/react";
-import type { Broadcast } from "./types";
+import type { Broadcast, ReloadSourcesMessage } from "./types";
 import { useAppDispatch } from "../state/store";
 import { receivePartyState } from "../state/central";
 import { startAppListening } from "../state/listener-middleware";
@@ -14,6 +14,8 @@ import { PARTY_HOST } from "./host";
 import { notify, type Intent } from "../notify";
 import { useIntl } from "../hooks/useIntl";
 import { useInObs } from "../theme-toggle";
+import { isSourcePage } from "../obs-sources/is-source-page";
+import { ReloadSourcesProvider } from "./reload-sources";
 import {
   setBlockedActionHandler,
   setPartyConnectionHealthy,
@@ -45,6 +47,8 @@ const DURABILITY_POLL_MS = 5000;
  * be there a poll later keeps that from raising a scary toast for two seconds.
  */
 const DURABILITY_STALL_POLLS = 2;
+/** how long the server has to pass on a request for sources to reload */
+const RELOAD_SOURCES_TIMEOUT_MS = 5000;
 
 export function PartySocketManager(props: {
   roomName?: string;
@@ -73,6 +77,9 @@ export function PartySocketManager(props: {
   // re-show callbacks for toasts that were dismissed on their way into the
   // diagnostics dialog but describe a problem that is still happening
   const restoreOnClose = useRef(new Map<string, () => void>());
+
+  // settles a request made from here for sources to reload
+  const onSourcesReloading = useRef<() => void>(undefined);
 
   /** dismiss a toast for good, cancelling any pending re-show */
   const clearToast = useCallback((key: string) => {
@@ -197,6 +204,10 @@ export function PartySocketManager(props: {
           case "persisted":
             syncRef.current?.handlePersisted(data.seq);
             break;
+          case "reload-sources":
+            onSourcesReloading.current?.();
+            if (isSourcePage()) window.location.reload();
+            break;
         }
       } catch (e) {
         console.warn("failed to handle party socket message", e);
@@ -222,6 +233,29 @@ export function PartySocketManager(props: {
       });
     },
   });
+
+  const reloadSources = useCallback(
+    () =>
+      new Promise<boolean>((resolve) => {
+        // sent now or not at all: the socket would hold it until it reconnects,
+        // which could be any time later
+        if (socket.readyState !== WebSocket.OPEN) {
+          resolve(false);
+          return;
+        }
+        const timeout = setTimeout(
+          () => resolve(false),
+          RELOAD_SOURCES_TIMEOUT_MS,
+        );
+        onSourcesReloading.current = () => {
+          clearTimeout(timeout);
+          resolve(true);
+        };
+        const message: ReloadSourcesMessage = { type: "reload-sources" };
+        socket.send(JSON.stringify(message));
+      }),
+    [socket],
+  );
 
   useEffect(() => {
     setBlockedActionHandler(() => {
@@ -420,5 +454,9 @@ export function PartySocketManager(props: {
       </section>
     );
   }
-  return props.children;
+  return (
+    <ReloadSourcesProvider value={reloadSources}>
+      {props.children}
+    </ReloadSourcesProvider>
+  );
 }

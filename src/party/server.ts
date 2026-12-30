@@ -14,6 +14,7 @@ import type {
   Ping,
   Pong,
   ReduxAction,
+  ReloadSourcesMessage,
   Roomstate,
   StampedAction,
 } from "./types";
@@ -554,6 +555,12 @@ export class Main extends Server<Env> {
         return;
       case "action":
         await this.handleAction(parsed, sender, message);
+        return;
+      case "reload-sources":
+        this.log("reload-sources", `connections=${this.connectionCount()}`);
+        this.broadcast(
+          JSON.stringify(<ReloadSourcesMessage>{ type: "reload-sources" }),
+        );
         return;
     }
   }

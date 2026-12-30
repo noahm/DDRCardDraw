@@ -171,6 +171,10 @@
     },
     "obsDashboard": {
       "dockHint": "<b>HINT:</b> add this page as a custom browser dock in OBS!",
+      "reloadSources": "Reload all sources",
+      "reloadSourcesConfirm": "Reload every OBS source for this event? They may go blank for a moment.",
+      "reloadSourcesSent": "Reloading all connected sources",
+      "reloadSourcesFailed": "No answer from the event server, so sources may not have reloaded. Try again in a moment.",
       "textSources": "OBS Text Sources",
       "globalStyles": "Global OBS Source Styles",
       "copySourceUrl": "Copy source URL",
