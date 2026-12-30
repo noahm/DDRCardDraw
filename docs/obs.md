@@ -36,7 +36,7 @@ The dashboard itself shows a message when an update is available. Apply that fir
 
 ## Gauntlet standings
 
-The **Gauntlet Standings** row shows each player's scores and points for a match of more than two players. It has an average score column when "Show average scores in standings" is on under _Event rules_ in the settings. To override that for one source, pick "Show average" or "Hide average" on the dashboard, or add `average=show` or `average=hide` to its URL. Custom CSS can target the column with `[data-field="average-heading"]` and `[data-field="average"]`.
+The **Gauntlet Standings** row shows each player's scores and points for a match of more than two players. See [Gauntlet Scoring](integrations.md#gauntlet-scoring) for how points are awarded. It has an average score column when "Show average scores in standings" is on under _Event rules_ in the settings. To override that for one source, pick "Show average" or "Hide average" on the dashboard, or add `average=show` or `average=hide` to its URL. Custom CSS can target the column with `[data-field="average-heading"]` and `[data-field="average"]`.
 
 ## Drawn chart sources
 
