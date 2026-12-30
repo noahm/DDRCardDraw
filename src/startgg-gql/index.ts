@@ -6,6 +6,7 @@ import type {
   SetNameDocument,
   EventListDocument,
   GauntletDivisionsDocument,
+  GauntletGroupsDocument,
 } from "./generated/graphql";
 import { Client, fetchExchange, gql } from "@urql/core";
 import { cacheExchange } from "@urql/exchange-graphcache";
@@ -121,6 +122,70 @@ export function useStartggPhases() {
   });
 }
 
+/**
+ * Heats of free-for-all phases still to be finished. start.gg models each group
+ * as a single set with a slot per player.
+ */
+export function useStartggGroups(phaseIds: string[], page: number) {
+  const eventSlug = useAtomValue(startggEventSlug)!;
+  return useQuery({
+    query: GauntletGroupsDoc,
+    variables: { eventSlug, phaseIds, page },
+    pause: !phaseIds.length,
+  });
+}
+
+// A request may return 1000 objects at most, and every player is worth four of
+// them here, so the page size leaves room for heats of 16. The states are all
+// of them besides completed (3) and invalid (5).
+const GauntletGroupsDoc: typeof GauntletGroupsDocument = gql`
+  query GauntletGroups($eventSlug: String!, $phaseIds: [ID]!, $page: Int!) {
+    event(slug: $eventSlug) {
+      id
+      sets(
+        filters: {
+          hideEmpty: true
+          phaseIds: $phaseIds
+          state: [1, 2, 4, 6, 7]
+        }
+        perPage: 12
+        page: $page
+      ) {
+        pageInfo {
+          totalPages
+        }
+        nodes {
+          id
+          fullRoundText
+          identifier
+          slots {
+            id
+            prereqType
+            entrant {
+              id
+              name
+              participants {
+                id
+                user {
+                  id
+                  genderPronoun
+                }
+              }
+            }
+          }
+          phaseGroup {
+            id
+            phase {
+              id
+              name
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
 const GauntletDivisions: typeof GauntletDivisionsDocument = gql`
   query GauntletDivisions($eventSlug: String!) {
     event(slug: $eventSlug) {
@@ -185,6 +250,7 @@ const EventSetsDoc: typeof EventSetsDocument = gql`
             phase {
               name
               groupCount
+              bracketType
             }
           }
         }

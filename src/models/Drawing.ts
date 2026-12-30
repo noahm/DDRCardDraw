@@ -114,7 +114,7 @@ export interface StartggVersusMeta extends StartggMeta {
 
 export interface StartggGauntletMeta extends StartggMeta {
   subtype: "gauntlet";
-  /** id of the phase */
+  /** id of the phase, or of the set for a group in a free-for-all */
   id: string;
 }
 

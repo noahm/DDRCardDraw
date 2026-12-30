@@ -20,16 +20,28 @@ Set them up under _Integrations_ on the settings page. They are saved in your br
 
 ### Gauntlets
 
-A gauntlet is a group of players who all play the same songs, ranked by [points](#gauntlet-scoring). Each heat needs its own phase on start.gg:
+A gauntlet is a group of players who all play the same songs, ranked by [points](#gauntlet-scoring). On start.gg, run these as a **free-for-all** event:
 
-- The phase's bracket type must be **Custom Schedule**. Other types are not listed.
-- Players come from the phase's seeding, so seed them into it before drawing.
-- One phase is drawn as one heat. If a phase is split into pools, everyone in it is still drawn together.
-- Keep each phase to 32 players or fewer, as only the first 32 are loaded.
+1. Create an event with a free-for-all type. Choose "Custom Format" for games without their own rules.
+2. Set the number of players per group, games per group (one per song), and players who advance.
+3. Add your players and start the bracket. Do this before drawing, as groups are only final once it has started.
 
-To draw a heat, click "Draw!", set "Players from" to "start.gg (gauntlet)", and pick the phase. A phase that has already been drawn is dimmed and can't be picked again unless you delete its match.
+To draw a heat, click "Draw!", set "Players from" to "start.gg (gauntlet)", and pick a group. Groups are dimmed while they wait for players from an earlier round. Use the refresh button above the list once those results are in. A group that has already been drawn is also dimmed, and can't be picked again unless you delete its match. Groups drop off the list once they're finalized on start.gg.
 
-**Gauntlet results are not sent to start.gg.** Copy the final placements over from the [standings](#standings) by hand.
+#### Reporting results
+
+start.gg has no way for other apps to report results for more than two players, so enter them there yourself:
+
+1. In DDR Tools, open "Edit Scores" and switch to the [Standings](#standings) tab.
+2. On start.gg, open the group's match details and go to the "Report" tab.
+3. Enter each player's points for every song, with one song per game. Or skip to "Finalize Match" and enter only the total points.
+4. Finalize the placements to move players into their next group.
+
+See start.gg's guide to [reporting free-for-all scores](https://help.start.gg/en/articles/13766355-reporting-scores-in-a-free-for-all-event) for more.
+
+#### Custom Schedule phases
+
+Phases with the "Custom Schedule" type can be drawn as gauntlets too. Each phase is one heat, made up of the first 32 players in its seeding. start.gg won't add up points or advance players for you, so a free-for-all event is the better choice for new tournaments.
 
 ## Blame the Pads
 
