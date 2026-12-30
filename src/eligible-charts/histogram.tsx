@@ -121,6 +121,7 @@ export function DiffHistogram({ charts }: Props) {
 
   return (
     <BarChart
+      mt="md"
       h={isNarrow ? phoneHeight : 300}
       data={data}
       dataKey="level"
