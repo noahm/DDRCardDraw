@@ -11,6 +11,9 @@ const UPDATE_NOTIFICATION = "app-update";
 /** coming back to the app checks for an update, at most this often */
 const MIN_CHECK_INTERVAL = 5 * 60 * 1000;
 
+/** a page that's left open checks for an update this often */
+const CHECK_INTERVAL = 15 * 60 * 1000;
+
 /** the entry script's name has a hash covering everything in the build */
 const ENTRY_SCRIPT = /\/main\.\w+\.js/;
 
@@ -90,6 +93,11 @@ export function UpdateManager() {
       onUpdated: () => void offerNewBuild(),
     });
 
+    // The worker only announces a build once, and the check that follows can
+    // fail or be served the old page. An OBS source has nobody to come back to
+    // it, so without another look it would stay on the old build.
+    const checkTimer = setInterval(() => void offerNewBuild(), CHECK_INTERVAL);
+
     // timers don't run while a phone is asleep or the app is in the background,
     // so an hourly check alone can miss an update for as long as that lasts
     function handleVisibilityChange() {
@@ -100,8 +108,10 @@ export function UpdateManager() {
       void offerNewBuild();
     }
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () =>
+    return () => {
+      clearInterval(checkTimer);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
