@@ -178,7 +178,7 @@ export function SongCardBase(props: Props) {
     protectedBy !== undefined ||
     replacedBy !== undefined
   );
-  const hasWinner = typeof winner === "number";
+  const hasWinner = winner !== undefined && winner !== null;
 
   let jacketBg = {};
   if (jacket) {
@@ -383,7 +383,7 @@ export function SongCardBase(props: Props) {
           }}
         />
       )}
-      {winner !== undefined && winner !== null && (
+      {hasWinner && (
         <CardLabel
           playerId={winner}
           type={LabelType.Winner}

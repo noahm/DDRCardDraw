@@ -61,7 +61,7 @@
       "extraOnly"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1796877720732
+    "lastUpdated": 1798169837719
   },
   "defaults": {
     "style": "single",
@@ -1925,6 +1925,13 @@
           "sanbaiTier": 15.95
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["prePrivilege"],
+          "maxScore": 2058
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 9,
@@ -1944,9 +1951,16 @@
           "lvl": 15,
           "maxScore": 1257,
           "sanbaiTier": 15.8
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["prePrivilege"],
+          "maxScore": 1998
         }
       ],
-      "flags": ["arcade"],
+      "flags": ["grandPrixPack"],
       "jacket": "ddr_world/access super [hyper] focus.jpg",
       "remyLink": "https://remywiki.com/Access_super_(hyper)_focus"
     },
@@ -3214,7 +3228,7 @@
       "flags": ["grandPrixPack"],
       "jacket": "ddr_a3/ALBIDA.jpg",
       "remyLink": "https://remywiki.com/ALBIDA",
-      "genre": "HARD RENAISSANCE"
+      "genre": "HARD RENAISSANCE/ハードルネッサンス4"
     },
     {
       "id": "ddq1DldlQ990iidO6O99q61bI1966Q0I",
@@ -11629,7 +11643,7 @@
       "flags": ["controller"],
       "jacket": "ddr_a3/Concon.jpg",
       "remyLink": "https://remywiki.com/Concon",
-      "genre": "HARD ELECTRIC POP"
+      "genre": "HARD ELECTRIC POP/ハードエレクトリックポップ"
     },
     {
       "id": "1Ol1i86OQd61IlqPb9O1060l0OQDoDQI",
@@ -17090,6 +17104,12 @@
           "maxScore": 1494
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 1902
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 7,
@@ -17109,6 +17129,12 @@
           "lvl": 12,
           "sanbaiTier": 12.35,
           "maxScore": 1392
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 1746
         }
       ],
       "flags": ["grandPrixPack"],
@@ -20376,6 +20402,63 @@
       "remyLink": "https://remywiki.com/F4SH10N"
     },
     {
+      "id": "1e14c16333b1fa8f",
+      "name": "False Cross",
+      "artist": "BlackY",
+      "bpm": "162",
+      "folder": "DDR GRAND PRIX",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 8
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 18
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 8
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 18
+        }
+      ],
+      "flags": ["prePrivilege"],
+      "jacket": "ddr_grand_prix/False Cross.jpg",
+      "remyLink": "https://remywiki.com/False_Cross"
+    },
+    {
       "id": "9QlqQb9qO008DIPbq8DOlP60P110DPi1",
       "name": "Far east nightbird",
       "artist": "猫叉Master",
@@ -21169,6 +21252,60 @@
       "jacket": "ddr_x2/FIRE FIRE.png",
       "remyLink": "https://remywiki.com/FIRE_FIRE",
       "genre": "BUCHIAGE TRANCE"
+    },
+    {
+      "id": "6I1i8b0qi6Oql8Qbb11OO819POQd6PoI",
+      "name": "FIRE IN MY HEART",
+      "artist": "Spacelectro",
+      "bpm": "65-131",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 174
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 4,
+          "maxScore": 441
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 822
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1374
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 4,
+          "maxScore": 438
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 783
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13,
+          "maxScore": 1368
+        }
+      ],
+      "flags": ["arcade"],
+      "jacket": "ddr_world/FIRE IN MY HEART.jpg",
+      "remyLink": "https://remywiki.com/FIRE_IN_MY_HEART"
     },
     {
       "id": "qqDOddP66Ol1q1IIOb1OPO68DP1ood1i",
@@ -27158,6 +27295,12 @@
           "maxScore": 1380
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "maxScore": 1773
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 7,
@@ -27176,6 +27319,12 @@
           "lvl": 13,
           "sanbaiTier": 13.1,
           "maxScore": 1395
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "maxScore": 1743
         }
       ],
       "flags": ["grandPrixPack"],
@@ -30613,6 +30762,64 @@
       "genre": "NEO HiTECH FUTURE"
     },
     {
+      "id": "bba15e20047b5093",
+      "name": "Innocence",
+      "artist": "ZERO+ZIBA",
+      "bpm": "120-180",
+      "folder": "DDR GRAND PRIX",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 11
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 16
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 18
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 8
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 18
+        }
+      ],
+      "flags": ["prePrivilege"],
+      "jacket": "ddr_world/_placeholder.jpg",
+      "remyLink": "https://remywiki.com/Innocence",
+      "genre": "EPHEMERAL/エフェメラル"
+    },
+    {
       "id": "qDi0dIlObi6Q6P8dQ1b8oIb188O9608o",
       "name": "INNOCENCE OF SILENCE",
       "artist": "nc ft NRG Factory",
@@ -31091,6 +31298,13 @@
           "maxScore": 1740
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "flags": ["prePrivilege"],
+          "maxScore": 2397
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 7,
@@ -31110,9 +31324,16 @@
           "lvl": 16,
           "sanbaiTier": 16.45,
           "maxScore": 1752
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "flags": ["prePrivilege"],
+          "maxScore": 2316
         }
       ],
-      "flags": ["arcade"],
+      "flags": ["grandPrixPack"],
       "jacket": "ddr_world/Is this dance a Hakken.jpg",
       "remyLink": "https://remywiki.com/Is_this_dance_a_Hakken%3F"
     },
@@ -31846,6 +32067,53 @@
       "jacket": "ddr_a3/Jungle_Dance.jpg",
       "remyLink": "https://remywiki.com/Jungle_Dance",
       "genre": "JUNGLE TERROR"
+    },
+    {
+      "id": "dfb3c83d930bcfed",
+      "name": "JUNKIE FLAVOR",
+      "artist": "yaseta + Hidra-Xjeil",
+      "bpm": "120-240",
+      "folder": "DDR GRAND PRIX",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 4
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 8
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 13
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 16
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 8
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 13
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16
+        }
+      ],
+      "flags": ["prePrivilege"],
+      "jacket": "ddr_grand_prix/JUNKIE FLAVOR.jpg",
+      "remyLink": "https://remywiki.com/JUNKIE_FLAVOR"
     },
     {
       "id": "iI90119iIb9l609b9981l8QDblDOb0I6",
@@ -38513,7 +38781,7 @@
           "maxScore": 2334
         }
       ],
-      "flags": ["arcade"],
+      "flags": ["grandPrixPack"],
       "jacket": "ddr_world/Monsters Den.jpg",
       "remyLink": "https://remywiki.com/Monsters_Den"
     },
@@ -38577,6 +38845,54 @@
       "jacket": "ddr_sn-sn2/MOON.png",
       "remyLink": "https://remywiki.com/MOON",
       "genre": "AISYU-EURO/哀愁ユーロ"
+    },
+    {
+      "id": "448932ecb42fd67e",
+      "name": "moon_child",
+      "artist": "少年ラジオ",
+      "bpm": "146-160",
+      "folder": "DDR GRAND PRIX",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 8
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 16
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 8
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16
+        }
+      ],
+      "flags": ["prePrivilege"],
+      "jacket": "ddr_world/_placeholder.jpg",
+      "remyLink": "https://remywiki.com/Moon_child",
+      "genre": "POST ROCK/ポストロック"
     },
     {
       "id": "olOOdb66Q0bP0dqQPdIdQ8IPQql8D6bi",
@@ -39168,7 +39484,7 @@
           "maxScore": 1338
         }
       ],
-      "flags": ["arcade"],
+      "flags": ["grandPrixPack"],
       "jacket": "ddr_world/MVP.jpg",
       "remyLink": "https://remywiki.com/MVP",
       "genre": "HARD TRAP"
@@ -42238,6 +42554,12 @@
           "maxScore": 1641
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "maxScore": 2433
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 6,
@@ -42257,6 +42579,12 @@
           "lvl": 14,
           "sanbaiTier": 14.1,
           "maxScore": 1677
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "maxScore": 2385
         }
       ],
       "flags": ["grandPrixPack"],
@@ -43230,6 +43558,60 @@
       ],
       "jacket": "ddr_1st-5th/PARANOiA.png",
       "remyLink": "https://remywiki.com/PARANOiA"
+    },
+    {
+      "id": "Q01DlibO1iQqIPOllQlq1ODI6dobDDPb",
+      "name": "Paranoia",
+      "artist": "DiGiTAL WiNG feat. 花たん",
+      "bpm": "150",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 210
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 810
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 1503
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1965
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 795
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 1425
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 1917
+        }
+      ],
+      "flags": ["arcade"],
+      "jacket": "ddr_world/Paranoia.jpg",
+      "remyLink": "https://remywiki.com/Paranoia_(DiGiTAL_WiNG_feat._HaNaTan)"
     },
     {
       "id": "PP1q0iii1D6Dq9QOd0qqDOQD0160QoPD",
@@ -46711,6 +47093,54 @@
       "flags": ["grandPrixPack", "withoutPrivilege"],
       "jacket": "ddr_x/puzzle.png",
       "remyLink": "https://remywiki.com/Puzzle_(Nippon_Shounen)"
+    },
+    {
+      "id": "b89157555f948865",
+      "name": "Pārvatī",
+      "artist": "BEMANI Sound Team \"U1 overground\"",
+      "bpm": "103-205",
+      "folder": "DDR GRAND PRIX",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 9
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 16
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 9
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 16
+        }
+      ],
+      "flags": ["prePrivilege"],
+      "jacket": "ddr_world/_placeholder.jpg",
+      "remyLink": "https://remywiki.com/Parvati",
+      "genre": "ORBITALIC WORLD MUSIC"
     },
     {
       "id": "diDO6qoqo9li6qDdidDiqO9bi8lOP8ib",
@@ -54509,7 +54939,7 @@
       "flags": ["arcade"],
       "jacket": "ddr_a/Special One.png",
       "remyLink": "https://remywiki.com/Special_One",
-      "genre": "J-HOUSE"
+      "genre": "J-HOUSE/J-ハウス"
     },
     {
       "id": "9DI8iOP0660lb968I6Oiiid6DQ68IbOO",
@@ -54832,7 +55262,7 @@
           "maxScore": 2061
         }
       ],
-      "flags": ["arcade"],
+      "flags": ["grandPrixPack"],
       "jacket": "ddr_world/Stand Alone Beat Masta.jpg",
       "remyLink": "https://remywiki.com/Stand_Alone_Beat_Masta"
     },
@@ -54897,6 +55327,72 @@
       "jacket": "ddr_a/Star Trail.png",
       "remyLink": "https://remywiki.com/Star_Trail",
       "genre": "TRANCE"
+    },
+    {
+      "id": "8Pi16q88DoQQ6dl9qoDd0qIIqoIIb0QI",
+      "name": "Starlight Dance Floor",
+      "artist": "発熱巫女～ず",
+      "bpm": "128",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 1,
+          "maxScore": 123
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 5,
+          "maxScore": 519
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 960
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 13,
+          "maxScore": 1356
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "maxScore": 1779
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5,
+          "maxScore": 513
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 957
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13,
+          "maxScore": 1335
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 1767
+        }
+      ],
+      "flags": ["arcade"],
+      "jacket": "ddr_world/Starlight Dance Floor.jpg",
+      "remyLink": "https://remywiki.com/Starlight_Dance_Floor"
     },
     {
       "id": "bb9lOdO0Pbb1qOIb1oQq8lPlI9i6IP8q",
@@ -56347,6 +56843,13 @@
           "maxScore": 1680
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["prePrivilege"],
+          "maxScore": 2100
+        },
+        {
           "lvl": 6,
           "style": "double",
           "diffClass": "basic",
@@ -56366,11 +56869,18 @@
           "diffClass": "expert",
           "sanbaiTier": 15.45,
           "maxScore": 1680
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["prePrivilege"],
+          "maxScore": 2055
         }
       ],
+      "flags": ["grandPrixPack"],
       "jacket": "ddr_world/STOMP!!.jpg",
-      "remyLink": "https://remywiki.com/STOMP!!",
-      "flags": ["arcade"]
+      "remyLink": "https://remywiki.com/STOMP!!"
     },
     {
       "id": "oDD1DQ161816dd9Dl8IioOoi9OQdO01O",
@@ -57969,6 +58479,12 @@
           "maxScore": 1608
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 2052
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 7,
@@ -57988,6 +58504,12 @@
           "lvl": 14,
           "sanbaiTier": 14.45,
           "maxScore": 1506
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 2055
         }
       ],
       "flags": ["grandPrixPack"],
@@ -59174,6 +59696,13 @@
           "maxScore": 1389
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock"],
+          "maxScore": 1812
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 4,
@@ -59193,6 +59722,13 @@
           "lvl": 13,
           "sanbaiTier": 13.2,
           "maxScore": 1353
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock"],
+          "maxScore": 1800
         }
       ],
       "flags": ["grandPrixPack"],
@@ -60831,6 +61367,13 @@
           "sanbaiTier": 15.4
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["prePrivilege"],
+          "maxScore": 2076
+        },
+        {
           "style": "double",
           "diffClass": "basic",
           "lvl": 7,
@@ -60850,9 +61393,16 @@
           "lvl": 15,
           "maxScore": 1860,
           "sanbaiTier": 15.5
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["prePrivilege"],
+          "maxScore": 2145
         }
       ],
-      "flags": ["arcade"],
+      "flags": ["grandPrixPack"],
       "jacket": "ddr_world/Time_to_HYPERDRIVE.jpg",
       "remyLink": "https://remywiki.com/Time_to_HYPERDRIVE"
     },
@@ -66904,6 +67454,54 @@
       "flags": ["arcade", "finalOnly"],
       "jacket": "ddr_world/WONDER COASTER.jpg",
       "remyLink": "https://remywiki.com/WONDER_COASTER"
+    },
+    {
+      "id": "84a80a11adb334fa",
+      "name": "World Spider Web",
+      "artist": "(Wly) & The hampatensions",
+      "bpm": "134",
+      "folder": "DDR GRAND PRIX",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 5
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14
+        }
+      ],
+      "flags": ["prePrivilege"],
+      "jacket": "ddr_world/_placeholder.jpg",
+      "remyLink": "https://remywiki.com/World_Spider_Web",
+      "genre": "FUNK FEVER/ファンクフィーバー"
     },
     {
       "id": "1lqii0IibdbPD19P6DiIl0Id9do6qqd1",
@@ -74975,6 +75573,54 @@
       "search_hint": "ぽちこのしあわせなにちじょう"
     },
     {
+      "id": "b52ddafdb6fc72f7",
+      "name": "ポップミュージック続論",
+      "artist": "ギラギラメガネ楽団 feat.MAKI",
+      "bpm": "182",
+      "folder": "DDR GRAND PRIX",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 3
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 14
+        }
+      ],
+      "flags": ["prePrivilege"],
+      "jacket": "ddr_grand_prix/ポップミュージック続論.jpg",
+      "remyLink": "https://remywiki.com/Pop_music_zokuron",
+      "genre": "MEGANE KAYO/メガネ歌謡"
+    },
+    {
       "id": "D6iI9O90il0OoIqP1Q86OIQdDQQilII8",
       "name": "ポラリスノウタ",
       "name_translation": "Polaris no Uta",
@@ -76663,6 +77309,59 @@
       "jacket": "ddr_world/レシピのリドル.jpg",
       "remyLink": "https://remywiki.com/Recipe_no_riddle",
       "genre": "ガールズティーパーティー/GIRLS TEA PARTY"
+    },
+    {
+      "id": "9D9O9dOI180Qd0q6qbIlIO1O8io9Oi1I",
+      "name": "レータイスパークEx",
+      "artist": "ビートまりお（COOL&CREATE）",
+      "bpm": "210",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 4,
+          "maxScore": 372
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 831
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1491
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 2223
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 831
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1467
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 2181
+        }
+      ],
+      "flags": ["arcade"],
+      "jacket": "ddr_world/レータイスパークEx.jpg"
     },
     {
       "id": "91bPDIdqPbdOIQPP68Q6IP61Io980QlI",
@@ -82566,6 +83265,54 @@
       "jacket": "ddr_world/水槽のクジラ.jpg",
       "remyLink": "https://remywiki.com/Suisou_no_kujira",
       "search_hint": "すいそうのくじら"
+    },
+    {
+      "id": "b72ea9721cdf719f",
+      "name": "水鏡の異界",
+      "artist": "BEMANI Sound Team \"Coyaan\"",
+      "bpm": "84-168",
+      "folder": "DDR GRAND PRIX",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 4
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 13
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 17
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 13
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 17
+        }
+      ],
+      "flags": ["prePrivilege"],
+      "jacket": "ddr_world/_placeholder.jpg",
+      "remyLink": "https://remywiki.com/Suikyou_no_ikai",
+      "genre": "JAPANESE TECH BREAKS"
     },
     {
       "id": "P0IoP69l6q08q8DoPD1Q8bqq099Pi1iP",

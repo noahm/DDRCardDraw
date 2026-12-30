@@ -99,7 +99,7 @@ Tournaments often provide players some choice in which songs are played using pr
 <dd>Replaces the selected card with a new one, randomly selected according to the current settings. When used with weighted distributions, the "Force expected distribution" option is not applied to the redraw. (It does not take into account the other songs already in the set, instead treating it as a standalone single-card draw.)
 
 <dt>Pick Winner
-<dd>Leaves a tag on the card to indicate which player was victorious. This is the only action that can be taken on cards that already have been protected or replaced by a pocket pick.
+<dd>Leaves a tag on the card to indicate which player was victorious. This is the only action that can be taken on cards that already have been protected or replaced by a pocket pick. Once a winner is marked, the card's other actions are no longer offered until the winner's tag is removed.
 
 <dt>Pocket Pick
 <dd>
