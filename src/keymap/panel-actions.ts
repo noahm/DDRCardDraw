@@ -15,7 +15,8 @@ import { Binding, ButtonId, KeyMap, NATIVE_KEYS } from "./keymap.atoms";
  * Enter or Escape dispatched at whatever holds focus, where the existing
  * handlers (cards, Mantine menus and modals, the song search) pick it up.
  * Synthetic events carry no browser default action, so the few defaults that
- * matter are done by hand: accept clicks buttons and submits forms, and a
+ * matter are done by hand: accept clicks buttons, submits forms, and steps
+ * through the options of a select, and a
  * direction nobody handled moves focus along the tab order of the dialog or
  * header it happened in.
  */
@@ -36,7 +37,7 @@ function dispatchKey(target: EventTarget, key: string, code: string) {
   return event;
 }
 
-function isEditable(el: HTMLElement) {
+export function isEditable(el: HTMLElement) {
   if (el.isContentEditable) return true;
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
     return true;
@@ -55,27 +56,63 @@ function focusedElement() {
     : (document.activeElement as HTMLElement | null);
 }
 
+/** the topmost open dialog or menu, if there is one */
+function openOverlay() {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>("[aria-modal=true], [role=menu]"),
+  )
+    .filter((el) => el.getClientRects().length > 0)
+    .pop();
+}
+
+/**
+ * Nothing holds focus, so there's nothing to act on yet. Put focus somewhere
+ * useful, staying within a dialog or menu whose focused control went away.
+ */
+function findFocus() {
+  const overlay = openOverlay();
+  if (overlay?.matches("[role=menu]")) {
+    dispatchKey(overlay, "ArrowDown", "ArrowDown");
+  } else if (overlay) {
+    const preferred = overlay.querySelector<HTMLElement>("[data-autofocus]");
+    (preferred || tabStops(overlay)[0])?.focus();
+  } else if (!focusCardFromHeader()) {
+    focusHeader();
+  }
+}
+
 /** act out a press of a panel button, whether it came from a key or a pad */
 export function perform(binding: Binding, map: KeyMap) {
   const target = focusedElement();
   switch (binding.button) {
     case "back":
-      dispatchKey(target || document.body, "Escape", "Escape");
+      dispatchKey(target || openOverlay() || document.body, "Escape", "Escape");
       return;
     case "accept":
       if (!target) {
-        // nothing to act on yet: the first press puts focus somewhere useful
-        if (!focusCardFromHeader()) focusHeader();
+        findFocus();
         return;
       }
       accept(target, map.sides[binding.side].acceptAsPlayer);
       return;
     default:
       if (!target) {
-        if (!focusCardFromHeader()) focusHeader();
+        findFocus();
         return;
       }
       move(target, binding.button);
+  }
+}
+
+/** pick the next option, since a page can't open a select's list of them */
+function cycleSelect(select: HTMLSelectElement) {
+  const { options, selectedIndex } = select;
+  for (let step = 1; step < options.length; step++) {
+    const index = (selectedIndex + step) % options.length;
+    if (options[index].disabled) continue;
+    select.selectedIndex = index;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    return;
   }
 }
 
@@ -87,6 +124,10 @@ function accept(target: HTMLElement, asPlayer: number | null) {
     if (dispatchKey(target, digit, `Digit${digit}`).defaultPrevented) return;
   }
   if (dispatchKey(target, "Enter", "Enter").defaultPrevented) return;
+  if (target instanceof HTMLSelectElement) {
+    cycleSelect(target);
+    return;
+  }
   if (isEditable(target)) {
     // Enter's default in a text field is submitting its form
     if (target instanceof HTMLInputElement) target.form?.requestSubmit();
@@ -104,6 +145,12 @@ function accept(target: HTMLElement, asPlayer: number | null) {
 const TABBABLE =
   "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
+function tabStops(scope: HTMLElement) {
+  return Array.from(scope.querySelectorAll<HTMLElement>(TABBABLE)).filter(
+    (el) => el.getClientRects().length > 0,
+  );
+}
+
 function move(target: HTMLElement, direction: ButtonId) {
   const { key, code } = NATIVE_KEYS[direction];
   if (dispatchKey(target, key, code).defaultPrevented) return;
@@ -117,9 +164,7 @@ function move(target: HTMLElement, direction: ButtonId) {
   if (inHeader && (direction === "up" || direction === "down")) return;
   const scope =
     inHeader || target.closest<HTMLElement>("[role=dialog]") || document.body;
-  const stops = Array.from(
-    scope.querySelectorAll<HTMLElement>(TABBABLE),
-  ).filter((el) => el.getClientRects().length > 0);
+  const stops = tabStops(scope);
   const idx = stops.indexOf(target);
   const step = direction === "down" || direction === "right" ? 1 : -1;
   const next = idx === -1 ? stops[0] : stops[idx + step];

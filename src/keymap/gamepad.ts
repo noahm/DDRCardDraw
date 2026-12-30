@@ -15,6 +15,12 @@ export type PadInput =
 
 const THRESHOLD = 0.5;
 
+/**
+ * Some pads report a d-pad as a single axis with a value for each direction,
+ * and rest it outside of the regular range, so past this is not a push.
+ */
+const AXIS_LIMIT = 1.05;
+
 export function padInputKey(input: PadInput) {
   return input.kind === "button"
     ? `${input.pad}:b${input.index}`
@@ -49,7 +55,8 @@ export function activePadInputs(pads: (Gamepad | null)[]) {
       }
     });
     pad.axes.forEach((value, index) => {
-      if (Math.abs(value) > THRESHOLD) {
+      const push = Math.abs(value);
+      if (push > THRESHOLD && push < AXIS_LIMIT) {
         out.push({
           pad: pad.index,
           kind: "axis",

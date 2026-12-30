@@ -41,10 +41,12 @@ export function Header({
       navRegion
       onKeyDown={(e) => {
         // only from the bar's own buttons and links: a text field or select up
-        // here keeps its arrow keys, and open menus render in a portal anyway
+        // here keeps its arrow keys, and the dialogs opened from here aren't
+        // in the bar even though their events bubble through it
         const target = e.target as HTMLElement;
         if (
           e.key === "ArrowDown" &&
+          e.currentTarget.contains(target) &&
           target.matches("button, a[href]") &&
           focusCardFromHeader()
         ) {

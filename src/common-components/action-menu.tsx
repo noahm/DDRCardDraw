@@ -8,8 +8,10 @@ import {
   type KeyboardEvent,
   ReactNode,
   useContext,
+  useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { useIsNarrow } from "../hooks/useMediaQuery";
 import styles from "./action-menu.css";
 
@@ -29,7 +31,10 @@ export interface MenuAction {
 }
 
 /** how rows inside a sheet close it; null when showing as a regular menu */
-const sheetContext = createContext<(() => void) | null>(null);
+const sheetContext = createContext<{
+  close: () => void;
+  focusFirstItem?: boolean;
+} | null>(null);
 
 interface Props {
   /** heads the sheet on phones, where the target may be out of sight */
@@ -45,6 +50,17 @@ interface Props {
   withArrow?: boolean;
   /** start with the first action focused, for a menu opened by keyboard */
   focusFirstItem?: boolean;
+}
+
+/**
+ * Holding down the key that opened a menu, or chose one of its actions,
+ * shouldn't go on to choose whatever gets focus next.
+ */
+function ignoreHeldKey(e: KeyboardEvent) {
+  if (e.repeat && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
 }
 
 /** marks an open menu's element, in either form */
@@ -82,7 +98,10 @@ export function ActionMenu(props: Props) {
         <Menu.Target>{props.children}</Menu.Target>
         {props.dropdown && (
           <Menu.Dropdown {...{ [ACTION_MENU_ATTR]: "" }}>
-            {props.dropdown}
+            {/* the dropdown has a capture handler of its own that would win */}
+            <div className={styles.boundary} onKeyDownCapture={ignoreHeldKey}>
+              {props.dropdown}
+            </div>
           </Menu.Dropdown>
         )}
       </Menu>
@@ -100,10 +119,7 @@ export function ActionMenu(props: Props) {
             "aria-expanded": opened,
           })}
       {sheetMounted && (
-        <div
-          className={styles.portalBoundary}
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className={styles.boundary} onClick={(e) => e.stopPropagation()}>
           <Drawer
             {...{ [ACTION_MENU_ATTR]: "" }}
             opened={opened && !!props.dropdown}
@@ -115,8 +131,13 @@ export function ActionMenu(props: Props) {
             // an action may open a dialog, whose own focus this would steal
             returnFocus={false}
           >
-            <div className={styles.sheetContent}>
-              <sheetContext.Provider value={close}>
+            <div
+              className={styles.sheetContent}
+              onKeyDownCapture={ignoreHeldKey}
+            >
+              <sheetContext.Provider
+                value={{ close, focusFirstItem: props.focusFirstItem }}
+              >
                 {props.dropdown}
               </sheetContext.Provider>
             </div>
@@ -134,19 +155,19 @@ export function MenuActions(props: {
   heading?: string;
 }) {
   const { actions, heading } = props;
-  const closeSheet = useContext(sheetContext);
+  const sheet = useContext(sheetContext);
   return (
     <>
       {heading &&
-        (closeSheet ? (
+        (sheet ? (
           <Text size="sm" c="dimmed" px="sm">
             {heading}
           </Text>
         ) : (
           <Menu.Label>{heading}</Menu.Label>
         ))}
-      {closeSheet ? (
-        <SheetRows actions={actions} close={closeSheet} />
+      {sheet ? (
+        <SheetRows actions={actions} {...sheet} />
       ) : (
         <MenuItems actions={actions} />
       )}
@@ -196,10 +217,21 @@ function MenuItems({ actions }: { actions: MenuAction[] }) {
   ]);
 }
 
-function SheetRows(props: { actions: MenuAction[]; close: () => void }) {
+function SheetRows(props: {
+  actions: MenuAction[];
+  close: () => void;
+  focusFirstItem?: boolean;
+}) {
   const [parentKey, setParentKey] = useState<string | null>(null);
   const parent = props.actions.find((a) => a.key === parentKey);
   const rows = parent?.children || props.actions;
+
+  // changing levels takes the row that was chosen, and focus with it
+  const firstRow = useRef<HTMLButtonElement>(null);
+  function changeLevel(key: string | null) {
+    flushSync(() => setParentKey(key));
+    firstRow.current?.focus();
+  }
 
   return (
     <>
@@ -209,12 +241,16 @@ function SheetRows(props: { actions: MenuAction[]; close: () => void }) {
           className={styles.row}
           leftSection={<IconArrowLeft size={18} />}
           label={<strong>{parent.label}</strong>}
-          onClick={() => setParentKey(null)}
+          onClick={() => changeLevel(null)}
         />
       )}
-      {rows.map((action) => (
+      {rows.map((action, idx) => (
         <NavLink
           key={action.key}
+          ref={idx === 0 ? firstRow : undefined}
+          data-autofocus={
+            (props.focusFirstItem && idx === 0 && !parent) || undefined
+          }
           component="button"
           className={classNames(styles.row, {
             [styles.divided]: action.divided,
@@ -226,7 +262,7 @@ function SheetRows(props: { actions: MenuAction[]; close: () => void }) {
           disabled={action.disabled}
           onClick={() => {
             if (action.children) {
-              setParentKey(action.key);
+              changeLevel(action.key);
               return;
             }
             if (!action.keepOpen) props.close();

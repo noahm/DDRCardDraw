@@ -9,7 +9,8 @@ import {
   NATIVE_KEYS,
 } from "./keymap.atoms";
 import { GamepadListener } from "./gamepad-listener";
-import { perform, synthetic } from "./panel-actions";
+import { isEditable, perform, synthetic } from "./panel-actions";
+import { focusIsAdrift } from "../utils/card-nav";
 
 /**
  * Turns presses of mapped keys into the keys the app already understands.
@@ -40,17 +41,26 @@ export function KeyMapListener() {
       if (synthetic.has(e)) return;
       const { keyMap, capturing, byCode } = stateRef.current;
       if (capturing || e.ctrlKey || e.metaKey || e.altKey) return;
+      // the IME's while it's converting text; Safari ends a conversion with an
+      // enter that only the key code tells apart
+      if (e.isComposing || e.keyCode === 229) return;
       const binding = byCode.get(e.code);
       if (!binding) return;
       // Text fields get no exception: a panel wired to letter keys would
       // otherwise have no way to accept or back out of one, and the draw
       // dialog opens with focus in its title. Mapping a letter gives it up
       // for typing, which the settings say.
-      if (isNativeEquivalent(binding, keyMap, e)) return;
+      if (isBetterLeftNative(binding, keyMap, e)) return;
 
       e.preventDefault();
       e.stopImmediatePropagation();
       swallowed.add(e.code);
+      // only directions repeat while held, the same as on a pad
+      if (
+        e.repeat &&
+        (binding.button === "accept" || binding.button === "back")
+      )
+        return;
       perform(binding, keyMap);
     }
 
@@ -80,13 +90,25 @@ export function KeyMapListener() {
   return <GamepadListener />;
 }
 
-/** the pressed key already is what this button would send */
-function isNativeEquivalent(binding: Binding, map: KeyMap, e: KeyboardEvent) {
-  if (
-    binding.button === "accept" &&
-    map.sides[binding.side].acceptAsPlayer !== null
-  ) {
-    return false;
+/**
+ * Whether to let through a key bound to the button it already acts as, such as
+ * a panel that sends real arrows. Mostly not, since a panel button does more
+ * than the key (it steps through dialogs, and finds something to focus when
+ * nothing is), but fields have their own uses for these that can't be imitated.
+ */
+function isBetterLeftNative(binding: Binding, map: KeyMap, e: KeyboardEvent) {
+  const { button, side } = binding;
+  if (NATIVE_KEYS[button].key !== e.key || focusIsAdrift()) return false;
+  const target = e.target as HTMLElement;
+  switch (button) {
+    case "accept":
+      return map.sides[side].acceptAsPlayer === null && !e.repeat;
+    case "back":
+      return true;
+    case "left":
+    case "right":
+      return isEditable(target);
+    default:
+      return target.matches("select, textarea");
   }
-  return NATIVE_KEYS[binding.button].key === e.key;
 }

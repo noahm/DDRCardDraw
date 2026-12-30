@@ -43,8 +43,9 @@ const BUTTON_LABELS: Record<ButtonId, string> = {
 
 const SIDE_LABELS: Record<Side, string> = { p1: "Side 1", p2: "Side 2" };
 
-/** keys that only modify another, which can't be told apart as a binding */
-const MODIFIER_CODES = new Set([
+/** keys that only modify another, and the one that leads out of here */
+const IGNORED_CODES = new Set([
+  "Tab",
   "ShiftLeft",
   "ShiftRight",
   "ControlLeft",
@@ -71,7 +72,9 @@ export function KeyMapSettings() {
     setCapturing(!!listening);
     if (!listening) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (MODIFIER_CODES.has(e.code) || !e.code) return;
+      if (IGNORED_CODES.has(e.code) || !e.code) return;
+      // a shortcut, or still held from the press that started this
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       setKeyMap((prev) =>
@@ -135,7 +138,8 @@ export function KeyMapSettings() {
         gamepads, to move around, accept and back out. Directions work like the
         arrow keys, and back closes menus and dialogs. A mapped key always acts
         as its button, even in text fields, so a letter mapped here can no
-        longer be typed. Saved in this browser for every event.
+        longer be typed. Unlike the settings above, this applies to every event
+        opened in this browser.
       </p>
       <Table withRowBorders={false} verticalSpacing={4}>
         <Table.Thead>
@@ -166,7 +170,7 @@ export function KeyMapSettings() {
                         size="xs"
                         miw="8em"
                         variant={isListening ? "filled" : "default"}
-                        aria-label={`${SIDE_LABELS[side]} ${BUTTON_LABELS[button]}: ${bound || "not set"}`}
+                        aria-label={`${SIDE_LABELS[side]} ${BUTTON_LABELS[button]}: ${isListening ? "press a key or button" : bound || "not set"}`}
                         onClick={() =>
                           setListening(isListening ? null : { side, button })
                         }

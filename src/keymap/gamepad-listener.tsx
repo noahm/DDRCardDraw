@@ -1,10 +1,13 @@
 import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 import { activePadInputs, padInputKey, readPads } from "./gamepad";
+import { PAD_INPUT_ATTR } from "../utils/card-nav";
 import { perform } from "./panel-actions";
 import {
+  type Binding,
   ButtonId,
   capturingKeyAtom,
+  type KeyMap,
   keyMapAtom,
   padBindings,
 } from "./keymap.atoms";
@@ -35,6 +38,14 @@ export function GamepadListener() {
     /** inputs held as of the last frame: when they went down, last fired */
     const held = new Map<string, { since: number; fired: number }>();
 
+    function press(binding: Binding, map: KeyMap) {
+      document.documentElement.setAttribute(PAD_INPUT_ATTR, "");
+      perform(binding, map);
+    }
+    function onPointerDown() {
+      document.documentElement.removeAttribute(PAD_INPUT_ATTR);
+    }
+
     function tick(now: number) {
       frame = 0;
       const pads = readPads();
@@ -43,6 +54,9 @@ export function GamepadListener() {
         return; // resumes on the next gamepadconnected
       }
       const { keyMap, capturing } = stateRef.current;
+      // Every visible window gets to read the pads, where key presses only
+      // reach the focused one. Match that, so one press doesn't act in several.
+      const listening = !capturing && document.hasFocus();
       const bound = new Map(
         padBindings(keyMap).map(({ input, binding }) => [
           padInputKey(input),
@@ -61,16 +75,16 @@ export function GamepadListener() {
         const state = held.get(key);
         if (!state) {
           held.set(key, { since: now, fired: now });
-          if (binding && !capturing) perform(binding, keyMap);
+          if (binding && listening) press(binding, keyMap);
         } else if (
           binding &&
-          !capturing &&
+          listening &&
           DIRECTIONS.has(binding.button) &&
           now - state.since > REPEAT_DELAY_MS &&
           now - state.fired > REPEAT_INTERVAL_MS
         ) {
           state.fired = now;
-          perform(binding, keyMap);
+          press(binding, keyMap);
         }
       }
       frame = requestAnimationFrame(tick);
@@ -80,9 +94,12 @@ export function GamepadListener() {
       if (!frame) frame = requestAnimationFrame(tick);
     }
     window.addEventListener("gamepadconnected", start);
+    window.addEventListener("pointerdown", onPointerDown);
     start();
     return () => {
       window.removeEventListener("gamepadconnected", start);
+      window.removeEventListener("pointerdown", onPointerDown);
+      onPointerDown();
       cancelAnimationFrame(frame);
     };
   }, []);

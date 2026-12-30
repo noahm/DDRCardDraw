@@ -52,11 +52,33 @@ export const emptyKeyMap: KeyMap = {
   },
 };
 
-export const keyMapAtom = atomWithStorage<KeyMap>(
+const storedKeyMapAtom = atomWithStorage<KeyMap>(
   "ddrtools.keymap",
   emptyKeyMap,
   undefined,
   { getOnInit: true },
+);
+
+/** fills in whatever is missing from a stored map, since all of the app reads it */
+function completeKeyMap(stored: Partial<KeyMap> | null): KeyMap {
+  return {
+    version: 1,
+    sides: {
+      p1: { ...emptyKeyMap.sides.p1, ...stored?.sides?.p1 },
+      p2: { ...emptyKeyMap.sides.p2, ...stored?.sides?.p2 },
+    },
+  };
+}
+
+export const keyMapAtom = atom(
+  (get) => completeKeyMap(get(storedKeyMapAtom)),
+  (get, set, update: KeyMap | ((prev: KeyMap) => KeyMap)) =>
+    set(
+      storedKeyMapAtom,
+      typeof update === "function"
+        ? update(completeKeyMap(get(storedKeyMapAtom)))
+        : update,
+    ),
 );
 
 /**
@@ -74,7 +96,7 @@ export interface Binding {
 export function bindingsByCode(map: KeyMap) {
   const out = new Map<string, Binding>();
   for (const side of SIDES) {
-    const keys = map.sides[side]?.keys || {};
+    const keys = map.sides[side].keys;
     for (const button of BUTTONS) {
       const code = keys[button];
       if (code) out.set(code, { side, button });
@@ -144,7 +166,7 @@ export function withoutBindings(
 export function padBindings(map: KeyMap) {
   const out: { input: PadInput; binding: Binding }[] = [];
   for (const side of SIDES) {
-    const pads = map.sides[side]?.pads || {};
+    const pads = map.sides[side].pads || {};
     for (const button of BUTTONS) {
       const input = pads[button];
       if (input) out.push({ input, binding: { side, button } });
@@ -194,10 +216,7 @@ export const DEFAULT_SHORTCUTS: Record<string, string> = {
   ),
 };
 
-/**
- * The key each button stands in for. A binding to this very key (the real
- * down arrow bound as "down") changes nothing, so it's left to work natively.
- */
+/** the key each button stands in for */
 export const NATIVE_KEYS: Record<ButtonId, { key: string; code: string }> = {
   up: { key: "ArrowUp", code: "ArrowUp" },
   down: { key: "ArrowDown", code: "ArrowDown" },

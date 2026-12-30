@@ -99,6 +99,10 @@ export function PlayerListInput(props: {
                     : undefined
                 }
                 onFocus={(e) => e.currentTarget.select()}
+                onKeyDown={(e) => {
+                  // too early to submit, with other names likely still to type
+                  if (e.key === "Enter") e.preventDefault();
+                }}
                 onChange={(e) => renameAt(index!, e.currentTarget.value)}
               />
               <ActionIcon

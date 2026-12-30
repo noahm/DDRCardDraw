@@ -121,6 +121,8 @@ Draws can be run without a mouse:
 
 The buttons of an arcade cabinet can do the same, whether they reach the computer as key presses or as gamepads. Assign them under _Button Mapping_ in the _This Browser Only_ settings. There are two sides, each with four directions, an accept button, and a back button, and either accept button can be set to always act for a particular player. A key assigned here stops doing anything else, including typing in text fields.
 
+Accept steps through the options of a dropdown. Gamepads are told apart by the order they were first used in, so if two of them trade sides after a restart, assign them again.
+
 # Networking
 
 Event mode shares draws between devices over the internet as they happen. Several people can run draws for the same tournament, while the stream shows each match with [OBS sources](obs.md). Create an event at [next.ddr.tools](https://next.ddr.tools/), then share its address with whoever is helping.

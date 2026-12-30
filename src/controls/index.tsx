@@ -64,6 +64,7 @@ export function HeaderControls() {
         }}
       >
         <DrawDialog
+          isOpen={matchPickerOpen}
           onClose={() => setMatchPickerOpen(false)}
           onDrawAttempt={handleDrawAttempt}
         />

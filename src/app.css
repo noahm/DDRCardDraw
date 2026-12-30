@@ -79,3 +79,9 @@ textarea,
 button {
   font-size: 16px !important;
 } /* avoid iOS auto-zoom */
+
+/* see PAD_INPUT_ATTR */
+:root[data-pad-input] :focus {
+  outline: 3px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}

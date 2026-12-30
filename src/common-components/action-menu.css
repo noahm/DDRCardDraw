@@ -1,6 +1,6 @@
-/* a dropdown's portal isn't a child of its target in the DOM, but it is in
-   React; this wrapper only exists to stop its clicks there */
-.portalBoundary {
+/* only there to catch events on their way through React, which includes those
+   out of a portal, and not to take any part in layout */
+.boundary {
   display: contents;
 }
 

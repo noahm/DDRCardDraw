@@ -18,6 +18,12 @@ export const NAV_HEADER_ATTR = "data-nav-header";
 /** the control in the header that focus lands on when arrowing up out of the cards */
 export const NAV_HOME_ATTR = "data-nav-home";
 
+/**
+ * On the document while it's being used with a gamepad. Browsers only count key
+ * presses as a reason to show where focus is, so `app.css` does it for pads.
+ */
+export const PAD_INPUT_ATTR = "data-pad-input";
+
 /** the card that last held focus, so arrowing down from the header returns to it */
 let lastFocusedCard: WeakRef<HTMLElement> | null = null;
 
@@ -39,6 +45,18 @@ function visibleCards(root: ParentNode = document) {
 export function focusCard(card: HTMLElement) {
   card.focus();
   card.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+/**
+ * Focus something the user didn't just navigate to themselves. It's only
+ * scrolled to for those who can see it's focused; anyone using a mouse may well
+ * have scrolled away from it on purpose.
+ */
+export function returnFocusTo(el: HTMLElement) {
+  el.focus({ preventScroll: true });
+  if (el.matches(`:focus-visible, [${PAD_INPUT_ATTR}] *`)) {
+    el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
 }
 
 function groupOf(card: HTMLElement) {

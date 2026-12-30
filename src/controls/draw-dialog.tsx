@@ -41,6 +41,8 @@ const eventSources: DrawSource[] = [
 ];
 
 interface Props {
+  /** false while the dialog is on its way closed but still on screen */
+  isOpen: boolean;
   onClose(): void;
   /** given the new match's id, or undefined if nothing could be drawn */
   onDrawAttempt(this: void, matchId: string | undefined): void;
@@ -111,7 +113,8 @@ export function DrawDialog(props: Props) {
   }
 
   function handleDraw(meta: DrawingMeta["meta"]) {
-    if (!configId) {
+    // a second press as the dialog closes would make a second draw
+    if (!configId || !props.isOpen) {
       return;
     }
     props.onClose();
@@ -231,6 +234,10 @@ export function CustomDrawForm<
         if (!props.disableCreate) {
           handleSubmit();
         }
+      }}
+      onKeyDown={(e) => {
+        // still held from opening the dialog, rather than meant for the form
+        if (e.key === "Enter" && e.repeat) e.preventDefault();
       }}
     >
       <TextInput

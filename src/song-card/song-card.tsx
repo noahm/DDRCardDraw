@@ -35,10 +35,10 @@ import {
   CARD_GROUP_ATTR,
   CARD_NAV_ATTR,
   cardsInGroup,
-  focusCard,
   focusIsAdrift,
   handleCardArrowKey,
   noteCardFocused,
+  returnFocusTo,
 } from "../utils/card-nav";
 
 /**
@@ -283,7 +283,7 @@ export function SongCardBase(props: Props) {
         el?.isConnected &&
         (force || focusIsAdrift() || isInMenu(document.activeElement))
       ) {
-        el.focus();
+        returnFocusTo(el);
       }
     });
 
@@ -298,7 +298,10 @@ export function SongCardBase(props: Props) {
     // keys pressed inside the card's menu or on a label's remove button bubble
     // here through the React tree; those belong to that control, not the card
     if (e.target !== e.currentTarget || overlayOpen) return;
-    if (e.key === "Enter" || e.key === " ") {
+    if (e.repeat && /^([1-9 ]|Enter)$/.test(e.key)) {
+      // still held from whatever led here, like submitting the draw dialog
+      e.preventDefault();
+    } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (menuContent) {
         openMenuFromKey(e);
@@ -343,7 +346,7 @@ export function SongCardBase(props: Props) {
         if (!focusIsAdrift() || !group.isConnected) return;
         const cards = cardsInGroup(group);
         const next = cards[Math.min(Math.max(index, 0), cards.length - 1)];
-        if (next) focusCard(next);
+        if (next) returnFocusTo(next);
       });
     };
   }, []);
