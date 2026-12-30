@@ -10,6 +10,7 @@ import {
 } from "@tabler/icons-react";
 import { JSX, useCallback, useEffect, useRef, useState } from "react";
 import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useHref, useSearchParams } from "react-router-dom";
 import {
   cardsSourceStub,
@@ -25,11 +26,14 @@ import {
   playerSourceStub,
 } from "../obs-sources/player-fields";
 import {
+  averageModes,
+  defaultAverageMode,
   defaultPickerMode,
   defaultSongMode,
   pickerModes,
   songModes,
   standingsSourceStub,
+  type AverageMode,
   type PickerMode,
   type SongMode,
 } from "../obs-sources/standings-options";
@@ -193,14 +197,20 @@ function CardsSourceCard({ cabId }: { cabId: string }) {
 
 /**
  * The gauntlet standings, which say in their url whether pocket and free picks
- * name who picked them, and whether songs nobody has scored yet get a column.
+ * name who picked them, whether songs nobody has scored yet get a column, and
+ * whether to override the event's average score setting.
  */
 function StandingsSourceCard({ cabId }: { cabId: string }) {
   const { t } = useIntl();
+  const isNarrow = useIsNarrow();
   const [pickers, setPickers] = useState<PickerMode>(defaultPickerMode);
   const [songs, setSongs] = useState<SongMode>(defaultSongMode);
+  const [average, setAverage] = useState<AverageMode>(defaultAverageMode);
   const href = useHref(
-    routableCabSourcePath(cabId, standingsSourceStub({ pickers, songs })),
+    routableCabSourcePath(
+      cabId,
+      standingsSourceStub({ pickers, songs, average }),
+    ),
   );
 
   return (
@@ -235,6 +245,20 @@ function StandingsSourceCard({ cabId }: { cabId: string }) {
                 variant={key === songs ? "filled" : "default"}
                 aria-pressed={key === songs}
                 onClick={() => setSongs(key)}
+              >
+                {t(labelKey)}
+              </Button>
+            ))}
+          </Button.Group>
+          {/* three labels this long run off the side of a phone in a row */}
+          <Button.Group orientation={isNarrow ? "vertical" : "horizontal"}>
+            {averageModes.map(({ key, labelKey }) => (
+              <Button
+                key={key}
+                size="compact-sm"
+                variant={key === average ? "filled" : "default"}
+                aria-pressed={key === average}
+                onClick={() => setAverage(key)}
               >
                 {t(labelKey)}
               </Button>

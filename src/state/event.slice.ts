@@ -30,6 +30,12 @@ export interface EventSettings {
   showMaxScore: boolean;
   showPlayerAndRoundLabels: boolean;
   /**
+   * Gauntlet standings get a column averaging each player's chart scores. Off
+   * unless asked for, since scores with a different maximum on every song (DDR
+   * EX) don't average into anything. Absent on rooms saved before it existed.
+   */
+  showAverageScore?: boolean;
+  /**
    * What every gauntlet scored draw in this room pays out, in the notation
    * `src/models/payout-scheme.ts` describes. A single draw can say otherwise,
    * and a round drawn from a bracket that carries its own table keeps that.
@@ -41,6 +47,7 @@ export const defaultEventSettings: EventSettings = {
   preventChartReuse: false,
   showMaxScore: false,
   showPlayerAndRoundLabels: true,
+  showAverageScore: false,
   gauntletPayout: DEFAULT_PAYOUT_SCHEME,
 };
 

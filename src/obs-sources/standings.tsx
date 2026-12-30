@@ -20,8 +20,8 @@ import styles from "./standings.css";
  * Live standings for the gauntlet on a cab: players down the left sorted by
  * points, one column per song that's been played, and running totals on the
  * right. The url can ask for a column for every song drawn instead, and say
- * whether a pocket or free pick names the player who picked it (see
- * `./standings-options`).
+ * whether a pocket or free pick names the player who picked it, and can override
+ * the event's average score column (see `./standings-options`).
  *
  * Renders nothing for a cab with no match, or one holding a head to head draw,
  * which scores by per-chart wins rather than points and so has no standings to
@@ -44,6 +44,10 @@ export function CabStandings() {
   );
 
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
+
+  const averageSetting = useEventSettings((s) => s.showAverageScore);
+  const showAverage =
+    options.average === "event" ? !!averageSetting : options.average === "show";
 
   const standings = useMemo(() => {
     if (!drawing || !isGauntletScored(drawing.meta)) {
@@ -76,6 +80,15 @@ export function CabStandings() {
           {columns.map(({ id, chart }) => (
             <SongHeading key={id} chart={chart} />
           ))}
+          {showAverage && (
+            <th
+              className={styles.averageHeading}
+              data-field="average-heading"
+              rowSpan={headerRows}
+            >
+              Average
+            </th>
+          )}
           <th
             className={styles.totalHeading}
             data-field="total-heading"
@@ -125,6 +138,15 @@ export function CabStandings() {
             {columns.map(({ id, chart }) => (
               <ResultCell key={id} chart={chart} result={row.results[id]} />
             ))}
+            {showAverage && (
+              <td className={styles.average} data-field="average">
+                {row.average ? (
+                  formatScore(row.average.score, row.average.type)
+                ) : (
+                  <span className={styles.unplayed}>—</span>
+                )}
+              </td>
+            )}
             <td className={styles.total} data-field="total">
               {row.totalPoints}
             </td>

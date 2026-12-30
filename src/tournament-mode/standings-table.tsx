@@ -22,6 +22,7 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
   const bans = useDrawing((d) => d.bans);
   const pocketPicks = useDrawing((d) => d.pocketPicks);
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
+  const showAverage = useEventSettings((s) => s.showAverageScore);
 
   const standings = computeGauntletStandings(
     meta,
@@ -56,6 +57,9 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
                 )}
               </Table.Th>
             ))}
+            {showAverage && (
+              <Table.Th className={styles.numeric}>Average</Table.Th>
+            )}
             <Table.Th className={styles.numeric}>Points</Table.Th>
           </Table.Tr>
         </Table.Thead>
@@ -89,6 +93,15 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
                   </Table.Td>
                 );
               })}
+              {showAverage && (
+                <Table.Td className={`${styles.numeric} ${styles.average}`}>
+                  {row.average ? (
+                    formatScore(row.average.score, row.average.type)
+                  ) : (
+                    <span className={styles.unplayed}>—</span>
+                  )}
+                </Table.Td>
+              )}
               <Table.Td className={`${styles.numeric} ${styles.total}`}>
                 {row.totalPoints}
               </Table.Td>

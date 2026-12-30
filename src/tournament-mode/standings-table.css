@@ -34,6 +34,11 @@
   font-size: 0.9em;
 }
 
+.average {
+  /* the same size as the scores it's the average of */
+  font-size: 0.9em;
+}
+
 .unplayed {
   opacity: 0.4;
 }

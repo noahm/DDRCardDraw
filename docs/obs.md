@@ -28,6 +28,10 @@ Pronouns come from whatever a player has published on their start.gg profile, so
 
 Inside OBS, sources always render in dark mode, so text is white by default. If you want dark text instead, set a `color` rule in your custom CSS as described below.
 
+## Gauntlet standings
+
+The **Gauntlet Standings** row shows each player's scores and points for a match of more than two players. It has an average score column when "Show average scores in standings" is on under _Event rules_ in the settings. To override that for one source, pick "Show average" or "Hide average" on the dashboard, or add `average=show` or `average=hide` to its URL. Custom CSS can target the column with `[data-field="average-heading"]` and `[data-field="average"]`.
+
 ## Drawn chart sources
 
 These show every chart the event has already drawn, so viewers can see what has come out of the pool. They belong to the event rather than to a cab, so they live in their own "Drawn Chart Sources" section on the dashboard and keep working no matter which match is up.

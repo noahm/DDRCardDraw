@@ -90,7 +90,8 @@
   border-radius: 1em;
 }
 
-.totalHeading {
+.totalHeading,
+.averageHeading {
   /* sits on the same line as the difficulty labels rather than floating
      halfway up a header the jackets made tall. The padding is in this cell's
      own smaller em, so it matches .songHeading's 0.4em of the table's */
@@ -99,6 +100,10 @@
   font-size: 0.6em;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.averageHeading {
+  color: rgb(255 255 255 / 70%);
 }
 
 /* rows */
@@ -170,6 +175,13 @@
 
 .unplayed {
   color: rgb(255 255 255 / 30%);
+}
+
+/* a summary like the total, but not what the table is ranked on */
+.average {
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 75%);
 }
 
 .total {

@@ -72,6 +72,15 @@ export function EventSettings() {
         }
         label={t("controls.playerLabels")}
       />
+      <Checkbox
+        id="showAverageScore"
+        my={4}
+        checked={!!settings.showAverageScore}
+        onChange={(e) =>
+          updateSettings({ showAverageScore: !!e.currentTarget.checked })
+        }
+        label={t("controls.showAverageScore")}
+      />
       <Input.Wrapper
         mt="md"
         label={t("controls.gauntletPayout")}
