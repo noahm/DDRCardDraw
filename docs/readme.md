@@ -129,6 +129,12 @@ Event mode shares draws between devices over the internet as they happen. Severa
 
 See: [Sharing an Event](networking.md)
 
+# Integrations
+
+Event mode can fill in matches and players from start.gg or Blame the Pads, including gauntlets of more than two players scored on points.
+
+See: [Integrations](integrations.md)
+
 # Other Features
 
 ## Player Labels
