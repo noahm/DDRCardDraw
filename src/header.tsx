@@ -63,7 +63,7 @@ function HomeLink() {
       <EventModeGated fallback="Classic">Event Mode</EventModeGated>
       <Text span inherit fz="smaller" fs="italic" visibleFrom="xs">
         {" "}
-        <EventModeGated fallback="Variant Alpha">Alpha Preview</EventModeGated>
+        <EventModeGated fallback="Variant Beta">Beta Preview</EventModeGated>
       </Text>
     </Text>
   );
