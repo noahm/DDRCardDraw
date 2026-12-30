@@ -49,6 +49,8 @@ Choose "Edit Scores" from the menu of a drawn set. `Enter` saves a score and mov
 
 The "Standings" tab beside the scores shows each player's points per song and in total, across every set in the match. A song counts as soon as one player has a score on it. Players level on points share a place, and are listed in order of total score.
 
+"Copy points" copies the points per song and totals as a table, ready to paste into a spreadsheet or refer to while entering results elsewhere.
+
 To show standings on stream, use the [Gauntlet Standings](obs.md#gauntlet-standings) source.
 
 ### Payouts

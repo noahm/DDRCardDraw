@@ -180,6 +180,35 @@ function averageScore(
 }
 
 /**
+ * Standings as tab separated text: a row per player, best first, with the
+ * points they earned on each song and in total. For copying into a bracket
+ * site or spreadsheet, so it carries points and leaves out the raw scores. A
+ * song a player has no score on is left blank.
+ */
+export function standingsToTsv({ playedCharts, rows }: GauntletStandings) {
+  const table = [
+    [
+      "Place",
+      "Player",
+      ...playedCharts.map(({ chart }) => chart.nameTranslation || chart.name),
+      "Total",
+    ],
+    ...rows.map((row) => [
+      row.place,
+      row.name,
+      ...playedCharts.map(({ id }) => row.results[id]?.points ?? ""),
+      row.totalPoints,
+    ]),
+  ];
+  return table
+    .map((cells) =>
+      // a tab or line break inside a name would shift everything after it
+      cells.map((cell) => String(cell).replace(/\s+/g, " ")).join("\t"),
+    )
+    .join("\n");
+}
+
+/**
  * Every card of a whole match somebody can post a score on, across all of its
  * sub-draws. Pocket picks and free picks come through as the chart actually
  * played on them, so points are paid out on those the same as on anything else

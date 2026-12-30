@@ -1,12 +1,15 @@
-import { Badge, Table } from "@mantine/core";
+import { Badge, Button, Group, Table } from "@mantine/core";
+import { IconCopy } from "@tabler/icons-react";
 import { useDrawing } from "../drawing-context";
 import { type GauntletScoredMeta } from "../models/Drawing";
 import {
   computeGauntletStandings,
   playableCharts,
+  standingsToTsv,
 } from "../models/gauntlet-standings";
 import { formatScore, scoreTypeOf } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
+import { copyTextToClipboard } from "../utils/share";
 import styles from "./standings-table.css";
 
 /**
@@ -113,9 +116,24 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
           ))}
         </Table.Tbody>
       </Table>
-      <p className={styles.payout}>
-        paying {pointsPerPlace.join(", ")} by place
-      </p>
+      <Group justify="space-between" mt="xs">
+        <p className={styles.payout}>
+          paying {pointsPerPlace.join(", ")} by place
+        </p>
+        <Button
+          size="compact-sm"
+          variant="light"
+          leftSection={<IconCopy size={16} />}
+          onClick={() =>
+            void copyTextToClipboard(
+              standingsToTsv(standings),
+              "Copied points to clipboard",
+            )
+          }
+        >
+          Copy points
+        </Button>
+      </Group>
     </div>
   );
 }
