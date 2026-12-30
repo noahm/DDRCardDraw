@@ -1,12 +1,25 @@
 import { shallow } from "zustand/shallow";
 import styles from "./controls-weights.css";
 import { zeroPad } from "../utils";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import type { ConfigState } from "../state/config.slice";
 import { useConfigState, useGameData, useUpdateConfig } from "../state/hooks";
+import { useBufferedEdit } from "../hooks/useBufferedEdit";
+import { NumberField } from "../common-components/number-field";
 import { useIntl } from "../hooks/useIntl";
-import { Checkbox, NumberInput, Text } from "@mantine/core";
+import { Checkbox, Text } from "@mantine/core";
 import { getAvailableLevels } from "../game-data-utils";
 import { LevelRangeBucket, getBuckets } from "../card-draw";
+
+/** weights changed but not yet committed, keyed by their index in the config */
+type WeightEdits = Record<number, number | undefined>;
+
+function applyWeightEdits(
+  weights: ConfigState["weights"],
+  edits: WeightEdits | undefined,
+) {
+  return edits ? Object.assign(weights.slice(), edits) : weights;
+}
 
 interface Props {
   usesTiers: boolean;
@@ -46,7 +59,7 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
   const { t } = useIntl();
   const updateConfig = useUpdateConfig();
   const {
-    weights,
+    weights: savedWeights,
     useWeights,
     forceDistribution,
     bucketCount,
@@ -63,6 +76,22 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
     }),
     shallow,
   );
+  const {
+    edit: weightEdits,
+    setEdit,
+    flush,
+  } = useBufferedEdit(
+    // merged into the config as it is on commit, so that weights somebody else
+    // changed in the meantime are kept
+    useCallback(
+      (edits: WeightEdits) =>
+        updateConfig((state) => ({
+          weights: applyWeightEdits(state.weights, edits),
+        })),
+      [updateConfig],
+    ),
+  );
+  const weights = applyWeightEdits(savedWeights, weightEdits);
   const gameData = useGameData();
   const groups = useMemo(() => {
     const availableLevels = getAvailableLevels(gameData, useGranularLevels);
@@ -101,28 +130,15 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
     });
   }
 
-  function handleBucketCountChange(next: number | string) {
-    const parsed = typeof next === "string" ? parseInt(next) : next;
-    if (isNaN(parsed)) {
-      return;
-    }
+  function handleBucketCountChange(next: number) {
     if (!bucketCount) {
       return;
     }
-    updateConfig({ probabilityBucketCount: parsed });
+    updateConfig({ probabilityBucketCount: next });
   }
 
-  function setWeight(groupIndex: number, value: number | string) {
-    const parsed = typeof value === "string" ? parseInt(value) : value;
-    updateConfig((state) => {
-      const newWeights = state.weights.slice();
-      if (Number.isInteger(parsed)) {
-        newWeights[groupIndex] = parsed;
-      } else {
-        newWeights[groupIndex] = undefined;
-      }
-      return { weights: newWeights };
-    });
+  function setWeight(groupIndex: number, value: number) {
+    setEdit((prev) => ({ ...prev, [groupIndex]: value }));
   }
 
   const totalWeight = groups.reduce<number>(
@@ -167,10 +183,8 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
         checked={!!bucketCount}
         onChange={toggleBucketCount}
       />
-      <NumberInput
+      <NumberField
         className={styles.narrow}
-        inputMode="numeric"
-        hideControls
         disabled={!bucketCount}
         value={bucketCount || Math.floor(high - low + 1)}
         min={2}
@@ -186,14 +200,13 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
               : undefined,
           )}
         >
-          <NumberInput
-            inputMode="numeric"
-            hideControls
+          <NumberField
             name={`weight-${printGroup(group, useGranularLevels ? gameData?.meta.granularTierResolution : undefined)}`}
-            value={weights[idx] || ""}
+            value={weights[idx] ?? 0}
             min={0}
+            emptyValue={0}
             onChange={(v) => setWeight(idx, v)}
-            placeholder="0"
+            onBlur={flush}
           />
           {usesTiers && typeof group === "number"
             ? `T${zeroPad(group, 2)}`

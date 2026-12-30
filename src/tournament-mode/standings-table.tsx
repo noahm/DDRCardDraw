@@ -5,6 +5,7 @@ import {
   computeGauntletStandings,
   playableCharts,
 } from "../models/gauntlet-standings";
+import { formatScore, scoreTypeOf } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
 import styles from "./standings-table.css";
 
@@ -21,6 +22,7 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
   const bans = useDrawing((d) => d.bans);
   const pocketPicks = useDrawing((d) => d.pocketPicks);
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
+  const showAverage = useEventSettings((s) => s.showAverageScore);
 
   const standings = computeGauntletStandings(
     meta,
@@ -28,6 +30,7 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
     eventScheme,
   );
   const { playedCharts, pointsPerPlace, rows } = standings;
+  const nameOf = new Map(rows.map((row) => [row.player.id, row.name]));
 
   if (!playedCharts.length) {
     return (
@@ -38,37 +41,52 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
   }
 
   return (
-    <div className={styles.standings}>
-      <Table striped verticalSpacing={4}>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Player</th>
-            {playedCharts.map(({ id, chart }) => (
-              <th key={id} className={styles.songHeading}>
+    <div>
+      <Table striped verticalSpacing={6} horizontalSpacing="sm">
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>#</Table.Th>
+            <Table.Th className={styles.player}>Player</Table.Th>
+            {playedCharts.map(({ id, chart, pickedBy }) => (
+              <Table.Th
+                key={id}
+                className={styles.songHeading}
+                title={chart.nameTranslation || chart.name}
+              >
                 {chart.nameTranslation || chart.name}
-              </th>
+                {pickedBy && nameOf.has(pickedBy) && (
+                  <span className={styles.picker}>
+                    {nameOf.get(pickedBy)}'s pick
+                  </span>
+                )}
+              </Table.Th>
             ))}
-            <th className={styles.numeric}>Points</th>
-          </tr>
-        </thead>
-        <tbody>
+            {showAverage && (
+              <Table.Th className={styles.numeric}>Average</Table.Th>
+            )}
+            <Table.Th className={styles.numeric}>Points</Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
           {rows.map((row) => (
-            <tr key={row.player.id}>
-              <td className={styles.rank}>{row.place}</td>
-              <td>{row.name}</td>
-              {playedCharts.map(({ id }) => {
+            <Table.Tr key={row.player.id}>
+              <Table.Td className={styles.rank}>{row.place}</Table.Td>
+              <Table.Td>{row.name}</Table.Td>
+              {playedCharts.map(({ id, chart }) => {
                 const result = row.results[id];
                 return (
-                  <td key={id} className={styles.numeric}>
+                  <Table.Td key={id} className={styles.numeric}>
                     {result ? (
                       <>
                         <span className={styles.score}>
-                          {result.score.toLocaleString()}
+                          {formatScore(result.score, scoreTypeOf(chart))}
                         </span>
                         <Badge
                           variant="light"
                           color={result.points ? "green" : "gray"}
+                          radius="sm"
+                          size="sm"
+                          className={styles.points}
                         >
                           {result.points}
                         </Badge>
@@ -76,15 +94,24 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
                     ) : (
                       <span className={styles.unplayed}>—</span>
                     )}
-                  </td>
+                  </Table.Td>
                 );
               })}
-              <td className={`${styles.numeric} ${styles.total}`}>
+              {showAverage && (
+                <Table.Td className={`${styles.numeric} ${styles.average}`}>
+                  {row.average ? (
+                    formatScore(row.average.score, row.average.type)
+                  ) : (
+                    <span className={styles.unplayed}>—</span>
+                  )}
+                </Table.Td>
+              )}
+              <Table.Td className={`${styles.numeric} ${styles.total}`}>
                 {row.totalPoints}
-              </td>
-            </tr>
+              </Table.Td>
+            </Table.Tr>
           ))}
-        </tbody>
+        </Table.Tbody>
       </Table>
       <p className={styles.payout}>
         paying {pointsPerPlace.join(", ")} by place

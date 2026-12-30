@@ -22,7 +22,7 @@ export function SmxCardCenter(props: CardSectionProps) {
   const author = readExtra(extras, EDIT_AUTHOR_KEY);
   let boss: JSX.Element | null = null;
   if (name === "Big Boss") {
-    boss = <div style={{ fontSize: "262.5%" }}>{name}</div>;
+    boss = <div style={{ fontSize: "300%" }}>{name}</div>;
   }
   return (
     <>

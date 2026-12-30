@@ -200,16 +200,18 @@ export default function SmxScoreImport({
     const ordered = assigned
       .slice()
       .sort((a, b) => (a.playedAt ?? 0) - (b.playedAt ?? 0));
+    dispatch(
+      drawingsSlice.actions.addPlayerScores({
+        drawingId,
+        scores: ordered.map((play) => ({
+          chartId: play.target.chartId,
+          playerId: assignmentFor(play),
+          score: play.score,
+        })),
+      }),
+    );
     for (const play of ordered) {
       const playerId = assignmentFor(play);
-      dispatch(
-        drawingsSlice.actions.addPlayerScore({
-          drawingId,
-          chartId: play.target.chartId,
-          playerId,
-          score: play.score,
-        }),
-      );
       // the operator just told us whose tag this is — remember it for next time
       const player = meta.players.find((p) => p.id === playerId);
       if (player && play.username) {
@@ -261,13 +263,13 @@ export default function SmxScoreImport({
         </Alert>
       )}
       {noSmxCharts && (
-        <Alert color="yellow" title="Nothing to look up" mb="sm">
+        <Alert color="orange" title="Nothing to look up" mb="sm">
           None of the charts in this set carry an SMX song id, so there's
           nothing to match plays against.
         </Alert>
       )}
       {!!unresolved.length && (
-        <Alert color="yellow" title="Some charts can't be matched" mb="sm">
+        <Alert color="orange" title="Some charts can't be matched" mb="sm">
           The score feed carries nothing for{" "}
           {unresolved
             .map((t) => `${t.chart.name} (${t.chart.diffAbbr})`)
@@ -278,36 +280,38 @@ export default function SmxScoreImport({
       )}
 
       {!!plays.length && (
-        <Table
-          striped
-          horizontalSpacing="xs"
-          verticalSpacing="xs"
-          className={styles.playTable}
-        >
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Record as</Table.Th>
-              <Table.Th>SMX player</Table.Th>
-              <Table.Th className={styles.numeric}>Score</Table.Th>
-              <Table.Th>Chart</Table.Th>
-              <Table.Th>When</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {plays.map((play) => (
-              <PlayRow
-                key={play.id}
-                play={play}
-                meta={meta}
-                assignedTo={assignmentFor(play)}
-                isOverwritten={overwritten.has(play.id)}
-                onAssign={(playerId) =>
-                  setOverrides((prev) => ({ ...prev, [play.id]: playerId }))
-                }
-              />
-            ))}
-          </Table.Tbody>
-        </Table>
+        <Table.ScrollContainer minWidth={520}>
+          <Table
+            striped
+            horizontalSpacing="xs"
+            verticalSpacing="xs"
+            className={styles.playTable}
+          >
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Record as</Table.Th>
+                <Table.Th>SMX player</Table.Th>
+                <Table.Th className={styles.numeric}>Score</Table.Th>
+                <Table.Th>Chart</Table.Th>
+                <Table.Th>When</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {plays.map((play) => (
+                <PlayRow
+                  key={play.id}
+                  play={play}
+                  meta={meta}
+                  assignedTo={assignmentFor(play)}
+                  isOverwritten={overwritten.has(play.id)}
+                  onAssign={(playerId) =>
+                    setOverrides((prev) => ({ ...prev, [play.id]: playerId }))
+                  }
+                />
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       )}
       {!plays.length && !loading && !error && !noSmxCharts && (
         <p className={styles.empty}>
@@ -396,7 +400,7 @@ function PlayRow({
         {isOverwritten && (
           <Badge
             variant="light"
-            color="yellow"
+            color="orange"
             className={styles.supersededTag}
           >
             superseded

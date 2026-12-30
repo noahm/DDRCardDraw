@@ -199,7 +199,7 @@ module.exports = function (env = {}, argv = {}) {
           }),
         ),
         "process.env.STARTGG_TOKEN": JSON.stringify(process.env.STARTGG_TOKEN),
-        // Read-only access to the piu-tourney-maker Supabase project, used to
+        // Read-only access to the Blame the Pads Supabase project, used to
         // offer its upcoming matches as a draw source. This is the only
         // Supabase project the app still talks to — the party server's own
         // persistence project is gone (see roadmap step 6). An anon key is
@@ -217,6 +217,20 @@ module.exports = function (env = {}, argv = {}) {
         "process.env.DATA_API_BASE": JSON.stringify(
           process.env.DATA_API_BASE ||
             (isProd ? "https://data.ddr.tools" : "http://localhost:8787"),
+        ),
+        // Where published jackets are read from. Baked into the jacket urls of
+        // any bundle this build publishes, so dev bundles point back at the
+        // local wrangler dev server that actually holds the uploaded images.
+        "process.env.CDN_BASE": JSON.stringify(
+          process.env.CDN_BASE ||
+            (isProd ? "https://cdn.data.ddr.tools" : "http://localhost:8787"),
+        ),
+        // Host of the event-mode sync Worker (src/party/worker.ts). Dev hits
+        // `yarn start:backend` (wrangler dev on :1999, clear of rgt-data's
+        // :8787). Override with a PARTY_HOST env var.
+        "process.env.PARTY_HOST": JSON.stringify(
+          process.env.PARTY_HOST ||
+            (isProd ? "live.ddr.tools" : "localhost:1999"),
         ),
         // Public Cloudflare Turnstile site key for the SMX publish widget. Empty =
         // widget disabled / no token sent (current prod default). Dev uses Cloudflare's

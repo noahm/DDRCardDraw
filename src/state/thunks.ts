@@ -17,7 +17,7 @@ import {
 import { reuseKeysForChart } from "../chart-id";
 import { chartSortOf, sortCharts } from "../chart-sort";
 import { configSlice, ConfigState, defaultConfig } from "./config.slice";
-import { defaultEventSettings, eventSlice } from "./event.slice";
+import { defaultEventSettings } from "./event.slice";
 import { mergeDraws } from "./central";
 import { DEFAULT_PAYOUT_SCHEME } from "../models/payout-scheme";
 
@@ -97,25 +97,25 @@ function reportDrawShortfall(
 /**
  * Thunk creator for performing a new draw
  * @param assignToCabId if given, the finished draw is put up on that cab
- * @returns false if draw was unsuccessful
+ * @returns id of the new match, or undefined if the draw was unsuccessful
  */
 export function createDraw(
   drawMeta: DrawingMeta,
   configId: string,
   assignToCabId?: string,
-): AppThunk<Promise<"nok" | "ok">> {
+): AppThunk<Promise<string | undefined>> {
   return async (dispatch, getState) => {
     const state = getState();
     const config = configSlice.selectors.selectById(state, configId);
     if (!config) {
       console.error("couldnt draw, no config");
-      return "nok";
+      return undefined;
     }
     const gameData = await loadGamedataByKey(config.gameKey);
     if (!gameData) {
       console.error("couldnt draw, no game data");
       trackDraw(null);
-      return "nok"; // no draw was possible
+      return undefined; // no draw was possible
     }
 
     const excludedKeys = excludedKeysFor(state);
@@ -123,7 +123,7 @@ export function createDraw(
     if (!charts.length) {
       showDrawErrorToast(!!excludedKeys);
       trackDraw(null);
-      return "nok"; // could not draw the requested number of charts
+      return undefined; // could not draw the requested number of charts
     }
     reportDrawShortfall(charts, config.chartCount, !!excludedKeys);
 
@@ -213,20 +213,8 @@ export function createDraw(
       }
     }
 
-    dispatch(drawingsSlice.actions.addDrawing(drawing));
-    // the whole match rather than the set it starts with, so the cab keeps
-    // following it through an extra draw or a merge. Re-read state here
-    // because the draw above is async and any client in the room could have
-    // removed the cab in the meantime.
-    if (assignToCabId && getState().event.cabs[assignToCabId]) {
-      dispatch(
-        eventSlice.actions.assignMatchToCab({
-          cabId: assignToCabId,
-          matchId: drawing.id,
-        }),
-      );
-    }
-    return "ok";
+    dispatch(drawingsSlice.actions.addDrawing({ ...drawing, assignToCabId }));
+    return drawing.id;
   };
 }
 
@@ -536,6 +524,10 @@ export function createNewConfig(
       id: nanoid(10),
       name: basisConfig.name ? `copy of ${basisConfig.name}` : "new config",
       gameKey,
+      // a copy starts out offered when creating draws, even when made from a
+      // config that's been hidden: a new card nobody can draw from, with only
+      // a small tag to say why, reads as a bug rather than a choice
+      visibility: undefined,
     };
     dispatch(configSlice.actions.addOne(newConfig));
     return newConfig;

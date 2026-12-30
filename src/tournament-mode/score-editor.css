@@ -1,0 +1,77 @@
+/*
+ * A compact grid that reads as a spreadsheet: every score is always editable,
+ * so the cells carry the cues a spreadsheet does instead of looking like a
+ * row of text boxes.
+ */
+.grid {
+  /* as wide as its columns, not the dialog: score columns don't need room */
+  width: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid thead th {
+  background: var(--mantine-color-default-hover);
+  font-weight: 600;
+}
+
+.player {
+  white-space: nowrap;
+}
+
+/* long song names don't stretch the dialog; the full name is in the title */
+.songName {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the sort menu shows on hover or keyboard focus, as the column menus here
+   always have, so a row of carets doesn't crowd the song names */
+.sortButton {
+  opacity: 0;
+  transition: opacity 100ms;
+}
+
+.grid th:hover .sortButton,
+.sortButton:focus-visible,
+.sortButton[aria-expanded="true"] {
+  opacity: 1;
+}
+
+/* An input asks for about 20 characters of width on its own, which would set
+   every column's width. Laid over the cell instead, it takes the cell's size
+   and the header decides the column. */
+.cell {
+  position: relative;
+  padding: 0;
+  height: 30px;
+}
+
+.scoreRoot {
+  position: absolute;
+  inset: 0;
+}
+
+.scoreWrapper {
+  height: 100%;
+}
+
+.scoreInput {
+  height: 100%;
+  padding-inline: var(--mantine-spacing-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-radius: 0;
+}
+
+.scoreInput:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+/* the cell being typed in, boxed the way a spreadsheet marks its cursor */
+.scoreInput:focus {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+  background: var(--mantine-color-body);
+}

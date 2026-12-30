@@ -30,7 +30,6 @@ type SanbaiSong = {
 const lockFlags: Map<number, Song["flags"]> = new Map([
   [1000, ["euLocked"]], // For unlocked songs/charts
   [190, ["grandPrixPack"]], // DDR GRAND PRIX packs
-  [240, ["tempUnlock"]], // BEMANI PRO LEAGUE -SEASON 5- Triple Tribe 0 (2025-07-17 10:00~2025-08-31 23:59)
   [250, ["flareRank"]], // FLARE SKILL unlock
   [270, ["worldLeague"]], // WORLD LEAGUE
   [280, ["unlock"]], // EXTRA SAVIOR WORLD
@@ -74,50 +73,54 @@ const titleList: Map<SanbaiSong["version_num"], Song["folder"]> = new Map([
  * - [2] Partial song data to apply after effective time
  */
 const timedCorrections: [Date, string, Partial<SanbaiSong>][] = [
-  // グランプリ譜面パック vol.4
+  // EXTRA SAVIOR WORLD (The 1st CLASSIC CHALLENGE)
   ...[
-    "Qo9P1oOoDQIoOb8Dd0PdOdoD1D1Pbd8D", // AFTER THE GAME OF LOVE
-    "bqQ1OQDidQD8QbIqql06O6o1QD6oOodP", // BRE∀K DOWN！
-    "OPbqldiq0dQIo1011086IOl1qbOloOl9", // CANDY☆
-    "8liDbidQoI6Q01lO9iibIdboIiDl66Qo", // e-motion
-    "olQQ8QPPqqObDD9ooodOl9i9od8b06I9", // Healing Vision ～Angelic mix～
-    "8l808Do60DP0qDbD066QQqP1qOQdob90", // HYSTERIA
-    "D1D88PPI0PDQqOq00OI6QI1o6dPolqlI", // Tomorrow Perfume
-    "bDDd08iP8dlIlOo6iqd91dPiI1lQdOQq", // xenon
-    "OboID1PloIIoOOObQdQOP110I61Ddl9I", // 蒼い衝動 ～for EXTREME～
-    "qiDOD0iidOli9l0qbP6IbOD19OQ8D8Po", // 月光蝶
+    "P0O81Dl9Oiiid8bdOi0oqbD8DqolObbP", // BE LOVIN
+    "ODq019O9o1OPdq9PiPl0o8D8DQ8bid88", // Holic
+    "DPQo8Q0l9D8IPiDiq11l8OI6i11OOb6O", // PARANOIA EVOLUTION
+    "1oIo1DliQqPol00Q1l1bPODbdOilodod", // Übertreffen
+    "6iq1dqQ1PDQlDO0bio0l89oDDDi6b0oD", // 華爛漫 -Flowers-
   ].map<(typeof timedCorrections)[number]>((id) => [
-    new Date("2026-09-30T15:00:00+09:00"),
+    new Date("2026-12-24T15:00:00+09:00"),
     id,
     { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
   ]),
-  // スペシャル楽曲パック feat.東方Project vol.7
   ...[
-    "08QQ8iPldb6o96bl0ld61qb99Q0Q19Qd", // 4NT1 D34D
-    "D90qii9D6P0POQ69Iiblib00Po1DIoi8", // Deadly Dolly Dance
-    "bPI6QobOQl9Q161l8l68069QdO1QbO9b", // SkyDrive! (HASEKO EUROBEAT MIX)
-    "6IDll6i6d8iII686qq6DddiI00iD8o9d", // 東方妖々夢 ULTIMATE MEDLEY
+    // グランプリ譜面パック vol.6
+    "Pd99DQo0bD9D9oIbPIId18P6l8qlDQO6", // AFRONOVA
+    "i86qD6Pl61dPI0Q9db1P8bl1ii99q1lD", // BURNING HEAT！（3 Option MIX）
+    "68dqbIdOiiiiddlbb1OD66qq6d80I6D8", // Can Be Real
+    "bPD6ObloQPOOiQb1DbQDdilodiddlIlb", // ECSTASY
+    "O1blDPOQ8IQb00o0D89QIDIlo8b06liD", // HIGHER
+    "O8qii6oiooPd8lbPqDo9QQioIoQQOoq0", // INSIDE YOUR HEART
+    "8O86IP9dqQ8818ld9od8Q0PiDId6666P", // LOGICAL DASH
+    "0OQdlbo111ib1i88IdIPIbollD68Dii1", // rainbow rainbow
+    "81QD89Q6Ob911oOoobO0D98IQ1D1q60d", // RED ZONE
+    "olQl6Qoi0IbobI980q9Q0QIo9qlbq1PO", // Unreal
+    // BEMANI SELECTION楽曲パック vol.4
+    "iq6b9lP6qQQIOIPQDdPD8ld1o9891Pq9", // SURVIVAL AT THE END OF THE UNIVERSE
+    "boDqoIDqDlP1io6bQ0O10diDbbqOD96I", // Unreality
+    "dIiD86llO8biiDollQ1ioIoQl6iQ8dbQ", // 輪廻の鴉
   ].map<(typeof timedCorrections)[number]>((id) => [
-    new Date("2026-10-30T15:00:00+09:00"),
+    new Date("2026-12-28T15:00:00+09:00"),
+    id,
+    { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
+  ]),
+  // BPL S5楽曲パック
+  ...[
+    "b9Qbd61bPOPiDIPdIO9oqqo9D1Q6qdoQ", // Astra Blaze
+    "P600DiDIlPQ1Ql9DI8QlI6P8il1oOQd6", // COLOR BURST
+    "Pdl6bi6dOb1O6bo9Qibb018odPQ8D11q", // GO!
+    "bOOIQqdDllioii8Ill98dIQbbloQ8Do1", // HORIZON BEATZ
+    "O00OboQl9oOIodo69iiIq1o8bPoDdq9Q", // King of Tribe
+    "IObOi8dQo68Q19DI9oD8DI9O81IPqOlQ", // Meteor☆Shower
+    "8Pl66oObI8diD6b9li0o8bPlIO0iO6ib", // RIZING-GAMERS.
+    "0iO086qDbPOd8DlPPqP8q0DDi6O8iP9I", // SILKY BRAVE
+    "ibDqd11d81i8ll91bib9I6IoDqdl6D8O", // Superior MAXXX
+  ].map<(typeof timedCorrections)[number]>((id) => [
+    new Date("2027-02-26T15:00:00+09:00"),
     id,
     { lock_types: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000] },
-  ]),
-  // グランプリ譜面パック vol.5
-  ...[
-    "iIP09bOq1l1b9b1l011IDIQ6Iill90Io", // BROKEN MY HEART
-    "iQo0QOoI6bOPQlbb9ldOo9lbdD1idiOO", // D2R
-    "PD9lP16dllbPqbdIO0Ii0I8D1I90QIIl", // Dragon Blade
-    "i6Q00D16PbbQPl19oibiiQ6qQD01D6o8", // Funk Boogie
-    "69qoD0l6olQqqbl09b069q898b600I6o", // Gamelan de Couple
-    "901q61iP6lPiDqIQoQod9PDqlOPq1bb9", // La Señorita
-    "81qibDQqq8idiD1lQqq0qdqD6i6q1QDb", // No.13
-    "D01oOb0IOQ1bbIIdi88O0d80Qo9dblqP", // Quick Master
-    "01808Q1Q6lQQ1lP0qd80I0b0qqDd1OOP", // WILD RUSH
-    "ql1Q8P100IIlbl0Pdi08I8qD900idqQq", // カゲロウ
-  ].map<(typeof timedCorrections)[number]>((id) => [
-    new Date("2026-11-30T15:00:00+09:00"),
-    id,
-    { lock_types: [0, 0, 0, 0, 1000, 0, 0, 0, 1000] },
   ]),
 ];
 /** Correction map for invalid data on 3icecream site */
@@ -125,6 +128,90 @@ const invalidDataOnSanbai = new Map<string, Partial<SanbaiSong>>([
   [
     "9OP0iqDD8PDIb8lblD0ol09oP1I1d9PO", // Happy
     { ratings: [3, 5, 8, 12, 0, 6, 8, 13, 0] },
+  ],
+  [
+    "dbod1o098DoibO0PoiPIiQ11Pdlqdoo9", // テレキャスタービーボーイ
+    { deleted: 1 },
+  ],
+  // #region EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
+  [
+    "oQqbD9qd89ob11qiD0Pl1oD1DdID1bid", // Black or Red?
+    {
+      ratings: [2, 6, 10, 14, 16, 6, 11, 14, 16],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "IqOb1b8P8o1qOq6ilQ1l1o8P6OOO161b", // Butterfly Twist
+    {
+      ratings: [2, 7, 9, 14, 17, 7, 10, 14, 17],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "bOoqllIdOP9QOIo99olO6P89iPOdQ8Ol", // CARNIVOROUS
+    {
+      ratings: [2, 6, 11, 15, 0, 6, 11, 15, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
+    },
+  ],
+  [
+    "illibQiIld8i6Ii0DI9dDd18oblliPPQ", // Damage Per Second
+    {
+      ratings: [4, 8, 11, 15, 16, 8, 11, 15, 16],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "lO1IdOi66o6Q988d8PI1I9lP06dob68q", // Dear Deer
+    {
+      ratings: [3, 7, 10, 14, 17, 7, 10, 14, 17],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "0oqoDqDI0900QoQ9Q888Q1D19qiii898", // JOK3R
+    {
+      ratings: [3, 6, 12, 15, 0, 6, 12, 15, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
+    },
+  ],
+  [
+    "8QPQdIIo8qdd96l9dbo6iob06b008D6o", // Lo-Fi-M
+    {
+      ratings: [2, 6, 10, 14, 0, 7, 10, 14, 0],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "qdloI806690I8IbD6qIdiD96PO9O8q1b", // Midnight City Warfare
+    {
+      ratings: [4, 8, 12, 16, 17, 8, 12, 16, 18],
+      lock_types: [280, 280, 280, 280, 280, 280, 280, 280, 280],
+    },
+  ],
+  [
+    "PP1O1PDboi1lq9Plo0DI6Q1boIIDDbb0", // Paradission
+    {
+      ratings: [3, 8, 12, 16, 0, 8, 12, 16, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
+    },
+  ],
+  [
+    "ldDiI6dOPDId0l0DiQq1OoObdi6ld1b0", // Sulk
+    {
+      ratings: [3, 5, 10, 14, 0, 5, 9, 14, 0],
+      lock_types: [280, 280, 280, 280, 0, 280, 280, 280, 0],
+    },
+  ],
+  // #endregion EXTRA SAVIOR WORLD (BEMANI SELECTION vol.5)
+  // WORLD LEAGUE #15
+  [
+    "Io911qQd6QO1O018P1POl9d0bbP1lo0l", // クラクる♥
+    {
+      ratings: [2, 4, 9, 13, 0, 4, 9, 13, 0],
+      lock_types: [270, 270, 270, 270, 0, 270, 270, 270, 0],
+    },
   ],
   ...timedCorrections
     .filter(([time]) => _currentDate >= time)
@@ -138,7 +225,7 @@ type SanbaiSongData = Pick<
   | "folder"
   | "charts"
   | "flags"
-  | "saHash"
+  | "id"
   | "search_hint"
 > & { deleted: boolean; getJacketUrl: () => string };
 
@@ -233,7 +320,7 @@ export class SanbaiSongImporter implements DDRSongImporter<SanbaiSongData> {
       songs.push({
         name: song.song_name,
         name_translation: song.romanized_name,
-        saHash: song.song_id,
+        id: song.song_id,
         folder: titleList.get(song.version_num),
         charts,
         flags: lockFlags.get(songLock),
@@ -279,10 +366,10 @@ export class SanbaiSongImporter implements DDRSongImporter<SanbaiSongData> {
 
   /**
    * Compares two song objects for equality
-   * @returns {boolean} True if songs are considered equal (same saHash)
+   * @returns {boolean} True if songs are considered equal (same id)
    */
   songEquals(existingSong: Song, fetchedSong: SanbaiSongData): boolean {
-    return existingSong.saHash === fetchedSong.saHash;
+    return existingSong.id === fetchedSong.id;
   }
 
   /**

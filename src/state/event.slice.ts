@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import { CompoundSetId } from "../models/Drawing";
 import { DEFAULT_PAYOUT_SCHEME } from "../models/payout-scheme";
 import { mergeDraws } from "./central";
+import { drawingsSlice } from "./drawings.slice";
 
 export interface CabInfo {
   /** drawing id if active */
@@ -29,6 +30,12 @@ export interface EventSettings {
   showMaxScore: boolean;
   showPlayerAndRoundLabels: boolean;
   /**
+   * Gauntlet standings get a column averaging each player's chart scores. Off
+   * unless asked for, since scores with a different maximum on every song (DDR
+   * EX) don't average into anything. Absent on rooms saved before it existed.
+   */
+  showAverageScore?: boolean;
+  /**
    * What every gauntlet scored draw in this room pays out, in the notation
    * `src/models/payout-scheme.ts` describes. A single draw can say otherwise,
    * and a round drawn from a bracket that carries its own table keeps that.
@@ -40,6 +47,7 @@ export const defaultEventSettings: EventSettings = {
   preventChartReuse: false,
   showMaxScore: false,
   showPlayerAndRoundLabels: true,
+  showAverageScore: false,
   gauntletPayout: DEFAULT_PAYOUT_SCHEME,
 };
 
@@ -131,6 +139,17 @@ export const eventSlice = createSlice({
     },
   },
   extraReducers(builder) {
+    builder.addCase(
+      drawingsSlice.actions.addDrawing,
+      (state, { payload: { id, assignToCabId } }) => {
+        // the cab may have been removed while the draw was being made
+        const cab = assignToCabId && state.cabs[assignToCabId];
+        if (!cab) return;
+        // the whole match rather than the set it starts with, so the cab keeps
+        // following it through an extra draw or a merge
+        cab.activeMatch = id;
+      },
+    );
     builder.addCase(mergeDraws, (state, { payload }) => {
       for (const cab of Object.values(state.cabs)) {
         if (

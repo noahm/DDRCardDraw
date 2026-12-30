@@ -1,10 +1,4 @@
-import {
-  Button,
-  NativeSelect,
-  NumberInput,
-  Stack,
-  Tooltip,
-} from "@mantine/core";
+import { Button, NativeSelect, Stack, Tooltip } from "@mantine/core";
 import {
   IconBinaryTree,
   IconStack2,
@@ -16,6 +10,7 @@ import {
 } from "@tabler/icons-react";
 import { JSX, useCallback, useEffect, useRef, useState } from "react";
 import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useHref, useSearchParams } from "react-router-dom";
 import {
   cardsSourceStub,
@@ -30,6 +25,19 @@ import {
   playerFields,
   playerSourceStub,
 } from "../obs-sources/player-fields";
+import {
+  averageModes,
+  defaultAverageMode,
+  defaultPickerMode,
+  defaultSongMode,
+  pickerModes,
+  songModes,
+  standingsSourceStub,
+  type AverageMode,
+  type PickerMode,
+  type SongMode,
+} from "../obs-sources/standings-options";
+import { NumberField } from "../common-components/number-field";
 import { eventSlice } from "../state/event.slice";
 import { useAppState } from "../state/store";
 import { CAB_SOURCES_PARAM, routableCabSourcePath } from "./copy-obs-source";
@@ -56,11 +64,6 @@ const perCabSources: CabSource[] = [
     stub: "phase",
     labelKey: "obsDashboard.sourcePhase",
     icon: <IconBinaryTree size={16} />,
-  },
-  {
-    stub: "standings",
-    labelKey: "obsDashboard.sourceStandings",
-    icon: <IconTable size={16} />,
   },
   {
     stub: "players",
@@ -94,7 +97,7 @@ export function CabObsSources() {
           next.set(CAB_SOURCES_PARAM, cabId || "");
           return next;
         },
-        { replace: true },
+        { replace: true, preventScrollReset: true },
       ),
     [setSearchParams],
   );
@@ -110,7 +113,7 @@ export function CabObsSources() {
         next.delete(CAB_SOURCES_PARAM);
         return next;
       },
-      { replace: true },
+      { replace: true, preventScrollReset: true },
     );
   }, [cab?.id, isOpen, setSearchParams, showCab]);
 
@@ -145,6 +148,7 @@ export function CabObsSources() {
           </div>
           <Stack gap="xs">
             <CardsSourceCard cabId={cab.id} />
+            <StandingsSourceCard cabId={cab.id} />
             {perCabSources.map((source) => (
               <SourceCard key={source.stub} cabId={cab.id} source={source} />
             ))}
@@ -192,6 +196,81 @@ function CardsSourceCard({ cabId }: { cabId: string }) {
 }
 
 /**
+ * The gauntlet standings, which say in their url whether pocket and free picks
+ * name who picked them, whether songs nobody has scored yet get a column, and
+ * whether to override the event's average score setting.
+ */
+function StandingsSourceCard({ cabId }: { cabId: string }) {
+  const { t } = useIntl();
+  const isNarrow = useIsNarrow();
+  const [pickers, setPickers] = useState<PickerMode>(defaultPickerMode);
+  const [songs, setSongs] = useState<SongMode>(defaultSongMode);
+  const [average, setAverage] = useState<AverageMode>(defaultAverageMode);
+  const href = useHref(
+    routableCabSourcePath(
+      cabId,
+      standingsSourceStub({ pickers, songs, average }),
+    ),
+  );
+
+  return (
+    <SourceRow
+      href={href}
+      label={
+        <>
+          <IconTable size={16} />
+          <span>{t("obsDashboard.sourceStandings")}</span>
+        </>
+      }
+      above={
+        <>
+          <Button.Group>
+            {pickerModes.map(({ key, labelKey }) => (
+              <Button
+                key={key}
+                size="compact-sm"
+                variant={key === pickers ? "filled" : "default"}
+                aria-pressed={key === pickers}
+                onClick={() => setPickers(key)}
+              >
+                {t(labelKey)}
+              </Button>
+            ))}
+          </Button.Group>
+          <Button.Group>
+            {songModes.map(({ key, labelKey }) => (
+              <Button
+                key={key}
+                size="compact-sm"
+                variant={key === songs ? "filled" : "default"}
+                aria-pressed={key === songs}
+                onClick={() => setSongs(key)}
+              >
+                {t(labelKey)}
+              </Button>
+            ))}
+          </Button.Group>
+          {/* three labels this long run off the side of a phone in a row */}
+          <Button.Group orientation={isNarrow ? "vertical" : "horizontal"}>
+            {averageModes.map(({ key, labelKey }) => (
+              <Button
+                key={key}
+                size="compact-sm"
+                variant={key === average ? "filled" : "default"}
+                aria-pressed={key === average}
+                onClick={() => setAverage(key)}
+              >
+                {t(labelKey)}
+              </Button>
+            ))}
+          </Button.Group>
+        </>
+      }
+    />
+  );
+}
+
+/**
  * One row covering every per-player source: pick the player and tick whichever
  * pieces of their info should appear, and the URL follows along.
  */
@@ -218,17 +297,15 @@ function PlayerSourceCard({ cabId }: { cabId: string }) {
         <>
           <IconUser size={16} />
           <span>{t("obsDashboard.sourcePlayer")}</span>
-          <NumberInput
+          <NumberField
             size="xs"
             value={player}
-            onChange={(value) => {
-              if (typeof value !== "number" || Number.isNaN(value)) return;
-              setPlayer(Math.min(Math.max(value, 1), MAX_PLAYERS));
-            }}
+            onChange={(value) =>
+              setPlayer(Math.min(Math.max(value, 1), MAX_PLAYERS))
+            }
             min={1}
             max={MAX_PLAYERS}
             clampBehavior="blur"
-            allowDecimal={false}
             w="4.5em"
             aria-label={t("obsDashboard.playerNumber")}
           />

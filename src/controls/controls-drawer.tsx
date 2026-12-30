@@ -6,7 +6,6 @@ import {
   Group,
   Input,
   NativeSelect,
-  NumberInput,
 } from "@mantine/core";
 import {
   IconCaretDown,
@@ -28,6 +27,7 @@ import {
   useGameData,
   useUpdateConfig,
 } from "../state/hooks";
+import { NumberField } from "../common-components/number-field";
 import { MultidrawControls } from "./multidraw-controls";
 import { LvlRangeControls } from "./lvl-range";
 import { CHART_SORTS, isChartSort } from "../chart-sort";
@@ -242,39 +242,26 @@ function GeneralSettings() {
   return (
     <>
       <div className={styles.inlineControls}>
-        <NumberInput
+        <NumberField
           label={t("controls.chartCount")}
           size="md"
           className={styles.narrowInput}
-          inputMode="numeric"
           value={chartCount}
           min={playerPicks ? 0 : 1}
+          emptyValue={playerPicks ? 0 : 1}
           clampBehavior="blur"
-          hideControls
-          onChange={(next) => {
-            const chartCount = typeof next === "string" ? parseInt(next) : next;
-            if (!isNaN(chartCount)) {
-              updateState({ chartCount });
-            }
-          }}
+          onChange={(chartCount) => updateState({ chartCount })}
         />
         <IconPlus className={styles.plus} size={20} />
-        <NumberInput
+        <NumberField
           label={t("controls.playerPicks")}
           size="md"
           className={styles.narrowInput}
-          inputMode="numeric"
           value={playerPicks}
           min={chartCount ? 0 : 1}
+          emptyValue={chartCount ? 0 : 1}
           clampBehavior="blur"
-          hideControls
-          onChange={(next) => {
-            const playerPicks =
-              typeof next === "string" ? parseInt(next) : next;
-            if (!isNaN(playerPicks)) {
-              updateState({ playerPicks });
-            }
-          }}
+          onChange={(playerPicks) => updateState({ playerPicks })}
         />
       </div>
       <MultidrawControls key={configState.id} />
@@ -432,6 +419,7 @@ function GeneralSettings() {
         />
         <Collapse expanded={useWeights}>
           <WeightsControls
+            key={configState.id}
             usesTiers={usesDrawGroups}
             high={upperBound}
             low={lowerBound}

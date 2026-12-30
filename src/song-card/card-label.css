@@ -14,8 +14,11 @@
 /* white outline keeps the tag readable on top of any jacket art. the radius
    comes from the pill itself, so the outline always follows its shape */
 .pill {
+  /* taller than Pill's own height, for the roomier tag Blueprint drew */
+  height: calc(var(--pill-height) + 8px);
   border: 2px solid var(--mantine-color-white);
-  font-weight: 600;
+  /* the card font is already heavy; Blueprint's tags used its regular weight */
+  font-weight: 400;
   vertical-align: middle;
 }
 
@@ -31,6 +34,14 @@
 .pillRemove {
   color: inherit;
   transition: background-color 100ms ease;
+}
+
+/* Mantine sizes the icon as a percentage of a button that is itself sized by
+   the icon. Where a browser can't resolve that (Safari on iOS 27, for one) it
+   falls back to an svg's default 300px, and the pill fills the card's width */
+.pillRemove > svg {
+  width: 18px !important;
+  height: 18px !important;
 }
 
 .pillRemove:hover {

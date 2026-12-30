@@ -17,10 +17,16 @@ export interface SearchResultData {
 interface ResultsProps {
   data: SearchResultData;
   selected: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
   handleClick: React.MouseEventHandler<HTMLElement>;
 }
 
-export function SearchResult({ data, selected, handleClick }: ResultsProps) {
+export function SearchResult({
+  data,
+  selected,
+  ref,
+  handleClick,
+}: ResultsProps) {
   const song = data.song;
   const { t } = useIntl();
   let label: string | JSX.Element;
@@ -54,6 +60,7 @@ export function SearchResult({ data, selected, handleClick }: ResultsProps) {
 
   return (
     <UnstyledButton
+      ref={ref}
       onClick={disabled ? undefined : handleClick}
       w="100%"
       px="sm"
@@ -67,9 +74,9 @@ export function SearchResult({ data, selected, handleClick }: ResultsProps) {
       }}
     >
       <Group justify="space-between" wrap="nowrap">
-        <Group gap="sm" wrap="nowrap">
-          <SongJacket song={song} height={26} className={styles.img} />
-          <Text size="sm" truncate>
+        <Group gap="sm" wrap="nowrap" miw={0} flex={1}>
+          <SongJacket song={song} height={26} className={styles.jacket} />
+          <Text size="sm" truncate title={title}>
             {text}
           </Text>
         </Group>
