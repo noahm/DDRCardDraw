@@ -41,6 +41,8 @@ const eventSources: DrawSource[] = [
 ];
 
 interface Props {
+  /** false while the dialog is on its way closed but still on screen */
+  isOpen: boolean;
   onClose(): void;
   /** given the new match's id, or undefined if nothing could be drawn */
   onDrawAttempt(this: void, matchId: string | undefined): void;
@@ -111,7 +113,8 @@ export function DrawDialog(props: Props) {
   }
 
   function handleDraw(meta: DrawingMeta["meta"]) {
-    if (!configId) {
+    // a second press as the dialog closes would make a second draw
+    if (!configId || !props.isOpen) {
       return;
     }
     props.onClose();
@@ -223,10 +226,26 @@ export function CustomDrawForm<
     });
   }
   return (
-    <div className={styles.fillDialog}>
+    // a form, so Enter in the title field creates the draw
+    <form
+      className={styles.fillDialog}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!props.disableCreate) {
+          handleSubmit();
+        }
+      }}
+      onKeyDown={(e) => {
+        // still held from opening the dialog, rather than meant for the form
+        if (e.key === "Enter" && e.repeat) e.preventDefault();
+      }}
+    >
       <TextInput
         label="title"
         mb="sm"
+        // first stop in the dialog, ahead of its close button, except on phones
+        // where it would bring the on-screen keyboard up over the form
+        data-autofocus={isNarrow ? undefined : true}
         value={title}
         onChange={(e) => setTitle(e.currentTarget.value)}
       />
@@ -251,12 +270,12 @@ export function CustomDrawForm<
       <div className={styles.dialogFooter}>
         <Button
           fullWidth={isNarrow}
-          onClick={handleSubmit}
+          type="submit"
           disabled={props.disableCreate}
         >
           {props.submitText || "Create"}
         </Button>
       </div>
-    </div>
+    </form>
   );
 }

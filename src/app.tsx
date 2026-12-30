@@ -27,6 +27,7 @@ import { useMemo } from "react";
 import { NotificationHost } from "./notification-host";
 import { theme as mantineTheme } from "./theme";
 import { LegacyConfigRedirect } from "./settings/legacy-redirect";
+import { KeyMapListener } from "./keymap/keymap-listener";
 
 const loadSettings = () => import("./settings");
 
@@ -356,6 +357,7 @@ export function App() {
     <MantineProvider theme={mantineTheme} forceColorScheme={theme}>
       <IntlProviderWrapper>
         <ThemeSyncWidget />
+        <KeyMapListener />
         <UpdateManager />
         <RouterProvider router={router} />
         <NotificationHost />

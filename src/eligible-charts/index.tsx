@@ -93,7 +93,7 @@ export default function EligibleChartsList() {
         </Group>
       </Group>
       <DiffHistogram charts={filteredCharts} />
-      <div className={styles.chartGrid}>
+      <div className={styles.chartGrid} data-card-group>
         {displayedCharts.map((chart, idx) => (
           <ChartCell
             // a chart key is unique per chart, but two configs' pools can be

@@ -1,6 +1,7 @@
 import { Button, Tooltip } from "@mantine/core";
 import { IconStack2, IconSettings } from "@tabler/icons-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useHotkeys } from "@mantine/hooks";
 import { FormattedMessage } from "react-intl";
 import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useAppState } from "../state/store";
@@ -11,6 +12,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useSetAtom } from "jotai";
 import { FormModal } from "../common-components/form-modal";
 import { revealDrawAtom } from "../state/reveal-draw.atoms";
+import { NAV_HOME_ATTR } from "../utils/card-nav";
 export { ConfigSelect };
 
 export function HeaderControls() {
@@ -20,15 +22,33 @@ export function HeaderControls() {
   const navigate = useNavigate();
   const revealDraw = useSetAtom(revealDrawAtom);
   const hasAnyConfig = useAppState((s) => !!s.config.ids.length);
+  const drawButtonRef = useRef<HTMLButtonElement>(null);
+
+  useHotkeys([
+    [
+      "n",
+      (e) => {
+        // not over another dialog, or from inside a card's menu
+        const target = e.target as HTMLElement | null;
+        if (!hasAnyConfig || target?.closest("[role=dialog], [role=menu]")) {
+          return;
+        }
+        setMatchPickerOpen(true);
+      },
+    ],
+  ]);
 
   function handleDrawAttempt(matchId: string | undefined) {
     setLastDrawFailed(!matchId);
-    if (!matchId) return;
+    if (!matchId) {
+      drawButtonRef.current?.focus();
+      return;
+    }
     // draws can be made from any page, but the result only shows on this one
     if (window.location.pathname !== basePath) {
       navigate(basePath);
     }
-    revealDraw({ matchId });
+    revealDraw({ matchId, focus: true });
   }
 
   return (
@@ -36,9 +56,15 @@ export function HeaderControls() {
       <FormModal
         opened={matchPickerOpen}
         title="New Draw"
-        onClose={() => setMatchPickerOpen(false)}
+        // focus goes to the new draw's first card instead, once it shows up
+        returnFocus={false}
+        onClose={() => {
+          setMatchPickerOpen(false);
+          drawButtonRef.current?.focus();
+        }}
       >
         <DrawDialog
+          isOpen={matchPickerOpen}
           onClose={() => setMatchPickerOpen(false)}
           onDrawAttempt={handleDrawAttempt}
         />
@@ -61,7 +87,10 @@ export function HeaderControls() {
           position="bottom-end"
         >
           <Button
+            ref={drawButtonRef}
             onClick={() => setMatchPickerOpen(true)}
+            title="New draw (N)"
+            {...{ [NAV_HOME_ATTR]: "" }}
             leftSection={<IconStack2 size={18} />}
             disabled={!hasAnyConfig}
           >

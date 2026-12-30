@@ -6,6 +6,7 @@ import { LocalSettings } from "../controls/local-settings";
 import { PlayerNamesControls } from "../controls/player-names";
 import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
+import { KeyMapSettings } from "../keymap/keymap-settings";
 import { BackLink } from "./back-link";
 import styles from "./settings.css";
 import { useSettingsPanes } from "./use-settings-panes";
@@ -65,6 +66,7 @@ export function LocalSettingsPage() {
       hint={t("controls.localSettingsHint")}
     >
       <LocalSettings />
+      <KeyMapSettings />
     </SectionPage>
   );
 }

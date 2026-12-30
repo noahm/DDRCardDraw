@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 import { DiagnosticsDialog } from "./party/diagnostics-dialog";
 import { diagnosticsDialogOpen } from "./party/diagnostics.atoms";
 import { useRoomName } from "./hooks/useRoomName";
+import { focusCardFromHeader } from "./utils/card-nav";
 
 export function Header({
   heading,
@@ -36,6 +37,21 @@ export function Header({
       style={{
         position: "sticky",
         top: 0,
+      }}
+      navRegion
+      onKeyDown={(e) => {
+        // only from the bar's own buttons and links: a text field or select up
+        // here keeps its arrow keys, and the dialogs opened from here aren't
+        // in the bar even though their events bubble through it
+        const target = e.target as HTMLElement;
+        if (
+          e.key === "ArrowDown" &&
+          e.currentTarget.contains(target) &&
+          target.matches("button, a[href]") &&
+          focusCardFromHeader()
+        ) {
+          e.preventDefault();
+        }
       }}
       left={
         <>

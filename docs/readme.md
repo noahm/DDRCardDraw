@@ -109,6 +109,20 @@ Some tournaments may also a "pocket pick" where a players freely picks a chart o
 
 </dl>
 
+## Keyboard and Arcade Controls
+
+Draws can be run without a mouse:
+
+- `N` opens the new draw dialog, and `Enter` in its title field creates the draw.
+- The arrow keys move between cards. Up from the top row leads to the "Draw!" button, and down leads back.
+- `Enter` or `Space` opens the menu of actions for a card.
+- `1` to `9` open the same menu on behalf of that player, so an action applies to them without asking who.
+- `Escape` closes menus and dialogs.
+
+The buttons of an arcade cabinet can do the same, whether they reach the computer as key presses or as gamepads. Assign them under _Button Mapping_ in the _This Browser Only_ settings. There are two sides, each with four directions, an accept button, and a back button, and either accept button can be set to always act for a particular player. A key assigned here stops doing anything else, including typing in text fields.
+
+Accept steps through the options of a dropdown. Gamepads are told apart by the order they were first used in, so if two of them trade sides after a restart, assign them again.
+
 # Networking
 
 Event mode shares draws between devices over the internet as they happen. Several people can run draws for the same tournament, while the stream shows each match with [OBS sources](obs.md). Create an event at [next.ddr.tools](https://next.ddr.tools/), then share its address with whoever is helping.

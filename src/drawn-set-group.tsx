@@ -8,6 +8,7 @@ import { useAtom } from "jotai";
 import { useEffect, useRef } from "react";
 import { revealDrawAtom } from "./state/reveal-draw.atoms";
 import { MatchActions } from "./tournament-mode/drawing-actions";
+import { CARD_NAV_ATTR } from "./utils/card-nav";
 
 /** scrolls to a draw and flashes its outline when something asks to see it */
 function useRevealOnRequest(matchId: string) {
@@ -19,6 +20,11 @@ function useRevealOnRequest(matchId: string) {
       request.setId && document.getElementById(`drawing:${request.setId}`);
     const target = set || ref.current;
     target.scrollIntoView({ behavior: "smooth" });
+    if (request.focus) {
+      target
+        .querySelector<HTMLElement>(`[${CARD_NAV_ATTR}]`)
+        ?.focus({ preventScroll: true });
+    }
     target.animate(
       [
         { outline: "3px solid #2d72d2", outlineOffset: "-3px" },

@@ -9,4 +9,6 @@ export const revealDrawAtom = atom<{
   matchId: string;
   /** one set within the match, rather than the whole thing */
   setId?: string;
+  /** also move keyboard focus to its first card */
+  focus?: boolean;
 } | null>(null);

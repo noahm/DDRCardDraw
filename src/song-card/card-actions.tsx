@@ -31,6 +31,12 @@ interface Props {
   onSetWinner?: (p: string | null) => void;
   onCopy?: () => void;
   infoActions?: MenuInfoAction[];
+  /**
+   * The menu was opened on behalf of this player (by index, in display order),
+   * so per-player actions apply to them directly instead of asking who through
+   * a submenu.
+   */
+  playerIndex?: number;
 }
 
 /** rendered inside an ActionMenu */
@@ -39,6 +45,9 @@ export function CardActions(props: Props) {
   const getMetaString = useGetMetaString();
   // a card outside of any draw has no players, nor any action that needs one
   const players = useDrawing((d) => d.meta?.players);
+  const actingPlayer =
+    props.playerIndex === undefined ? undefined : players?.[props.playerIndex];
+  let actsForPlayer = false;
 
   const actions: MenuAction[] = [];
   function addPlayerAction(
@@ -48,6 +57,16 @@ export function CardActions(props: Props) {
     onClick: undefined | ((playerId: string) => void),
   ) {
     if (!onClick) return;
+    if (actingPlayer) {
+      actsForPlayer = true;
+      actions.push({
+        key,
+        label: t(labelKey),
+        icon,
+        onClick: () => onClick(actingPlayer.id),
+      });
+      return;
+    }
     actions.push({
       key,
       label: t(labelKey),
@@ -113,14 +132,25 @@ export function CardActions(props: Props) {
     });
   }
 
-  return <MenuActions actions={actions} />;
+  return (
+    <MenuActions
+      actions={actions}
+      heading={actsForPlayer ? `As ${actingPlayer!.name}` : undefined}
+    />
+  );
 }
 
 /** rendered inside an ActionMenu */
 export function FillPlaceholderActions(props: {
   onFillPlaceholder(p: string): void;
+  /** only offer the pick to this player (by index, in display order) */
+  playerIndex?: number;
 }) {
-  const players = useDrawing((d) => d.meta.players);
+  const allPlayers = useDrawing((d) => d.meta.players);
+  const players =
+    props.playerIndex === undefined
+      ? allPlayers
+      : allPlayers.slice(props.playerIndex, props.playerIndex + 1);
   return (
     <MenuActions
       actions={players.map((player) => ({
