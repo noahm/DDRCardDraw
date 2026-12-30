@@ -7,43 +7,45 @@ import {
   Menu,
   Modal,
   NativeSelect,
+  Badge,
+  Stack,
+  Text,
+  Title,
 } from "@mantine/core";
 import {
-  IconTablePlus,
+  IconPlus,
   IconCopy,
   IconDeviceFloppy,
   IconFileImport,
   IconTrash,
   IconDots,
   IconShare2,
+  IconEye,
+  IconEyeOff,
 } from "@tabler/icons-react";
 import { useState } from "react";
+import { IItemProps, List } from "react-movable";
+import {
+  ActionMenu,
+  MenuActions,
+  type MenuAction,
+} from "../common-components/action-menu";
+import { DragHandle } from "../common-components/drag-handle";
 import { useIntl } from "../hooks/useIntl";
 import { useAppDispatch, useAppState, useAppStore } from "../state/store";
 import styles from "./config-select.css";
 import { createNewConfig } from "../state/thunks";
 import { useRoomName } from "../hooks/useRoomName";
 import { useSetLastConfigSelected } from "../state/config.atoms";
-import { configSlice } from "../state/config.slice";
+import { configSlice, isConfigHidden } from "../state/config.slice";
 import { loadConfigs, saveConfig, saveConfigs } from "../config-persistence";
 import { copyTextToClipboard } from "../utils/share";
 import { useGameDataForKey } from "../state/game-data.atoms";
 import { notify } from "../notify";
 
-/**
- * Stands in for a config id in the `config/:configId` route while the event's
- * global settings are showing. They aren't a config, but they are a pane of
- * this page like any other, and putting them in the path keeps them linkable
- * and lets them survive a remount the same way a config selection does.
- *
- * Nothing in the config store answers to it: a config id is a 10-character
- * nanoid, and readers check for this before they look a config up regardless.
- */
-export const GLOBAL_SETTINGS_ID = "global";
-
-function getEmptyItemLabel(empty: boolean) {
+function getEmptyItemLabel(empty: boolean, onlyVisible: boolean) {
   if (!empty) return "select a config";
-  return "no configs created";
+  return onlyVisible ? "no configs shown" : "no configs created";
 }
 
 function pluralizeConfigs(count: number) {
@@ -67,8 +69,14 @@ function importToastMessage(total: number, updated: number) {
 export function ConfigSelect(props: {
   selectedId: string | null;
   onChange(nextId: string): void;
+  /** leave out the configs set to "hide" */
+  onlyVisible?: boolean;
 }) {
-  const configIds = useAppState((s) => s.config.ids);
+  const configIds = useAppState((s) =>
+    props.onlyVisible
+      ? configSlice.selectors.selectVisibleIds(s)
+      : configSlice.selectors.selectIds(s),
+  );
   const isEmpty = !configIds.length;
 
   return (
@@ -78,7 +86,7 @@ export function ConfigSelect(props: {
       onChange={(e) => props.onChange(e.currentTarget.value)}
     >
       <option disabled value="">
-        {getEmptyItemLabel(isEmpty)}
+        {getEmptyItemLabel(isEmpty, !!props.onlyVisible)}
       </option>
       {configIds.map((configId) => (
         <ConfigSelectEntry key={configId} configId={configId} />
@@ -100,6 +108,7 @@ function ConfigSelectEntry(props: { configId: string }) {
   );
 }
 
+/** the configs, under a heading that holds everything there is to do with them */
 export function ConfigList(props: {
   selectedId: string | null;
   onChange(nextId: string | null): void;
@@ -109,7 +118,11 @@ export function ConfigList(props: {
   const store = useAppStore();
   const roomName = useRoomName();
   const setLastConfigSelected = useSetLastConfigSelected();
+  const { t } = useIntl();
   const [exportOpen, setExportOpen] = useState(false);
+  // where the card being dragged is drawn: inside this list rather than at the
+  // end of <body>, so the list's styles still apply to it mid-drag
+  const [listEl, setListEl] = useState<HTMLDivElement | null>(null);
 
   const isEmpty = !configIds.length;
 
@@ -139,62 +152,109 @@ export function ConfigList(props: {
       }
     });
   }
+  function addConfig() {
+    void dispatch(createNewConfig(roomName)).then((c) => changeConfig(c.id));
+  }
+
+  const importAction: MenuAction = {
+    key: "import",
+    label: t("configList.import"),
+    icon: <IconFileImport size={16} />,
+    onClick: importConfigs,
+  };
+
   return (
-    <div className={styles.listContainer}>
-      <GlobalSettingsEntry
-        selected={props.selectedId === GLOBAL_SETTINGS_ID}
-        // deliberately not routed through `changeConfig`: these aren't a
-        // config, so remembering them as the last one selected would mean
-        // coming back to this page never returns you to the config you were
-        // actually working on
-        onSelect={() => props.onChange(GLOBAL_SETTINGS_ID)}
-      />
-      {!isEmpty && (
-        <Button
-          variant="subtle"
-          color="gray"
-          justify="flex-start"
-          leftSection={<IconDeviceFloppy size={16} />}
-          onClick={() => setExportOpen(true)}
-        >
-          Export configs…
-        </Button>
+    <div className={styles.listContainer} ref={setListEl}>
+      <Group gap="xs" wrap="nowrap" my="xs">
+        <Title order={2} flex={1}>
+          {t("settings.configs")}
+        </Title>
+        {/* with nothing in the list, these are offered in its place instead */}
+        {!isEmpty && (
+          <>
+            <Button leftSection={<IconPlus size={16} />} onClick={addConfig}>
+              {t("configList.new")}
+            </Button>
+            <ActionMenu
+              title={t("settings.configs")}
+              position="bottom-end"
+              dropdown={
+                <MenuActions
+                  actions={[
+                    importAction,
+                    {
+                      key: "export",
+                      label: t("configList.export"),
+                      icon: <IconDeviceFloppy size={16} />,
+                      onClick: () => setExportOpen(true),
+                    },
+                  ]}
+                />
+              }
+            >
+              <ActionIcon
+                variant="default"
+                size="input-sm"
+                aria-label={t("configList.more")}
+              >
+                <IconDots size={16} />
+              </ActionIcon>
+            </ActionMenu>
+          </>
+        )}
+      </Group>
+      {isEmpty && (
+        <Stack align="center" gap="xs" py="lg">
+          <Text fw={600}>{t("configList.emptyTitle")}</Text>
+          <Text c="dimmed" ta="center" maw="22em">
+            {t("configList.emptyHint")}
+          </Text>
+          <Group gap="xs" justify="center" mt="xs">
+            <Button leftSection={<IconPlus size={16} />} onClick={addConfig}>
+              {t("configList.newConfig")}
+            </Button>
+            <Button
+              variant="default"
+              leftSection={importAction.icon}
+              onClick={importAction.onClick}
+            >
+              {importAction.label}
+            </Button>
+          </Group>
+        </Stack>
       )}
-      {configIds.map((cid, idx) => (
-        <ConfigListEntry
-          key={cid}
-          configId={cid}
-          selectConfig={changeConfig}
-          nextConfigId={nextConfigId(idx)}
-          selected={props.selectedId === cid}
-        />
-      ))}
-      <Card withBorder padding="sm" style={{ opacity: 0.6 }}>
-        <h2>Create config…</h2>
-        <Button.Group orientation="vertical">
-          <Button
-            variant="default"
-            justify="flex-start"
-            leftSection={<IconFileImport size={16} />}
-            title="Import one or more configs from a file"
-            onClick={importConfigs}
-          >
-            From JSON
-          </Button>
-          <Button
-            variant="default"
-            justify="flex-start"
-            leftSection={<IconTablePlus size={16} />}
-            onClick={() =>
-              dispatch(createNewConfig(roomName)).then((c) =>
-                changeConfig(c.id),
-              )
-            }
-          >
-            From scratch
-          </Button>
-        </Button.Group>
-      </Card>
+      <List
+        lockVertically
+        container={listEl}
+        values={configIds}
+        onChange={({ oldIndex, newIndex }) =>
+          dispatch(
+            configSlice.actions.moveOne({
+              id: configIds[oldIndex],
+              toIndex: newIndex,
+            }),
+          )
+        }
+        renderList={({ children, props: listProps }) => (
+          <div {...listProps} className={styles.configs}>
+            {children}
+          </div>
+        )}
+        renderItem={({ value: cid, props: itemProps, index, isDragged }) => {
+          const { key: _key, ...rest } = itemProps;
+          return (
+            <ConfigListEntry
+              key={cid}
+              {...rest}
+              configId={cid}
+              selectConfig={changeConfig}
+              nextConfigId={nextConfigId(index!)}
+              selected={props.selectedId === cid}
+              isDragged={isDragged}
+            />
+          );
+        }}
+      />
       <BatchExportDialog
         isOpen={exportOpen}
         onClose={() => setExportOpen(false)}
@@ -293,38 +353,26 @@ function BatchExportRow(props: {
   );
 }
 
-/** the one entry in this list that selects something other than a config */
-function GlobalSettingsEntry(props: {
-  selected: boolean;
-  onSelect(this: void): void;
-}) {
-  const { t } = useIntl();
-  return (
-    <Card
-      withBorder
-      padding="sm"
-      className={styles.globalEntry}
-      onClick={(e) => e.defaultPrevented || props.onSelect()}
-      style={{
-        cursor: "pointer",
-        borderColor: props.selected
-          ? "var(--mantine-primary-color-filled)"
-          : undefined,
-      }}
-    >
-      <h2>{t("controls.eventSettings")}</h2>
-      <p>{t("controls.eventSettingsSummary")}</p>
-    </Card>
-  );
-}
-
-function ConfigListEntry(props: {
-  configId: string;
-  selected: boolean;
-  /** config to select when deleting this one */
-  nextConfigId: string | null;
-  selectConfig(configId: string | null): void;
-}) {
+function ConfigListEntry(
+  props: Omit<IItemProps, "key"> & {
+    configId: string;
+    selected: boolean;
+    /** config to select when deleting this one */
+    nextConfigId: string | null;
+    selectConfig(this: void, configId: string | null): void;
+    /** true for the copy of the card that follows the pointer mid-drag */
+    isDragged: boolean;
+  },
+) {
+  // everything else is react-movable's, for the card itself
+  const {
+    configId: _configId,
+    selected: _selected,
+    nextConfigId: _nextConfigId,
+    selectConfig: _selectConfig,
+    isDragged,
+    ...itemProps
+  } = props;
   const roomName = useRoomName();
   const dispatch = useAppDispatch();
   const config = useAppState((s) =>
@@ -336,56 +384,99 @@ function ConfigListEntry(props: {
     : null;
   return (
     <Card
+      {...itemProps}
+      onKeyDown={(e) => {
+        // The actions menu is portaled out of the card, but React still
+        // bubbles its key presses up to here. react-movable assumes any key
+        // press it sees came from inside the card, and crashes looking for
+        // the card above a menu item that isn't in it; keyboard reordering
+        // only ever starts from the card itself anyway.
+        if (e.currentTarget.contains(e.target as Node)) {
+          itemProps.onKeyDown?.(e);
+        }
+      }}
       withBorder
       padding="sm"
       onClick={(e) => e.defaultPrevented || props.selectConfig(props.configId)}
+      className={styles.configEntry}
       style={{
+        ...itemProps.style,
+        // Card is a column by default; the drag handle sits beside the body
+        flexDirection: "row",
         cursor: "pointer",
         borderColor: props.selected
           ? "var(--mantine-primary-color-filled)"
           : undefined,
       }}
     >
-      {props.selected && (
-        <ConfigActionsMenu
-          onShareLink={() => {
-            const url = new URL(document.location.href);
-            url.pathname = `/preview/${roomName}`;
-            url.search = "?configId=" + props.configId;
-            void copyTextToClipboard(
-              url.href,
-              "Preview URL copied to clipboard",
-            );
-          }}
-          onExport={() => {
-            void saveConfig(
-              dispatch((_, gs) =>
-                configSlice.selectors.selectById(gs(), props.configId),
-              ),
-            );
-          }}
-          onDuplicate={() => {
-            void dispatch(createNewConfig(roomName, props.configId)).then((c) =>
-              props.selectConfig(c.id),
-            );
-          }}
-          onDelete={() => {
-            if (!confirm(`Are you sure you want to delete "${config.name}"?`))
-              return;
-            props.selectConfig(props.nextConfigId);
-            dispatch(configSlice.actions.removeOne(config.id));
-          }}
-        />
-      )}
-      <h2>{config.name}</h2>
-      <p>
-        {(gameData?.i18n.en.name as string) || config.gameKey}, draw{" "}
-        {config.chartCount}, {gameData?.meta.usesDrawGroups ? "tier" : "lvl"}{" "}
-        {config.lowerBound}
-        &ndash;{config.upperBound}
-        <br />
-        {multiDraws && ` (+${multiDraws})`}
-      </p>
+      <DragHandle isDragged={isDragged} />
+      <div className={styles.configEntryBody}>
+        {/* the menu is portaled, but its clicks still bubble here through React,
+            where they'd read as selecting the card */}
+        <div onClick={(e) => e.stopPropagation()}>
+          <ConfigActionsMenu
+            onShareLink={() => {
+              const url = new URL(document.location.href);
+              url.pathname = `/preview/${roomName}`;
+              url.search = "?configId=" + props.configId;
+              void copyTextToClipboard(
+                url.href,
+                "Preview URL copied to clipboard",
+              );
+            }}
+            onExport={() => {
+              void saveConfig(
+                dispatch((_, gs) =>
+                  configSlice.selectors.selectById(gs(), props.configId),
+                ),
+              );
+            }}
+            hidden={isConfigHidden(config)}
+            onToggleVisibility={() => {
+              dispatch(
+                configSlice.actions.updateOne({
+                  id: config.id,
+                  changes: {
+                    visibility: isConfigHidden(config) ? "show" : "hide",
+                  },
+                }),
+              );
+            }}
+            onDuplicate={() => {
+              void dispatch(createNewConfig(roomName, props.configId)).then(
+                (c) => props.selectConfig(c.id),
+              );
+            }}
+            onDelete={() => {
+              if (!confirm(`Are you sure you want to delete "${config.name}"?`))
+                return;
+              if (props.selected) props.selectConfig(props.nextConfigId);
+              dispatch(configSlice.actions.removeOne(config.id));
+            }}
+          />
+        </div>
+        <h2>{config.name}</h2>
+        <p>
+          {(gameData?.i18n.en.name as string) || config.gameKey}, draw{" "}
+          {config.chartCount}, {gameData?.meta.usesDrawGroups ? "tier" : "lvl"}{" "}
+          {config.lowerBound}
+          &ndash;{config.upperBound}
+          <br />
+          {multiDraws && ` (+${multiDraws})`}
+        </p>
+        {isConfigHidden(config) && (
+          <Badge
+            variant="light"
+            color="gray"
+            tt="none"
+            leftSection={<IconEyeOff size={12} />}
+            className={styles.hiddenTag}
+            title="Not offered when creating draws"
+          >
+            Hidden
+          </Badge>
+        )}
+      </div>
     </Card>
   );
 }
@@ -393,6 +484,9 @@ function ConfigListEntry(props: {
 function ConfigActionsMenu(props: {
   onExport(this: void): void;
   onShareLink(this: void): void;
+  /** whether the config is left out when creating a draw */
+  hidden: boolean;
+  onToggleVisibility(this: void): void;
   onDuplicate(): void;
   onDelete(): void;
 }) {
@@ -420,6 +514,22 @@ function ConfigActionsMenu(props: {
           onClick={props.onShareLink}
         >
           Share preview link
+        </Menu.Item>
+        <Menu.Item
+          leftSection={
+            props.hidden ? <IconEye size={16} /> : <IconEyeOff size={16} />
+          }
+          title={
+            props.hidden
+              ? "Offer this config when creating draws"
+              : "Leave this config out when creating draws"
+          }
+          onClick={(e) => {
+            e.preventDefault();
+            props.onToggleVisibility();
+          }}
+        >
+          {props.hidden ? "Show" : "Hide"}
         </Menu.Item>
         <Menu.Item
           leftSection={<IconCopy size={16} />}

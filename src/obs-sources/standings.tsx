@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { type EligibleChart, isGauntletScored } from "../models/Drawing";
 import {
   computeGauntletStandings,
@@ -8,15 +8,20 @@ import {
   type ChartResult,
 } from "../models/gauntlet-standings";
 import { ordinalPlace } from "../models/payout-scheme";
+import { formatScore, scoreTypeOf } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
 import { useAppState } from "../state/store";
 import { getJacketUrl } from "../utils/jackets";
+import { readableOnDark } from "../utils/readable-color";
+import { toStandingsOptions } from "./standings-options";
 import styles from "./standings.css";
 
 /**
  * Live standings for the gauntlet on a cab: players down the left sorted by
  * points, one column per song that's been played, and running totals on the
- * right.
+ * right. The url can ask for a column for every song drawn instead, and say
+ * whether a pocket or free pick names the player who picked it, and can override
+ * the event's average score column (see `./standings-options`).
  *
  * Renders nothing for a cab with no match, or one holding a head to head draw,
  * which scores by per-chart wins rather than points and so has no standings to
@@ -25,6 +30,8 @@ import styles from "./standings.css";
  */
 export function CabStandings() {
   const params = useParams<"roomName" | "cabId">();
+  const [searchParams] = useSearchParams();
+  const options = toStandingsOptions(searchParams);
   // the cab can hold a whole draw or one sub-draw of it; standings always cover
   // the whole round, so only the parent id matters here
   const drawingId = useAppState((s) => {
@@ -37,6 +44,10 @@ export function CabStandings() {
   );
 
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
+
+  const averageSetting = useEventSettings((s) => s.showAverageScore);
+  const showAverage =
+    options.average === "event" ? !!averageSetting : options.average === "show";
 
   const standings = useMemo(() => {
     if (!drawing || !isGauntletScored(drawing.meta)) {
@@ -52,20 +63,59 @@ export function CabStandings() {
   if (!drawing || !standings?.rows.length) {
     return null;
   }
-  const { playedCharts, rows } = standings;
+  const { rows } = standings;
+  const columns =
+    options.songs === "all" ? standings.charts : standings.playedCharts;
+  const nameOf = new Map(rows.map((row) => [row.player.id, row.name]));
+  const pickers = columns.map(({ pickedBy }) =>
+    options.pickers === "show" && pickedBy ? nameOf.get(pickedBy) : undefined,
+  );
+  const headerRows = pickers.some(Boolean) ? 2 : 1;
 
   return (
     <table className={styles.standings}>
       <thead>
         <tr>
-          <th className={styles.corner} colSpan={2} />
-          {playedCharts.map(({ id, chart }) => (
+          <th className={styles.corner} colSpan={2} rowSpan={headerRows} />
+          {columns.map(({ id, chart }) => (
             <SongHeading key={id} chart={chart} />
           ))}
-          <th className={styles.totalHeading} data-field="total-heading">
+          {showAverage && (
+            <th
+              className={styles.averageHeading}
+              data-field="average-heading"
+              rowSpan={headerRows}
+            >
+              Average
+            </th>
+          )}
+          <th
+            className={styles.totalHeading}
+            data-field="total-heading"
+            rowSpan={headerRows}
+          >
             Points
           </th>
         </tr>
+        {headerRows > 1 && (
+          // pickers get a row of their own, so every pill sits on one line
+          // with the points heading however tall the song names above run
+          <tr>
+            {pickers.map((picker, index) => (
+              <th
+                key={columns[index].id}
+                className={styles.pickerHeading}
+                data-field="picker-heading"
+              >
+                {picker && (
+                  <span className={styles.picker} data-field="picker">
+                    {picker}
+                  </span>
+                )}
+              </th>
+            ))}
+          </tr>
+        )}
       </thead>
       <tbody>
         {rows.map((row) => (
@@ -85,9 +135,18 @@ export function CabStandings() {
             <td className={styles.player} data-field="player">
               <span className={styles.playerName}>{row.name}</span>
             </td>
-            {playedCharts.map(({ id }) => (
-              <ResultCell key={id} result={row.results[id]} />
+            {columns.map(({ id, chart }) => (
+              <ResultCell key={id} chart={chart} result={row.results[id]} />
             ))}
+            {showAverage && (
+              <td className={styles.average} data-field="average">
+                {row.average ? (
+                  formatScore(row.average.score, row.average.type)
+                ) : (
+                  <span className={styles.unplayed}>—</span>
+                )}
+              </td>
+            )}
             <td className={styles.total} data-field="total">
               {row.totalPoints}
             </td>
@@ -116,7 +175,7 @@ function SongHeading({ chart }: { chart: EligibleChart }) {
       <span
         className={styles.difficulty}
         data-field="difficulty"
-        style={{ color: chart.diffColor }}
+        style={{ color: readableOnDark(chart.diffColor) }}
       >
         {chart.diffAbbr} {chart.level}
       </span>
@@ -124,7 +183,13 @@ function SongHeading({ chart }: { chart: EligibleChart }) {
   );
 }
 
-function ResultCell({ result }: { result: ChartResult | undefined }) {
+function ResultCell({
+  chart,
+  result,
+}: {
+  chart: EligibleChart;
+  result: ChartResult | undefined;
+}) {
   if (!result) {
     // this player hasn't been scored on a song others already have
     return (
@@ -136,7 +201,7 @@ function ResultCell({ result }: { result: ChartResult | undefined }) {
   return (
     <td data-field="result">
       <span className={styles.score} data-field="score">
-        {result.score.toLocaleString()}
+        {formatScore(result.score, scoreTypeOf(chart))}
       </span>
       {/* where a player came on this song and what that paid, on one line:
           the pair is what makes a total add up on screen */}

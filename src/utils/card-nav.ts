@@ -142,38 +142,6 @@ export function focusCardFromHeader() {
   return true;
 }
 
-/** the first shown card group on the page, which belongs to the newest draw */
-export function firstGroupOnPage() {
-  const groups = Array.from(
-    document.querySelectorAll<HTMLElement>(`[${CARD_GROUP_ATTR}]`),
-  ).filter(isShown);
-  return groups[0] || null;
-}
-
-/**
- * Wait (up to `timeoutMs`) for a card group other than `previous` to become
- * the first on the page, then focus its first card. Used after a draw, which
- * lands at the top of the list once the store and the lazy list catch up.
- */
-export function focusNewestDrawWhenReady(
-  previous: HTMLElement | null,
-  timeoutMs = 3000,
-) {
-  const start = performance.now();
-  const tick = () => {
-    const group = firstGroupOnPage();
-    const card = group && group !== previous && cardsInGroup(group)[0];
-    if (card) {
-      focusCard(card);
-      return;
-    }
-    if (performance.now() - start < timeoutMs) {
-      requestAnimationFrame(tick);
-    }
-  };
-  requestAnimationFrame(tick);
-}
-
 /** true when nothing meaningful holds focus, so it is safe to move it */
 export function focusIsAdrift() {
   const active = document.activeElement;

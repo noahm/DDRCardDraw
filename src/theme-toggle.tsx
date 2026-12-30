@@ -76,10 +76,15 @@ if (window.obsstudio) {
   window.obsstudio.getControlLevel(() => {
     useThemeStore.getState().setIsObsSource(true);
   });
+  // there's no header in OBS for sticky things to keep clear of
+  document.documentElement.style.setProperty("--header-height", "0px");
 }
 
 export const useInObs = () => useThemeStore((s) => s.inObs);
 export const useInObsSource = () => useThemeStore((s) => s.obsBrowserSource);
+/** as `useInObsSource`, but for outside of rendering */
+export const isObsBrowserSource = () =>
+  useThemeStore.getState().obsBrowserSource;
 
 /**
  * Current app theme. A browser source in OBS is always dark regardless of the

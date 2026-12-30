@@ -1,5 +1,6 @@
 import { parsePack } from "simfile-parser";
 import {
+  deriveSongId,
   downloadJacket,
   unlockRequestConcurrency,
   writeJsonData,
@@ -38,6 +39,7 @@ const styles = new Set();
 const data = {
   meta: {
     menuParent: "events",
+    cardVariant: "itg",
     flags: ["noCmod"],
     lastUpdated: Date.now(),
     usesDrawGroups: useTiers,
@@ -140,6 +142,7 @@ for (const parsedSong of pack.simfiles) {
   }
 
   const song = {
+    id: deriveSongId(parsedSong.title.titleName, parsedSong.artist),
     name: parsedSong.title.titleName,
     name_translation: parsedSong.title.translitTitleName || "",
     jacket: finalJacket,

@@ -6,9 +6,11 @@ import { PartySocketManager } from "../party/client";
 import { urqlClient } from "../startgg-gql";
 import { CabManagement } from "./cab-management";
 import { MainView } from "./main-view";
+import styles from "./main-view.css";
 import { createClientStore } from "../state/store";
 import { useMemo } from "react";
-import { CustomDataDialog } from "../smx-edit-import";
+import { CustomDataDialog } from "../custom-data-import";
+import { DropHandler } from "../drop-handler";
 
 export function TournamentModeAppShell() {
   const params = useParams<"roomName">();
@@ -23,6 +25,7 @@ export function TournamentModeAppShell() {
           <Header />
           <Outlet />
           <CustomDataDialog />
+          <DropHandler />
         </UrqlProvider>
       </PartySocketManager>
     </ReduxProvider>
@@ -31,15 +34,7 @@ export function TournamentModeAppShell() {
 
 export function TournamentModeAppMain() {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "row",
-        justifyContent: "stretch",
-        flex: "1 1 0px",
-        overflow: "hidden",
-      }}
-    >
+    <div className={styles.main}>
       <CabManagement />
       <MainView />
     </div>

@@ -1,0 +1,32 @@
+/* Columns, where a draw's rows each stretch to fill the width: with hundreds of
+   cards to look through, they're easier to scan when they line up. */
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 50%), 1fr));
+  /* cards have a margin of their own; this lines them up with what's above */
+  margin: 5px -5px;
+}
+
+.chartCell {
+  display: flex;
+  min-width: 0;
+  /* cards off screen cost no layout or paint, nor fetch their jackets */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 210px;
+}
+
+/* the columns decide the width, which on a small phone is under a card's own
+   minimum */
+.chartGrid .chartCell > * {
+  min-width: 0;
+}
+
+/*
+ * A chart the event has already drawn. Dimmed rather than hidden: seeing what's
+ * been spent is the point, and a list that silently shrinks makes the pool
+ * harder to reason about, not easier.
+ */
+.usedChart {
+  opacity: 0.35;
+  filter: grayscale(1);
+}

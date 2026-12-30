@@ -35,7 +35,7 @@ Make changes in the settings UI, probably in [controls/index.tsx](../src/control
 
 You'll have to mimick the existing patterns to both read from and display the existing state through new controls, and also update the underlying config state in response to user interactions.
 
-For more information how to use the various form controls available in Blueprint, the UI/design library used by ddr.tools, [consult their documentation site](https://blueprintjs.com/docs/#core).
+For more information how to use the various form controls available in Mantine, the UI library used by ddr.tools, [consult their documentation site](https://mantine.dev/core/package/). Icons come from [Tabler](https://tabler.io/icons) via `@tabler/icons-react`.
 
 ### Add new info to the data file
 

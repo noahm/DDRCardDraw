@@ -1,32 +1,28 @@
-import { ActionIcon, Button, Group, Modal, Tooltip } from "@mantine/core";
+import { Button, Tooltip } from "@mantine/core";
 import { IconStack2, IconSettings } from "@tabler/icons-react";
 import { useRef, useState } from "react";
 import { useHotkeys } from "@mantine/hooks";
 import { FormattedMessage } from "react-intl";
+import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useAppState } from "../state/store";
 import { DrawDialog } from "./draw-dialog";
 
 import { ConfigSelect } from "./config-select";
-import { Link } from "react-router-dom";
-import {
-  firstGroupOnPage,
-  focusNewestDrawWhenReady,
-  NAV_HOME_ATTR,
-} from "../utils/card-nav";
+import { Link, useNavigate } from "react-router-dom";
+import { useSetAtom } from "jotai";
+import { FormModal } from "../common-components/form-modal";
+import { revealDrawAtom } from "../state/reveal-draw.atoms";
+import { NAV_HOME_ATTR } from "../utils/card-nav";
 export { ConfigSelect };
 
 export function HeaderControls() {
   const [lastDrawFailed, setLastDrawFailed] = useState(false);
   const [matchPickerOpen, setMatchPickerOpen] = useState(false);
+  const basePath = useAppBasePath();
+  const navigate = useNavigate();
+  const revealDraw = useSetAtom(revealDrawAtom);
   const hasAnyConfig = useAppState((s) => !!s.config.ids.length);
   const drawButtonRef = useRef<HTMLButtonElement>(null);
-  /** the newest draw on the page when the dialog opened */
-  const newestDrawRef = useRef<HTMLElement | null>(null);
-
-  function openDrawDialog() {
-    newestDrawRef.current = firstGroupOnPage();
-    setMatchPickerOpen(true);
-  }
 
   useHotkeys([
     [
@@ -37,18 +33,29 @@ export function HeaderControls() {
         if (!hasAnyConfig || target?.closest("[role=dialog], [role=menu]")) {
           return;
         }
-        openDrawDialog();
+        setMatchPickerOpen(true);
       },
     ],
   ]);
 
+  function handleDrawAttempt(matchId: string | undefined) {
+    setLastDrawFailed(!matchId);
+    if (!matchId) {
+      drawButtonRef.current?.focus();
+      return;
+    }
+    // draws can be made from any page, but the result only shows on this one
+    if (window.location.pathname !== basePath) {
+      navigate(basePath);
+    }
+    revealDraw({ matchId, focus: true });
+  }
+
   return (
     <>
-      <Modal
+      <FormModal
         opened={matchPickerOpen}
         title="New Draw"
-        // wide enough that the draw source tabs stay on one row
-        size="lg"
         // focus goes to the new draw's first card instead, once it shows up
         returnFocus={false}
         onClose={() => {
@@ -58,17 +65,13 @@ export function HeaderControls() {
       >
         <DrawDialog
           onClose={() => setMatchPickerOpen(false)}
-          onDrawAttempt={(success) => {
-            setLastDrawFailed(!success);
-            if (success) {
-              focusNewestDrawWhenReady(newestDrawRef.current);
-            } else {
-              drawButtonRef.current?.focus();
-            }
-          }}
+          onDrawAttempt={handleDrawAttempt}
         />
-      </Modal>
-      <Group gap="xs" wrap="nowrap">
+      </FormModal>
+      {/* joined as one control, the way the app has always shown them. The
+          group only styles buttons that are its direct children, hence the
+          settings link rendering as a Button itself */}
+      <Button.Group>
         <Tooltip
           label={
             lastDrawFailed ? (
@@ -84,7 +87,7 @@ export function HeaderControls() {
         >
           <Button
             ref={drawButtonRef}
-            onClick={openDrawDialog}
+            onClick={() => setMatchPickerOpen(true)}
             title="New draw (N)"
             {...{ [NAV_HOME_ATTR]: "" }}
             leftSection={<IconStack2 size={18} />}
@@ -93,17 +96,19 @@ export function HeaderControls() {
             <FormattedMessage id="draw" />
           </Button>
         </Tooltip>
-        <ActionIcon
+        <Button
           component={Link}
-          to="config"
+          to={`${basePath}/settings`}
           data-umami-event="settings-open"
           variant="default"
-          size={36}
           aria-label="Settings"
+          // square, to match the button height
+          w="var(--button-height)"
+          px={0}
         >
-          <IconSettings size={20} />
-        </ActionIcon>
-      </Group>
+          <IconSettings size={18} />
+        </Button>
+      </Button.Group>
     </>
   );
 }

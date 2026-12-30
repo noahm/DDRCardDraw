@@ -16,6 +16,7 @@ import {
   IconHistory,
   IconLayoutGrid,
   IconList,
+  IconRefresh,
   IconTrash,
 } from "@tabler/icons-react";
 import React, { JSX, useRef, useState } from "react";
@@ -26,6 +27,7 @@ import {
   drawnChartsLayouts,
   routableDrawnChartsSourcePath,
   routableGlobalSourcePath,
+  type ChartPoolSourceMode,
   type DrawnChartsLayout,
 } from "./copy-obs-source";
 import { CabObsSources } from "./cab-obs-sources";
@@ -35,7 +37,11 @@ import { Section } from "../common-components/section";
 import styles from "./dashboard.css";
 import { useInObs, useTheme } from "../theme-toggle";
 import { useHref } from "react-router-dom";
+import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
+import { BackLink } from "../settings/back-link";
+import { notify } from "../notify";
+import { useReloadSources } from "../party/reload-sources";
 import ReactCodeMirror from "@uiw/react-codemirror";
 
 export function Dashboard() {
@@ -43,11 +49,13 @@ export function Dashboard() {
   const [currentEdit, setCurrentEdit] = useState<string | null>(null);
   const labels = useAppState((s) => s.event.obsLabels);
   const isObs = useInObs();
+  const basePath = useAppBasePath();
   const dispatch = useAppDispatch();
 
   return (
     <>
       <div className={styles.container}>
+        {!isObs && <BackLink to={basePath}>{t("nav.draws")}</BackLink>}
         {!isObs && (
           <p>
             <em>
@@ -58,6 +66,9 @@ export function Dashboard() {
             </em>
           </p>
         )}
+        <section>
+          <ReloadSourcesButton />
+        </section>
         <section style={{ maxWidth: "600px" }}>
           <EditDialog
             sourceId={currentEdit}
@@ -98,6 +109,40 @@ export function Dashboard() {
   );
 }
 
+/** sources keep running the version they loaded with until this is pressed */
+function ReloadSourcesButton() {
+  const { t } = useIntl();
+  const reloadSources = useReloadSources();
+  const [waiting, setWaiting] = useState(false);
+
+  async function handleClick() {
+    if (!confirm(t("obsDashboard.reloadSourcesConfirm"))) return;
+    setWaiting(true);
+    const sent = await reloadSources();
+    setWaiting(false);
+    notify.show({
+      id: "reload-sources",
+      intent: sent ? "success" : "danger",
+      message: t(
+        sent
+          ? "obsDashboard.reloadSourcesSent"
+          : "obsDashboard.reloadSourcesFailed",
+      ),
+    });
+  }
+
+  return (
+    <Button
+      variant="default"
+      leftSection={<IconRefresh size={16} />}
+      loading={waiting}
+      onClick={() => void handleClick()}
+    >
+      {t("obsDashboard.reloadSources")}
+    </Button>
+  );
+}
+
 const drawnChartsLayoutInfo: Record<
   DrawnChartsLayout,
   { labelKey: string; icon: JSX.Element }
@@ -108,6 +153,13 @@ const drawnChartsLayoutInfo: Record<
   },
   list: { labelKey: "obsDashboard.layoutList", icon: <IconList size={16} /> },
 };
+
+const chartPoolModeLabelKeys: Record<ChartPoolSourceMode, string> = {
+  drawn: "obsDashboard.poolDrawn",
+  remaining: "obsDashboard.poolRemaining",
+};
+
+const chartPoolModes: ChartPoolSourceMode[] = ["drawn", "remaining"];
 
 function DrawnChartsSources() {
   const { t, formatMessage } = useIntl();
@@ -130,17 +182,29 @@ function DrawnChartsSources() {
         )}
       </p>
       <Stack gap="xs">
-        {drawnChartsLayouts.map((layout) => (
-          <DrawnChartsRow key={layout} layout={layout} />
-        ))}
+        {chartPoolModes.flatMap((mode) =>
+          drawnChartsLayouts.map((layout) => (
+            <DrawnChartsRow
+              key={`${mode}-${layout}`}
+              mode={mode}
+              layout={layout}
+            />
+          )),
+        )}
       </Stack>
     </Section>
   );
 }
 
-function DrawnChartsRow({ layout }: { layout: DrawnChartsLayout }) {
+function DrawnChartsRow({
+  mode,
+  layout,
+}: {
+  mode: ChartPoolSourceMode;
+  layout: DrawnChartsLayout;
+}) {
   const { t } = useIntl();
-  const href = useHref(routableDrawnChartsSourcePath(layout));
+  const href = useHref(routableDrawnChartsSourcePath(layout, mode));
   const { labelKey, icon } = drawnChartsLayoutInfo[layout];
   return (
     <SourceRow
@@ -148,7 +212,9 @@ function DrawnChartsRow({ layout }: { layout: DrawnChartsLayout }) {
       label={
         <>
           {icon}
-          <span>{t(labelKey)}</span>
+          <span>
+            {t(chartPoolModeLabelKeys[mode])}: {t(labelKey)}
+          </span>
         </>
       }
     />

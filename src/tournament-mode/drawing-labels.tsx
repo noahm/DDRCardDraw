@@ -20,7 +20,8 @@ export function MatchLabels() {
     [drawing, eventScheme],
   );
   if (!showLabels) {
-    return null;
+    // the match's actions sit here, and would otherwise land on the first set's
+    return <div className={styles.actionsRow} />;
   }
   const meta = drawing.meta;
 

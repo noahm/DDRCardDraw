@@ -26,17 +26,15 @@ export function About() {
 
   return (
     <div>
-      <Title order={2}>
-        <FormattedMessage id="about.credits" defaultMessage="Credits" />
-      </Title>
-      <List my="sm">
+      {/* the dialog's own title reads "Credits" */}
+      <List mb="sm">
         {t({ id: "about.creditsDescription" })
           .split(" * ")
           .map((line, i) => (
             <List.Item key={i}>{injectPumpoutLink(line)}</List.Item>
           ))}
       </List>
-      <Title order={2}>
+      <Title order={4}>
         <FormattedMessage id="about.contribute" defaultMessage="Contribute" />
       </Title>
       <p>{t({ id: "about.contributeDescription" })}</p>

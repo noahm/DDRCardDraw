@@ -1,7 +1,8 @@
 /**
  * Import DDR series song data from various sources and merge into existing data file.
- * Usage: `node --experimental-strip-types scripts/import-ddr.mts`
+ * Usage: `node scripts/import-ddr.mts --skip-eagate`
  * (Note: This script is registered in npm script, so you can also call it with `yarn import:ddr`)
+ * Arguments: [skip-eagate] (optional) - whether to skip fetching songs from e-amusement GATE
  *
  * If you want to import a different series (ex. DDR EXTREME), change the `MIX_META` import from `./scraping/ddr-sources.mts`.
  */
@@ -11,6 +12,7 @@ import { fileURLToPath } from "url";
 
 import type { GameData, Song } from "../src/models/SongData.ts";
 import {
+  deriveSongId,
   downloadJacket,
   requestQueue,
   sortSongs,
@@ -28,6 +30,9 @@ import { SanbaiSongImporter } from "./scraping/sanbai.mts";
 import { ZivSongImporter } from "./scraping/ziv.mts";
 import { GrandPrixSongImporter } from "./scraping/grand-prix.mts";
 
+/** Fetch songs from e-amusement GATE or not */
+const skipEagate = process.argv.includes("--skip-eagate");
+
 for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
   setJacketPrefix(MIX_META.jacketPrefix);
 
@@ -44,7 +49,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
 
     let lastUpdated = Date.now();
 
-    if (MIX_META.eagate) {
+    if (MIX_META.eagate && !skipEagate) {
       console.log("Fetching songs from e-amusement GATE...");
       if (MIX_META.eagate.jacket) {
         // AC version
@@ -59,7 +64,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
 
         const tasks = fetchedSongs.map(
           async (worldSong: (typeof fetchedSongs)[number] & Partial<Song>) => {
-            // Find existing song by saHash
+            // Find existing song by id
             const existingSong = existingData.songs.find((s) =>
               importer.songEquals(s, worldSong),
             );
@@ -83,9 +88,11 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
               }
 
               const newSong: Song = {
+                id:
+                  worldSong.id ||
+                  deriveSongId(worldSong.name, worldSong.artist || ""),
                 name: worldSong.name,
                 artist: worldSong.artist || "",
-                saHash: worldSong.saHash,
                 bpm: worldSong.bpm || "???",
                 folder: existingData.meta.folders?.[0],
                 charts: worldSong.charts,
@@ -138,6 +145,8 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
               );
             }
             const newSong: Song = {
+              // copyFrom swaps in the 3icecream id below, if DDR WORLD has one
+              id: deriveSongId(gpSong.name, gpSong.artist),
               name: gpSong.name,
               artist: gpSong.artist,
               bpm: gpSong.bpm!,
@@ -200,10 +209,10 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
             }
 
             existingData.songs.push({
+              id: sanbaiSong.id,
               name: sanbaiSong.name,
               name_translation: sanbaiSong.name_translation,
               artist: sanbaiSong.artist || "???",
-              saHash: sanbaiSong.saHash,
               bpm: sanbaiSong.bpm || "???",
               folder: sanbaiSong.folder ?? existingData.meta.folders?.[0],
               charts: sanbaiSong.charts,
@@ -259,6 +268,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
         MIX_META.copyFrom.file,
         MIX_META.copyFrom.keys,
         MIX_META.copyFrom.overwriteKeys,
+        MIX_META.unmanagedFlags,
       );
       const fetchedSongs = await importer.fetchSongs();
 
@@ -289,7 +299,7 @@ for (const MIX_META of [DDR_WORLD, DDR_GRAND_PRIX]) {
       for (const chart of song.charts) {
         if (!chart.maxScore) {
           console.log(
-            `[Info] ${song.name} (${song.saHash}) [${chart.style}/${chart.diffClass}] is missing maxScore.`,
+            `[Info] ${song.name} (${song.id}) [${chart.style}/${chart.diffClass}] is missing maxScore.`,
           );
         }
       }

@@ -93,7 +93,7 @@ export function DiagnosticsDialog(props: {
 
       <Group gap="xs" mt="md">
         <Title order={4}>{t("party.diagnostics.pending")}</Title>
-        <Badge color={pending.length ? "yellow" : "green"} circle>
+        <Badge color={pending.length ? "orange" : "green"} circle>
           {pending.length}
         </Badge>
       </Group>

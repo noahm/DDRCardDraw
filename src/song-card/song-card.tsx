@@ -1,4 +1,4 @@
-import { Menu, Popover } from "@mantine/core";
+import { Popover } from "@mantine/core";
 import classNames from "classnames";
 import {
   type JSX,
@@ -20,7 +20,8 @@ import {
   PlayerPickPlaceholder,
 } from "../models/Drawing";
 import { CardLabel, LabelType } from "./card-label";
-import { FillPlaceholderList, ActionMenu } from "./acton-menu";
+import { ACTION_MENU_ATTR, ActionMenu } from "../common-components/action-menu";
+import { CardActions, FillPlaceholderActions } from "./card-actions";
 import styles from "./song-card.css";
 import { useAppDispatch } from "../state/store";
 import { createPickBanPocket, createRedrawChart } from "../state/thunks";
@@ -110,6 +111,11 @@ function useIconCallbacksForChart(chartId: string): IconCallbacks {
   );
 }
 
+/** a menu on its way closed still holds focus until its transition ends */
+function isInMenu(el: Element | null) {
+  return !!el?.closest(`[${ACTION_MENU_ATTR}]`);
+}
+
 export function SongCardBase(props: Props) {
   const {
     chart,
@@ -144,9 +150,11 @@ export function SongCardBase(props: Props) {
    * order) of the player it acts for, so its actions skip the player submenu.
    */
   const [menuPlayerIndex, setMenuPlayerIndex] = useState<number | undefined>();
-  const [songSearchMounted, setSongSearchMounted] = useState(false);
+  // A draw list can hold hundreds of cards, most of which never get clicked, so
+  // the menu and what it leads to are only set up once they're first needed.
+  const [menuMounted, setMenuMounted] = useState(false);
   const showMenu = (viaKeyboard = false, playerIndex?: number) => {
-    setSongSearchMounted(true);
+    setMenuMounted(true);
     setMenuOpenedByKeyboard(viaKeyboard);
     setMenuPlayerIndex(playerIndex);
     setContextMenuOpen(true);
@@ -209,14 +217,14 @@ export function SongCardBase(props: Props) {
   if (actionsEnabled && !hasWinner) {
     if (replacedWith === undefined && baseChartIsPlaceholder) {
       menuContent = (
-        <FillPlaceholderList
+        <FillPlaceholderActions
           onFillPlaceholder={setPocketPickPendingForPlayer}
           playerIndex={menuPlayerIndex}
         />
       );
     } else if (!hasLabel) {
       menuContent = (
-        <ActionMenu
+        <CardActions
           onProtect={iconCallbacks.onProtect}
           onStartPocketPick={setPocketPickPendingForPlayer}
           onVeto={iconCallbacks.onVeto}
@@ -229,7 +237,7 @@ export function SongCardBase(props: Props) {
       );
     } else if (vetoedBy === undefined) {
       menuContent = (
-        <ActionMenu
+        <CardActions
           onSetWinner={iconCallbacks.onSetWinner}
           onCopy={handleCopy}
           infoActions={infoActions}
@@ -241,23 +249,23 @@ export function SongCardBase(props: Props) {
   // even without other actions, variant info actions are still worth offering
   if (!menuContent && infoActions) {
     menuContent = (
-      <ActionMenu
+      <CardActions
         infoActions={infoActions}
         onCopy={canCopy ? handleCopy : undefined}
       />
     );
   }
 
+  const isClickable = !!menuContent || !!props.onClick || canCopy;
   const rootClassname = classNames(styles.chart, {
     [styles.vetoed]: vetoedBy !== undefined,
     [styles.protected]: protectedBy !== undefined,
     [styles.replaced]: replacedBy !== undefined && !baseChartIsPlaceholder,
     [styles.picked]: replacedBy !== undefined && baseChartIsPlaceholder,
-    [styles.clickable]: !!menuContent || !!props.onClick || canCopy,
+    [styles.clickable]: isClickable,
     [styles.randomSelected]: wasRandomlySelected,
   });
 
-  const isClickable = !!menuContent || !!props.onClick || canCopy;
   const handleCardClick = menuContent
     ? () => showMenu()
     : props.onClick || handleCopy;
@@ -265,16 +273,26 @@ export function SongCardBase(props: Props) {
     showingContextMenu || !!openAction || pocketPickPendingForPlayer !== null;
 
   /**
-   * Put focus back on this card once whatever held it (a label's remove
-   * button, the song search) has gone away, unless it already moved on.
+   * Put focus back on this card once whatever held it (its menu, a label's
+   * remove button, the song search) has gone away, unless it already moved on.
    */
   const refocusCard = (force = false) =>
     requestAnimationFrame(() => {
       const el = rootRef.current;
-      if (el?.isConnected && (force || focusIsAdrift())) {
+      if (
+        el?.isConnected &&
+        (force || focusIsAdrift() || isInMenu(document.activeElement))
+      ) {
         el.focus();
       }
     });
+
+  const openMenuFromKey = (e: KeyboardEvent, playerIndex?: number) => {
+    // An open menu closes on any keydown outside of it, and it starts listening
+    // for one at the document before this very event has bubbled that far.
+    e.stopPropagation();
+    showMenu(true, playerIndex);
+  };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     // keys pressed inside the card's menu or on a label's remove button bubble
@@ -283,7 +301,7 @@ export function SongCardBase(props: Props) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (menuContent) {
-        showMenu(true);
+        openMenuFromKey(e);
       } else {
         handleCardClick();
       }
@@ -292,7 +310,7 @@ export function SongCardBase(props: Props) {
       const playerIndex = Number(e.key) - 1;
       if (menuContent && playerIndex < playerCount) {
         e.preventDefault();
-        showMenu(true, playerIndex);
+        openMenuFromKey(e, playerIndex);
       }
     } else if (!e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
       if (handleCardArrowKey(e.currentTarget, e.key)) {
@@ -318,9 +336,7 @@ export function SongCardBase(props: Props) {
     return () => {
       const active = document.activeElement;
       const hadFocus =
-        el.contains(active) ||
-        !!active?.closest("[data-card-menu]") ||
-        menuOwnsFocusRef.current;
+        el.contains(active) || isInMenu(active) || menuOwnsFocusRef.current;
       if (!hadFocus) return;
       const index = cardsInGroup(group).indexOf(el);
       setTimeout(() => {
@@ -377,84 +393,90 @@ export function SongCardBase(props: Props) {
     </>
   );
 
+  const footer = (
+    <div>
+      <FooterContent chart={replacedWith || chart} />
+    </div>
+  );
   return (
-    <Popover
-      opened={wasRandomlySelected}
-      onDismiss={clearRandomSelection}
-      position="bottom"
-      withArrow
+    <div
+      ref={rootRef}
+      className={rootClassname}
+      onClick={overlayOpen ? undefined : handleCardClick}
+      onKeyDown={handleKeyDown}
+      onFocus={(e) => {
+        if (e.target === e.currentTarget) noteCardFocused(e.currentTarget);
+      }}
+      tabIndex={isClickable ? 0 : undefined}
+      role={isClickable ? "button" : undefined}
+      aria-haspopup={menuContent ? "menu" : undefined}
+      aria-expanded={menuContent ? showingContextMenu : undefined}
+      {...{ [CARD_NAV_ATTR]: isClickable ? "" : undefined }}
+      style={jacketBg}
     >
-      <Popover.Target>
-        <div
-          ref={rootRef}
-          className={rootClassname}
-          onClick={overlayOpen ? undefined : handleCardClick}
-          onKeyDown={handleKeyDown}
-          onFocus={(e) => {
-            if (e.target === e.currentTarget) noteCardFocused(e.currentTarget);
-          }}
-          tabIndex={isClickable ? 0 : undefined}
-          role={isClickable ? "button" : undefined}
-          aria-haspopup={menuContent ? "menu" : undefined}
-          aria-expanded={menuContent ? showingContextMenu : undefined}
-          {...{ [CARD_NAV_ATTR]: isClickable ? "" : undefined }}
-          style={jacketBg}
-        >
-          {songSearchMounted && (
-            <Suspense fallback={null}>
-              <SongSearch
-                isOpen={pocketPickPendingForPlayer !== null}
-                onSongSelect={(song, chart) => {
-                  if (actionsEnabled && chart) {
-                    iconCallbacks.onReplace(pocketPickPendingForPlayer!, chart);
-                  }
-                  setPocketPickPendingForPlayer(null);
-                  refocusCard(true);
-                }}
-                onCancel={() => {
-                  setPocketPickPendingForPlayer(null);
-                  refocusCard(true);
-                }}
-              />
-            </Suspense>
-          )}
-          <div className={styles.cardCenter}>
-            {actionLabels}
-            <CenterContent chart={replacedWith || chart} />
-          </div>
-
-          <Menu
-            opened={showingContextMenu || !!openAction}
-            onChange={(opened) => {
-              if (!opened) {
-                hideMenu();
-                setOpenActionKey(null);
-                // Mantine hands focus back from the dropdown, but an action
-                // that leaves nothing to offer (a veto) drops the dropdown
-                // before it can, and one that re-sorts the set moves this card
-                // out from under the focus
-                refocusCard();
+      {menuMounted && (
+        <Suspense fallback={null}>
+          <SongSearch
+            isOpen={pocketPickPendingForPlayer !== null}
+            onSongSelect={(song, chart) => {
+              if (actionsEnabled && chart) {
+                iconCallbacks.onReplace(pocketPickPendingForPlayer!, chart);
               }
+              setPocketPickPendingForPlayer(null);
+              refocusCard(true);
             }}
-            position="top"
-            withInitialFocusPlaceholder={!menuOpenedByKeyboard}
+            onCancel={() => {
+              setPocketPickPendingForPlayer(null);
+              refocusCard(true);
+            }}
+          />
+        </Suspense>
+      )}
+      <div className={styles.cardCenter}>
+        {actionLabels}
+        <CenterContent chart={replacedWith || chart} />
+      </div>
+
+      {menuMounted ? (
+        <ActionMenu
+          title={name || ""}
+          opened={showingContextMenu || !!openAction}
+          onChange={(opened) => {
+            if (!opened) {
+              hideMenu();
+              setOpenActionKey(null);
+              refocusCard();
+            }
+          }}
+          position="top"
+          withArrow
+          focusFirstItem={menuOpenedByKeyboard}
+          dropdown={openAction ? openAction.content : menuContent}
+        >
+          {footer}
+        </ActionMenu>
+      ) : (
+        footer
+      )}
+      {wasRandomlySelected && (
+        <Popover
+          opened
+          onDismiss={clearRandomSelection}
+          position="bottom"
+          withArrow
+        >
+          <Popover.Target>
+            <div className={styles.popoverAnchor} />
+          </Popover.Target>
+          <Popover.Dropdown
+            style={{ padding: "0.5em" }}
+            // portaled out of the card, but its clicks still bubble to it
+            onClick={(e) => e.stopPropagation()}
           >
-            <Menu.Target>
-              <div>
-                <FooterContent chart={replacedWith || chart} />
-              </div>
-            </Menu.Target>
-            {(openAction || menuContent) && (
-              <Menu.Dropdown data-card-menu>
-                {openAction ? openAction.content : menuContent}
-              </Menu.Dropdown>
-            )}
-          </Menu>
-        </div>
-      </Popover.Target>
-      <Popover.Dropdown style={{ padding: "0.5em" }}>
-        This one!
-      </Popover.Dropdown>
-    </Popover>
+            This one!
+          </Popover.Dropdown>
+        </Popover>
+      )}
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { pointsForPlace } from "../piu-tourney/points";
+import { pointsForPlace } from "../blame-the-pads/points";
 import {
   type Drawing,
   type GauntletScoredMeta,
@@ -9,6 +9,7 @@ import {
   scoreableCharts,
 } from "./Drawing";
 import { payoutTableFromScheme } from "./payout-scheme";
+import { type ScoreType, scoreTypeOf } from "./score-entry";
 
 /** What one player earned on one played chart. */
 export interface ChartResult {
@@ -27,6 +28,8 @@ export interface StandingsRow {
   totalPoints: number;
   /** sum of raw scores, used only to break ties in display order */
   totalScore: number;
+  /** see `averageScore` */
+  average?: { score: number; type: ScoreType };
   /** 1 indexed standing; players level on points share a place */
   place: number;
 }
@@ -34,6 +37,8 @@ export interface StandingsRow {
 export interface GauntletStandings {
   /** the payout table these standings were scored against */
   pointsPerPlace: readonly number[];
+  /** every card that can be scored, played or not, in the order drawn */
+  charts: ScoreableChart[];
   /** cards somebody has a score on, in the order they were drawn */
   playedCharts: ScoreableChart[];
   /** every player in the gauntlet, best total first */
@@ -129,6 +134,10 @@ export function computeGauntletStandings(
     });
   }
 
+  for (const row of rows) {
+    row.average = averageScore(row.results, playedCharts);
+  }
+
   rows.sort(
     (a, b) => b.totalPoints - a.totalPoints || b.totalScore - a.totalScore,
   );
@@ -143,7 +152,31 @@ export function computeGauntletStandings(
     row.place = place;
   });
 
-  return { pointsPerPlace, playedCharts, rows };
+  return { pointsPerPlace, charts, playedCharts, rows };
+}
+
+/**
+ * A player's mean score over the charts they have a score on, rounded to a
+ * whole number as scores are stored. Undefined with no scores, or with a mix of
+ * points and percentages, which have no meaningful mean.
+ */
+function averageScore(
+  results: StandingsRow["results"],
+  charts: ScoreableChart[],
+): StandingsRow["average"] {
+  let type: ScoreType | undefined;
+  let total = 0;
+  let count = 0;
+  for (const { id, chart } of charts) {
+    const result = results[id];
+    if (!result) continue;
+    const chartType = scoreTypeOf(chart);
+    if (type && type !== chartType) return undefined;
+    type = chartType;
+    total += result.score;
+    count++;
+  }
+  return type && { score: Math.round(total / count), type };
 }
 
 /**

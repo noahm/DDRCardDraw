@@ -107,6 +107,8 @@ const TABBABLE =
 function move(target: HTMLElement, direction: ButtonId) {
   const { key, code } = NATIVE_KEYS[direction];
   if (dispatchKey(target, key, code).defaultPrevented) return;
+  // a menu opens and closes its submenus without claiming the arrow for it
+  if (target.closest("[role=menu]")) return;
 
   // nothing claimed the arrow, so step through the tab order instead, within
   // whatever dialog or bar focus is in. The header already answers down (back

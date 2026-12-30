@@ -1,8 +1,15 @@
-import { ActionIcon, Button, Group, NativeSelect, Table } from "@mantine/core";
-import { IconDeviceGamepad2, IconX } from "@tabler/icons-react";
+import {
+  ActionIcon,
+  Button,
+  Group,
+  NativeSelect,
+  Table,
+  Title,
+} from "@mantine/core";
+import { IconX } from "@tabler/icons-react";
 import { useSetAtom } from "jotai";
 import { useEffect, useState } from "react";
-import styles from "../controls/controls.css";
+import styles from "../settings/settings.css";
 import {
   BUTTONS,
   ButtonId,
@@ -119,12 +126,11 @@ export function KeyMapSettings() {
   );
 
   return (
-    <div className={styles.localSettings}>
-      <h2>
-        <IconDeviceGamepad2 size={20} className={styles.localSettingsIcon} />
+    <section>
+      <Title order={3} mt="lg" mb="xs">
         Button Mapping
-      </h2>
-      <p className={styles.eventSettingsHint}>
+      </Title>
+      <p className={styles.hint}>
         Map the buttons of an arcade panel, whether it shows up as keys or as
         gamepads, to move around, accept and back out. Directions work like the
         arrow keys, and back closes menus and dialogs. A mapped key always acts
@@ -225,7 +231,7 @@ export function KeyMapSettings() {
         </Table.Tbody>
       </Table>
       {overridden.length > 0 && (
-        <ul className={styles.eventSettingsHint}>
+        <ul className={styles.hint}>
           {overridden.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -239,6 +245,6 @@ export function KeyMapSettings() {
       >
         Clear all mappings
       </Button>
-    </div>
+    </section>
   );
 }
