@@ -1,6 +1,6 @@
 import { Song } from "./models/SongData";
-import { Icon } from "@blueprintjs/core";
-import { Music } from "@blueprintjs/icons";
+import { IconMusic } from "@tabler/icons-react";
+import { getJacketUrl } from "./utils/jackets";
 
 interface Props {
   song: Song;
@@ -12,7 +12,7 @@ export function SongJacket(props: Props) {
   if (props.song.jacket) {
     return (
       <img
-        src={`jackets/${props.song.jacket}`}
+        src={getJacketUrl(props.song.jacket)}
         className={props.className}
         style={{ height: `${props.height}px` }}
       />
@@ -20,7 +20,7 @@ export function SongJacket(props: Props) {
   }
   return (
     <div className={props.className}>
-      <Icon icon={<Music />} size={props.height} />
+      <IconMusic size={props.height} />
     </div>
   );
 }

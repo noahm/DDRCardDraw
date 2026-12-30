@@ -11,13 +11,14 @@
   justify-content: center;
 }
 
-.chartList {
-  display: flex;
-  padding: 10px;
-  overflow: hidden;
-  flex-wrap: wrap;
+/* the splash's warning is a footnote to its description, so it's set smaller
+   and in the warning's own orange (Blueprint's orange2, orange5 at night)
+   rather than full-strength body text */
+.heroCallout {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-orange-7);
 }
 
-.sectionLabel {
-  text-indent: 10px;
+:global([data-mantine-color-scheme="dark"]) .heroCallout {
+  color: var(--mantine-color-orange-3);
 }

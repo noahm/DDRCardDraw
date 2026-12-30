@@ -1,134 +1,63 @@
-import {
-  Checkbox,
-  Classes,
-  FormGroup,
-  NumericInput,
-  TagInput,
-} from "@blueprintjs/core";
-import { ReactNode } from "react";
-import { useConfigState } from "../config-state";
-import { useIntl } from "../hooks/useIntl";
-import { DiagramTree, Person } from "@blueprintjs/icons";
+import { Accordion } from "@mantine/core";
+import { lazy, Suspense, useState } from "react";
+import { DelayedSpinner } from "../common-components/delayed-spinner";
+import { useAtomValue } from "jotai";
+import { startggEventSlug, startggKeyAtom } from "../startgg-gql";
+import { StartggCredsManager } from "../startgg-gql/components";
+import { blameThePadsEnabled } from "../blame-the-pads/config";
+
+// shares the Blame the Pads chunk with the New Draw dialog's tab, so neither
+// pulls @supabase/supabase-js into the main bundle
+const BlameThePadsPicker = lazy(() =>
+  import("../blame-the-pads/components").then((m) => ({
+    default: m.BlameThePadsPicker,
+  })),
+);
 
 export function PlayerNamesControls() {
-  const { t } = useIntl();
-  const playerNames = useConfigState((s) => s.playerNames);
-  const updateConfig = useConfigState((s) => s.update);
-
-  function addPlayers(names: string[]) {
-    updateConfig((prev) => {
-      const next = prev.playerNames.slice();
-      for (const name of names) {
-        if (!next.includes(name)) {
-          next.push(name);
-        }
-      }
-      if (next.length !== prev.playerNames.length) {
-        return { playerNames: next };
-      }
-      return {};
-    });
-  }
-  function removePlayer(name: ReactNode, index: number) {
-    updateConfig((prev) => {
-      const next = prev.playerNames.slice();
-      next.splice(index, 1);
-      return { playerNames: next };
-    });
-  }
-
+  const apiKey = useAtomValue(startggKeyAtom);
+  const eventSlug = useAtomValue(startggEventSlug);
+  // Accordion.Panel keeps its children mounted once rendered, so gate the
+  // Blame the Pads on the section actually being opened rather than let it
+  // pull down the supabase chunk for anyone who visits this page.
+  const [openSection, setOpenSection] = useState<string | null>(
+    !apiKey || !eventSlug ? "creds" : null,
+  );
   return (
-    <>
-      <ShowLabelsToggle />
-      <PlayersPerDraw />
-      <FormGroup label={t("controls.addPlayerLabel")}>
-        <TagInput
-          values={playerNames}
-          fill
-          large
-          leftIcon={<Person size={20} className={Classes.TAG_INPUT_ICON} />}
-          onAdd={addPlayers}
-          onRemove={removePlayer}
-          addOnBlur={true}
-        />
-      </FormGroup>
-      <TournamentLabelEditor />
-    </>
+    <Accordion
+      variant="contained"
+      value={openSection}
+      onChange={setOpenSection}
+      style={{ maxWidth: "50em" }}
+    >
+      <Accordion.Item value="creds">
+        <Accordion.Control>start.gg</Accordion.Control>
+        <Accordion.Panel>
+          <StartggCredsManager />
+        </Accordion.Panel>
+      </Accordion.Item>
+      {blameThePadsEnabled && (
+        <Accordion.Item value="blame-the-pads">
+          <Accordion.Control>Blame the Pads</Accordion.Control>
+          <Accordion.Panel>
+            {openSection === "blame-the-pads" && (
+              <Suspense fallback={<DelayedSpinner />}>
+                <BlameThePadsPicker />
+              </Suspense>
+            )}
+          </Accordion.Panel>
+        </Accordion.Item>
+      )}
+    </Accordion>
   );
 }
 
-function ShowLabelsToggle() {
-  const update = useConfigState((s) => s.update);
-  const enabled = useConfigState((s) => s.showPlayerAndRoundLabels);
-  const { t } = useIntl();
-
-  return (
-    <Checkbox
-      checked={enabled}
-      onChange={(e) =>
-        update({ showPlayerAndRoundLabels: e.currentTarget.checked })
-      }
-      label={t("controls.playerLabels")}
-    />
-  );
-}
-
-function PlayersPerDraw() {
-  const update = useConfigState((s) => s.update);
-  const ppd = useConfigState((s) => s.defaultPlayersPerDraw);
-  const { t } = useIntl();
-
-  return (
-    <FormGroup label={t("controls.playersPerDraw")}>
-      <NumericInput
-        type="number"
-        inputMode="numeric"
-        value={ppd}
-        large
-        min={0}
-        style={{ width: "58px" }}
-        onValueChange={(next) => update({ defaultPlayersPerDraw: next })}
-      />
-    </FormGroup>
-  );
-}
-
-function TournamentLabelEditor() {
-  const { t } = useIntl();
-  const tournamentRounds = useConfigState((s) => s.tournamentRounds);
-  const updateConfig = useConfigState((s) => s.update);
-
-  function addLabels(names: string[]) {
-    updateConfig((prev) => {
-      const next = prev.tournamentRounds.slice();
-      for (const name of names) {
-        if (!next.includes(name)) {
-          next.push(name);
-        }
-      }
-      if (next.length !== prev.tournamentRounds.length) {
-        return { tournamentRounds: next };
-      }
-      return {};
-    });
-  }
-  function removeLabel(name: ReactNode, index: number) {
-    updateConfig((prev) => {
-      const next = prev.tournamentRounds.slice();
-      next.splice(index, 1);
-      return { tournamentRounds: next };
-    });
-  }
-  return (
-    <FormGroup label={t("controls.tournamentLabelEdit")}>
-      <TagInput
-        values={tournamentRounds}
-        fill
-        large
-        leftIcon={<DiagramTree size={20} className={Classes.TAG_INPUT_ICON} />}
-        onAdd={addLabels}
-        onRemove={removeLabel}
-      />
-    </FormGroup>
-  );
+export function inferShortname(name: string): string;
+export function inferShortname(
+  name: string | null | undefined,
+): string | undefined;
+export function inferShortname(name: string | null | undefined) {
+  if (!name) return;
+  const namePieces = name.split(" | ");
+  return namePieces.length >= 1 ? namePieces[namePieces.length - 1] : undefined;
 }

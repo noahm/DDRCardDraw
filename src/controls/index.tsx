@@ -1,104 +1,115 @@
-import {
-  Button,
-  ButtonGroup,
-  Drawer,
-  DrawerSize,
-  Intent,
-  NavbarDivider,
-  Position,
-  Spinner,
-  Tooltip,
-} from "@blueprintjs/core";
-import { NewLayers, Cog, FloppyDisk, Import } from "@blueprintjs/icons";
-import { useState, lazy, Suspense } from "react";
+import { Button, Tooltip } from "@mantine/core";
+import { IconStack2, IconSettings } from "@tabler/icons-react";
+import { useRef, useState } from "react";
+import { useHotkeys } from "@mantine/hooks";
 import { FormattedMessage } from "react-intl";
-import { useConfigState } from "../config-state";
-import { useDrawState } from "../draw-state";
-import { useIsNarrow } from "../hooks/useMediaQuery";
-import { loadConfig, saveConfig } from "../config-persistence";
-import { ErrorBoundary } from "react-error-boundary";
-import { ErrorFallback } from "../utils/error-fallback";
-import { ShowChartsToggle } from "./show-charts-toggle";
+import { useAppBasePath } from "../hooks/useAppBasePath";
+import { useAppState } from "../state/store";
+import { DrawDialog } from "./draw-dialog";
 
-const ControlsDrawer = lazy(() => import("./controls-drawer"));
+import { ConfigSelect } from "./config-select";
+import { Link, useNavigate } from "react-router-dom";
+import { useSetAtom } from "jotai";
+import { FormModal } from "../common-components/form-modal";
+import { revealDrawAtom } from "../state/reveal-draw.atoms";
+import { NAV_HOME_ATTR } from "../utils/card-nav";
+export { ConfigSelect };
 
 export function HeaderControls() {
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [lastDrawFailed, setLastDrawFailed] = useState(false);
-  const [drawSongs, hasGameData] = useDrawState((s) => [
-    s.drawSongs,
-    !!s.gameData,
+  const [matchPickerOpen, setMatchPickerOpen] = useState(false);
+  const basePath = useAppBasePath();
+  const navigate = useNavigate();
+  const revealDraw = useSetAtom(revealDrawAtom);
+  const hasAnyConfig = useAppState((s) => !!s.config.ids.length);
+  const drawButtonRef = useRef<HTMLButtonElement>(null);
+
+  useHotkeys([
+    [
+      "n",
+      (e) => {
+        // not over another dialog, or from inside a card's menu
+        const target = e.target as HTMLElement | null;
+        if (!hasAnyConfig || target?.closest("[role=dialog], [role=menu]")) {
+          return;
+        }
+        setMatchPickerOpen(true);
+      },
+    ],
   ]);
-  const isNarrow = useIsNarrow();
 
-  function handleDraw() {
-    useConfigState.setState({ showEligibleCharts: false });
-    drawSongs(useConfigState.getState());
-  }
-
-  function openSettings() {
-    setSettingsOpen((open) => !open);
-    setLastDrawFailed(false);
+  function handleDrawAttempt(matchId: string | undefined) {
+    setLastDrawFailed(!matchId);
+    if (!matchId) {
+      drawButtonRef.current?.focus();
+      return;
+    }
+    // draws can be made from any page, but the result only shows on this one
+    if (window.location.pathname !== basePath) {
+      navigate(basePath);
+    }
+    revealDraw({ matchId, focus: true });
   }
 
   return (
     <>
-      <Drawer
-        isOpen={settingsOpen}
-        position={Position.RIGHT}
-        size={isNarrow ? DrawerSize.LARGE : "500px"}
-        onClose={() => setSettingsOpen(false)}
-        title={
-          <>
-            <FormattedMessage id="controls.drawerTitle" />
-            <ButtonGroup style={{ marginLeft: "10px" }}>
-              <Button icon={<FloppyDisk />} onClick={saveConfig}>
-                <FormattedMessage id="controls.save" defaultMessage="Save" />
-              </Button>
-              <Button icon={<Import />} onClick={loadConfig}>
-                <FormattedMessage id="controls.load" defaultMessage="Load" />
-              </Button>
-            </ButtonGroup>
-          </>
-        }
+      <FormModal
+        opened={matchPickerOpen}
+        title="New Draw"
+        // focus goes to the new draw's first card instead, once it shows up
+        returnFocus={false}
+        onClose={() => {
+          setMatchPickerOpen(false);
+          drawButtonRef.current?.focus();
+        }}
       >
-        <ErrorBoundary fallback={<ErrorFallback />}>
-          <Suspense fallback={<Spinner style={{ marginTop: "2rem" }} />}>
-            <ControlsDrawer />
-          </Suspense>
-        </ErrorBoundary>
-      </Drawer>
-      {!isNarrow && (
-        <>
-          <ShowChartsToggle inDrawer={false} />
-          <NavbarDivider />
-        </>
-      )}
-      <ButtonGroup>
-        <Tooltip disabled={hasGameData} content="Loading game data">
+        <DrawDialog
+          isOpen={matchPickerOpen}
+          onClose={() => setMatchPickerOpen(false)}
+          onDrawAttempt={handleDrawAttempt}
+        />
+      </FormModal>
+      {/* joined as one control, the way the app has always shown them. The
+          group only styles buttons that are its direct children, hence the
+          settings link rendering as a Button itself */}
+      <Button.Group>
+        <Tooltip
+          label={
+            lastDrawFailed ? (
+              <FormattedMessage id="controls.invalid" />
+            ) : (
+              "Create a config before drawing"
+            )
+          }
+          color={lastDrawFailed ? "red" : undefined}
+          opened={lastDrawFailed || undefined}
+          disabled={!lastDrawFailed && hasAnyConfig}
+          position="bottom-end"
+        >
           <Button
-            onClick={handleDraw}
-            icon={<NewLayers />}
-            intent={Intent.PRIMARY}
-            disabled={!hasGameData}
+            ref={drawButtonRef}
+            onClick={() => setMatchPickerOpen(true)}
+            title="New draw (N)"
+            {...{ [NAV_HOME_ATTR]: "" }}
+            leftSection={<IconStack2 size={18} />}
+            disabled={!hasAnyConfig}
           >
             <FormattedMessage id="draw" />
           </Button>
         </Tooltip>
-        <Tooltip
-          isOpen={lastDrawFailed}
-          content={<FormattedMessage id="controls.invalid" />}
-          intent={Intent.DANGER}
-          usePortal={false}
-          position={Position.BOTTOM_RIGHT}
+        <Button
+          component={Link}
+          to={`${basePath}/settings`}
+          data-umami-event="settings-open"
+          variant="default"
+          aria-label="Settings"
+          // square, to match the button height
+          w="var(--button-height)"
+          px={0}
         >
-          <Button
-            icon={<Cog />}
-            onClick={openSettings}
-            data-umami-event="settings-open"
-          />
-        </Tooltip>
-      </ButtonGroup>
+          <IconSettings size={18} />
+        </Button>
+      </Button.Group>
     </>
   );
 }

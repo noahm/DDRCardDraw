@@ -1,209 +1,607 @@
+import { ActionIcon, Modal, Tabs, Tooltip } from "@mantine/core";
 import {
-  Button,
-  Icon,
-  Menu,
-  MenuItem,
-  Popover,
-  Tooltip,
-} from "@blueprintjs/core";
-import {
-  SendMessage,
-  Changes,
-  Share,
-  Camera,
-  Refresh,
-  FloppyDisk,
-  NewPerson,
-  BlockedPerson,
-  Error as ErrorIcon,
-} from "@blueprintjs/icons";
-import { useDrawing, useDrawingStore } from "../drawing-context";
-import styles from "./drawing-actions.css";
-import { CurrentPeersMenu } from "./remote-peer-menu";
-import { displayFromPeerId, useRemotePeers } from "./remote-peers";
+  IconCamera,
+  IconDots,
+  IconSitemap,
+  IconShare2,
+  IconArrowsShuffle,
+  IconEdit,
+  IconExclamationCircle,
+  IconArrowsExchange,
+  IconTag,
+  IconStack,
+  IconStack2,
+  IconRefresh,
+  IconSend,
+  IconTableExport,
+  IconTable,
+  IconTableOptions,
+  IconTrash,
+  IconScribble,
+  IconCloudDownload,
+} from "@tabler/icons-react";
 import { domToPng } from "modern-screenshot";
-import { shareImage, shareCharts } from "../utils/share";
-import { firstOf } from "../utils";
-import { useConfigState } from "../config-state";
+import { useState, lazy, Suspense } from "react";
 import { useErrorBoundary } from "react-error-boundary";
+import { useDrawing } from "../drawing-context";
+import { playableCharts } from "../models/gauntlet-standings";
+import {
+  CHART_DRAWN,
+  CHART_PLACEHOLDER,
+  playerById,
+  isGauntletScored,
+} from "../models/Drawing";
+import {
+  BracketSetGameDataInput as GDI,
+  ReportSetMutationVariables as MutationVariables,
+  useReportSetMutation,
+} from "../startgg-gql";
+import {
+  drawingsSlice,
+  getDrawingFromCompoundId,
+} from "../state/drawings.slice";
+import { eventSlice } from "../state/event.slice";
+import {
+  AppThunk,
+  useAppDispatch,
+  useAppState,
+  useAppStore,
+} from "../state/store";
+import {
+  createPlusOneChart,
+  createRedrawAll,
+  createSubdraw,
+  mergeSubdraws,
+} from "../state/thunks";
+import { CountingSet } from "../utils/counting-set";
+import { shareCharts, shareImage } from "../utils/share";
+import styles from "./drawing-actions.css";
+import {
+  ActionMenu,
+  MenuActions,
+  type MenuAction,
+} from "../common-components/action-menu";
+import { EventModeGated, useAppMode } from "../common-components/app-mode";
+import { FormModal } from "../common-components/form-modal";
+import { useIsNarrow } from "../hooks/useMediaQuery";
+import { notify } from "../notify";
+import { configSlice } from "../state/config.slice";
+import { DelayedSpinner } from "../common-components/delayed-spinner";
+import { isSmxGameData } from "../utils/smx-scores";
 import { useIntl } from "../hooks/useIntl";
-import { JSX } from "react";
+import { useConfigState, useEventSettings, useGameData } from "../state/hooks";
+import { CustomDrawForm } from "../controls/draw-dialog";
+import { useHighlightRandom } from "./highlight-random";
+
+const ScoreEditor = lazy(() => import("./score-editor"));
+const StandingsTable = lazy(() =>
+  import("./standings-table").then((m) => ({ default: m.StandingsTable })),
+);
+const SmxScoreImport = lazy(() => import("./smx-score-import"));
+
+/** thunk that dispatches nothing, but calculates the result to be sent to startgg */
+function getMatchResult(
+  drawingId: string,
+): AppThunk<MutationVariables | undefined> {
+  return (_, getState): MutationVariables | undefined => {
+    const s = getState();
+    const gameData: Array<GDI> = [];
+    const parent = s.drawings.entities[drawingId];
+    if (parent.meta.type !== "startgg") {
+      return;
+    }
+    const winsPerPlayer = new CountingSet<string>();
+    for (const [songId, playerId] of Object.entries(parent.winners)) {
+      if (playerId === null) {
+        continue;
+      }
+      const entrant = playerById(parent.meta, playerId);
+      if (!entrant) {
+        console.warn(`failed to add game data for song ${songId}`);
+        continue;
+      }
+      gameData.push({ gameNum: gameData.length + 1, winnerId: entrant.id });
+      winsPerPlayer.add(entrant.id);
+    }
+    let winnerId: string | undefined;
+    const orderedByWins = Array.from(winsPerPlayer.valuesWithCount()).sort(
+      (a, b) => b[1] - a[1],
+    );
+    if (
+      orderedByWins.length === 1 ||
+      (orderedByWins.length > 1 && orderedByWins[0][1] > orderedByWins[1][1])
+    ) {
+      // confirmed no tie for first place
+      winnerId = orderedByWins[0][0];
+    }
+    const ret: MutationVariables = { setId: parent.meta.id, winnerId };
+    if (gameData.length) {
+      ret.gameData = gameData;
+    }
+    return ret;
+  };
+}
 
 const DEFAULT_FILENAME = "card-draw.png";
 
-export function DrawingActions() {
-  const { t } = useIntl();
-  const getDrawing = useDrawing((s) => s.serializeSyncFields);
-  const updateDrawing = useDrawing((s) => s.updateDrawing);
-  const redrawAllCharts = useDrawing((s) => s.redrawAllCharts);
-  const hasPlayers = useDrawing((s) => !!s.players.length);
-  const syncPeer = useDrawing((s) => s.__syncPeer);
-  const isConnected = useRemotePeers((s) => !!s.thisPeer);
-  const remotePeers = useRemotePeers((s) => s.remotePeers);
-  const sendDrawing = useRemotePeers((s) => s.sendDrawing);
-  const syncDrawing = useRemotePeers((s) => s.beginSyncWithPeer);
-  const drawingStore = useDrawingStore();
-  const showLabels = useConfigState((s) => s.showPlayerAndRoundLabels);
-  const { showBoundary } = useErrorBoundary();
-
-  let remoteActions: JSX.Element | undefined = undefined;
-
-  const onlyRemote = firstOf(remotePeers.values());
-  if (remotePeers.size === 1 && onlyRemote) {
-    const peerId = displayFromPeerId(onlyRemote.peer);
-    remoteActions = (
-      <Menu>
-        <MenuItem
-          icon={<SendMessage />}
-          text={t("drawing.sendToOne", { peerId }, "Send to {peerId}")}
-          onClick={() => sendDrawing(getDrawing())}
-        />
-        <MenuItem
-          icon={<Changes />}
-          text={t(
-            "drawing.startSyncOne",
-            { peerId },
-            "Start sync with {peerId}",
-          )}
-          onClick={() => syncDrawing(drawingStore)}
-        />
-      </Menu>
-    );
-  } else if (remotePeers.size > 1) {
-    remoteActions = (
-      <Menu>
-        <MenuItem
-          icon={<SendMessage />}
-          text={t("drawing.sendToPeer", undefined, "Send to...")}
+/**
+ * Actions for one match or set: a row of icons where there's room, and a single
+ * button opening all of them by name on phones.
+ */
+function ActionToolbar(props: {
+  title: string;
+  actions: Array<MenuAction & { tooltipColor?: string }>;
+}) {
+  const isNarrow = useIsNarrow();
+  if (isNarrow) {
+    return (
+      <div className={styles.networkButtons}>
+        <ActionMenu
+          title={props.title}
+          dropdown={
+            <MenuActions
+              // the "alter" group only exists to save space in the row of icons
+              actions={props.actions.flatMap((a) =>
+                a.key === "alter" && a.children ? a.children : [a],
+              )}
+            />
+          }
         >
-          <CurrentPeersMenu
-            disabled={syncPeer ? [syncPeer.peer] : false}
-            onClickPeer={(peerId) => sendDrawing(getDrawing(), peerId)}
-          />
-        </MenuItem>
-        <MenuItem
-          icon={<Changes />}
-          text={t("drawing.startSync", undefined, "Start sync with...")}
-        >
-          <CurrentPeersMenu
-            disabled={syncPeer ? [syncPeer.peer] : false}
-            onClickPeer={(peerId) => syncDrawing(drawingStore, peerId)}
-          />
-        </MenuItem>
-      </Menu>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="xl"
+            aria-label={props.title}
+          >
+            <IconDots size={22} />
+          </ActionIcon>
+        </ActionMenu>
+      </div>
     );
   }
-
-  const button = (
-    <Button variant="minimal" text={<Share />} disabled={!remotePeers.size} />
-  );
-
   return (
     <div className={styles.networkButtons}>
-      {syncPeer && <Icon icon={<Changes />} intent="success" />}
-      {isConnected ? (
-        remotePeers.size ? (
-          <Popover content={remoteActions}>{button}</Popover>
+      {props.actions.map((action) => {
+        const button = (
+          <ActionIcon
+            key={action.key}
+            variant="subtle"
+            color="gray"
+            aria-label={action.label}
+            title={action.children && action.label}
+            disabled={action.disabled}
+            onClick={action.onClick}
+          >
+            {action.icon}
+          </ActionIcon>
+        );
+        return action.children ? (
+          <ActionMenu
+            key={action.key}
+            title={action.label}
+            dropdown={<MenuActions actions={action.children} />}
+          >
+            {button}
+          </ActionMenu>
         ) : (
           <Tooltip
-            content={t(
-              "drawing.connect",
-              undefined,
-              "Connect to a peer to share",
-            )}
+            key={action.key}
+            label={action.label}
+            color={action.tooltipColor}
           >
             {button}
           </Tooltip>
-        )
-      ) : null}
-      <Tooltip content={t("drawing.saveImage", undefined, "Save image")}>
-        <Button
-          variant="minimal"
-          icon={<Camera />}
-          onClick={async () => {
-            const drawingId = getDrawing().id;
-            const drawingElement = document.querySelector(
-              "#drawing-" + drawingId,
-            );
-            if (drawingElement) {
-              await shareImage(
-                await domToPng(drawingElement, { scale: 2 }),
-                DEFAULT_FILENAME,
-              );
-            }
-          }}
-        />
-      </Tooltip>
-      <Tooltip content={t("drawing.redrawAll", undefined, "Redraw all charts")}>
-        <Button
-          variant="minimal"
-          icon={<Refresh />}
-          onClick={() =>
+        );
+      })}
+    </div>
+  );
+}
+
+function useSaveToStartgg(drawingId: string) {
+  const dispatch = useAppDispatch();
+  const drawingMeta = useAppState((s) => s.drawings.entities[drawingId].meta);
+  const [mutationData, reportSet] = useReportSetMutation();
+  if (drawingMeta.type !== "startgg" || drawingMeta.subtype !== "versus") {
+    return undefined;
+  }
+
+  let label = "Save Winner to Start.gg";
+  if (mutationData.error) {
+    label = `Error saving: ${mutationData.error.message}`;
+  }
+  if (mutationData.fetching) {
+    label = "Saving...";
+  }
+
+  return {
+    key: "startgg",
+    label,
+    tooltipColor: mutationData.error ? "red" : undefined,
+    disabled: mutationData.fetching,
+    icon: <IconTableExport size={18} />,
+    onClick: () => {
+      const results = dispatch(getMatchResult(drawingId));
+      if (!results) {
+        return;
+      }
+      void reportSet(results).then(({ error }) => {
+        // on a phone the menu holding the error in its label has closed
+        if (error) {
+          notify.show({
+            intent: "danger",
+            message: `Error saving: ${error.message}`,
+          });
+        }
+      });
+    },
+  };
+}
+
+function useAlterSetAction(): MenuAction {
+  const dispatch = useAppDispatch();
+  const { t } = useIntl();
+  const drawingId = useDrawing((s) => s.compoundId);
+
+  return {
+    key: "alter",
+    label: "Alter Set",
+    icon: <IconEdit size={18} />,
+    children: [
+      {
+        key: "plus-one",
+        label: "Draw Another Chart",
+        icon: <IconStack size={16} />,
+        onClick: () => dispatch(createPlusOneChart(drawingId, CHART_DRAWN)),
+      },
+      {
+        key: "player-pick",
+        label: "Add New Player Pick",
+        icon: <IconScribble size={16} />,
+        onClick: () =>
+          dispatch(createPlusOneChart(drawingId, CHART_PLACEHOLDER)),
+      },
+      {
+        key: "redraw",
+        label: t("drawing.redrawAll", undefined, "Redraw set"),
+        icon: <IconRefresh size={16} />,
+        onClick: () => {
+          if (
             confirm(
               t(
                 "drawing.redrawConfirm",
                 undefined,
                 "This will replace everything besides protects and picks!",
               ),
-            ) && redrawAllCharts()
-          }
-        />
-      </Tooltip>
-      <Tooltip content={t("drawing.copyCards", undefined, "Save as CSV")}>
-        <Button
-          variant="minimal"
-          icon={<FloppyDisk />}
-          onClick={() =>
-            shareCharts(
-              getDrawing().charts.filter((c) => c.type === "DRAWN"),
-              "drawn",
             )
+          ) {
+            dispatch(createRedrawAll(drawingId));
           }
+        },
+      },
+      {
+        key: "delete",
+        label: "Delete this set",
+        icon: <IconTrash size={16} />,
+        onClick: () => {
+          if (
+            confirm(
+              "This draw will be permanently removed and cannot be recovered!",
+            )
+          ) {
+            dispatch(drawingsSlice.actions.removeOne(drawingId));
+          }
+        },
+      },
+    ],
+  };
+}
+
+export function DrawingActions() {
+  const dispatch = useAppDispatch();
+  const store = useAppStore();
+  const { t } = useIntl();
+  const cabs = useAppState(eventSlice.selectors.allCabs);
+  const drawingId = useDrawing((s) => s.compoundId);
+  const drawingMeta = useDrawing((s) => s.meta);
+  const highlighAtRandom = useHighlightRandom();
+  const gameKey = useConfigState((c) => c.gameKey);
+  const gameData = useGameData();
+  // any draw can hold scores — an externally sourced match, h2h or gauntlet,
+  // or a custom draw — but there has to be somebody to attribute them to
+  const canScore = !!drawingMeta.players.length;
+  // ...and the SMX score feed can fill them in, when that's the game in play
+  const canImportSmxScores = canScore && isSmxGameData(gameKey, gameData);
+  const { showBoundary } = useErrorBoundary();
+  // both dialogs read the meta straight off the draw rather than a copy taken
+  // when they opened, so a score typed into one shows up in the other
+  const [scoringOpen, setScoringOpen] = useState(false);
+  const [smxImportOpen, setSmxImportOpen] = useState(false);
+
+  const alterSet = useAlterSetAction();
+  const isEvent = useAppMode() === "event";
+
+  const actions: MenuAction[] = [
+    {
+      key: "random",
+      label: t("drawing.pickRandom", undefined, "Pick Random"),
+      icon: <IconArrowsShuffle size={18} />,
+      onClick: highlighAtRandom,
+    },
+    {
+      key: "image",
+      label: t("drawing.saveImage", undefined, "Save image"),
+      icon: <IconCamera size={18} />,
+      onClick: async () => {
+        const drawingElement = document.querySelector(
+          "#drawing-" + drawingId[1],
+        );
+        if (drawingElement) {
+          await shareImage(
+            await domToPng(drawingElement, { scale: 2 }),
+            DEFAULT_FILENAME,
+          );
+        }
+      },
+    },
+    {
+      key: "csv",
+      label: t("drawing.copyCards", undefined, "Save as CSV"),
+      icon: <IconTableOptions size={18} />,
+      onClick: () =>
+        void shareCharts(
+          getDrawingFromCompoundId(
+            store.getState().drawings,
+            drawingId,
+          )[1].charts.filter((c) => c.type === "DRAWN"),
+          "drawn",
+        ),
+    },
+  ];
+  if (process.env.NODE_ENV !== "production") {
+    actions.push({
+      key: "error",
+      label: "Cause Error",
+      icon: <IconExclamationCircle size={18} />,
+      onClick: () => showBoundary(new Error("synthetic error")),
+    });
+  }
+  if (isEvent && cabs.length) {
+    actions.push({
+      key: "cab",
+      label: "Assign Set to Cab",
+      icon: <IconSend size={18} />,
+      children: cabs.map((cab) => ({
+        key: cab.id,
+        label: cab.name,
+        onClick: () =>
+          dispatch(
+            eventSlice.actions.assignSetToCab({
+              cabId: cab.id,
+              matchId: drawingId,
+            }),
+          ),
+      })),
+    });
+  }
+  if (canScore) {
+    actions.push({
+      key: "scores",
+      label: "Edit Scores",
+      icon: <IconTable size={18} />,
+      onClick: () => setScoringOpen(true),
+    });
+  }
+  if (canImportSmxScores) {
+    actions.push({
+      key: "smx-import",
+      label: "Import Scores from SMX",
+      icon: <IconCloudDownload size={18} />,
+      onClick: () => setSmxImportOpen(true),
+    });
+  }
+  actions.push(alterSet);
+
+  const gauntletScored = isGauntletScored(drawingMeta);
+  const showAverage = useEventSettings((s) => s.showAverageScore);
+  // Room for every song in the standings, which has the wider table: place,
+  // player and points, then about 7.7em a song. Set from the songs drawn, not
+  // the ones scored so far, so it holds still as scores come in.
+  const songs = useDrawing((d) => playableCharts(d).length);
+  const gauntletWidth = `${16 + songs * 7.7 + (showAverage ? 6 : 0)}em`;
+
+  return (
+    <>
+      <ActionToolbar title={t("drawing.setActions")} actions={actions} />
+      {canScore && (
+        <Modal
+          onClose={() => setScoringOpen(false)}
+          opened={scoringOpen}
+          title="Score Editor"
+          // the same size on both tabs, and growing down from a fixed top edge,
+          // so the tabs stay where they are
+          size={gauntletScored ? gauntletWidth : "auto"}
+          centered={!gauntletScored}
+        >
+          <Suspense fallback={<DelayedSpinner />}>
+            {isGauntletScored(drawingMeta) ? (
+              // a gauntlet ranks on points rather than per-chart wins, so
+              // the table it adds up to belongs next to the grid it's typed
+              // into
+              <Tabs defaultValue="scores">
+                <Tabs.List>
+                  <Tabs.Tab value="scores">Scores</Tabs.Tab>
+                  <Tabs.Tab value="standings">Standings</Tabs.Tab>
+                </Tabs.List>
+                <Tabs.Panel style={{ overflowX: "auto" }} value="scores">
+                  <ScoreEditor meta={drawingMeta} />
+                </Tabs.Panel>
+                <Tabs.Panel style={{ overflowX: "auto" }} value="standings">
+                  <StandingsTable meta={drawingMeta} />
+                </Tabs.Panel>
+              </Tabs>
+            ) : (
+              <ScoreEditor meta={drawingMeta} />
+            )}
+          </Suspense>
+        </Modal>
+      )}
+      {canImportSmxScores && (
+        <FormModal
+          onClose={() => setSmxImportOpen(false)}
+          opened={smxImportOpen}
+          title="Import Scores from SMX"
+          size="auto"
+          styles={{ content: { minWidth: "min(40em, 100%)" } }}
+        >
+          <Suspense fallback={<DelayedSpinner />}>
+            <SmxScoreImport
+              meta={drawingMeta}
+              onClose={() => setSmxImportOpen(false)}
+            />
+          </Suspense>
+        </FormModal>
+      )}
+    </>
+  );
+}
+
+export function MatchActions({ drawingId }: { drawingId: string }) {
+  return (
+    <EventModeGated fallback={<MatchToolbar drawingId={drawingId} />}>
+      <EventMatchToolbar drawingId={drawingId} />
+    </EventModeGated>
+  );
+}
+
+/** adds what only an event has: cabs, and a bracket to report back to */
+function EventMatchToolbar({ drawingId }: { drawingId: string }) {
+  const dispatch = useAppDispatch();
+  const cabs = useAppState(eventSlice.selectors.allCabs);
+  const saveToStartgg = useSaveToStartgg(drawingId);
+
+  const actions: MenuAction[] = [];
+  if (cabs.length) {
+    actions.push({
+      key: "cab",
+      label: "Assign Match to Cab",
+      icon: <IconShare2 size={18} />,
+      children: cabs.map((cab) => ({
+        key: cab.id,
+        label: cab.name,
+        onClick: () =>
+          dispatch(
+            eventSlice.actions.assignMatchToCab({
+              cabId: cab.id,
+              matchId: drawingId,
+            }),
+          ),
+      })),
+    });
+  }
+  if (saveToStartgg) {
+    actions.push(saveToStartgg);
+  }
+  return <MatchToolbar drawingId={drawingId} eventActions={actions} />;
+}
+
+function MatchToolbar(props: {
+  drawingId: string;
+  eventActions?: MenuAction[];
+}) {
+  const { drawingId, eventActions = [] } = props;
+  const { t } = useIntl();
+  const dispatch = useAppDispatch();
+  const [metaEditorOpen, setMetaEditorOpen] = useState(false);
+  const drawingMeta = useAppState((s) => s.drawings.entities[drawingId].meta);
+  const configId = useAppState((s) => s.drawings.entities[drawingId].configId);
+  const configs = useAppState(configSlice.selectors.selectAll);
+  const isTwoPlayers = drawingMeta.players.length === 2;
+  const showLabels = useEventSettings((s) => s.showPlayerAndRoundLabels);
+
+  const alterActions: MenuAction[] = [
+    {
+      key: "edit",
+      label: "Edit Title & Players",
+      icon: <IconTag size={16} />,
+      onClick: () => setMetaEditorOpen(true),
+    },
+    {
+      key: "extra-set",
+      label: "Draw Extra Set",
+      icon: <IconStack2 size={16} />,
+      children: configs.map((config) => ({
+        key: config.id,
+        label: `${config.name} (${config.chartCount}@${config.lowerBound}-${config.upperBound})`,
+        color: config.id === configId ? "blue" : undefined,
+        onClick: () => void dispatch(createSubdraw(drawingId, config.id)),
+      })),
+    },
+    {
+      key: "merge",
+      label: "Merge All Sets",
+      icon: <IconSitemap size={16} />,
+      onClick: () => dispatch(mergeSubdraws(drawingId)),
+    },
+  ];
+  if (showLabels && isTwoPlayers) {
+    alterActions.push({
+      key: "swap",
+      label: "Swap Player Positions",
+      icon: <IconArrowsExchange size={16} />,
+      onClick: () =>
+        dispatch(drawingsSlice.actions.swapPlayerPositions(drawingId)),
+    });
+  }
+  alterActions.push({
+    key: "delete",
+    label: "Delete this match",
+    icon: <IconTrash size={16} />,
+    onClick: () => {
+      if (
+        confirm(
+          "This match will be permanently removed and cannot be recovered!",
+        )
+      ) {
+        dispatch(drawingsSlice.actions.removeOne([drawingId, ""]));
+      }
+    },
+  });
+
+  return (
+    <>
+      <FormModal
+        opened={metaEditorOpen}
+        title="Edit Match"
+        onClose={() => setMetaEditorOpen(false)}
+      >
+        <CustomDrawForm
+          initialMeta={drawingMeta}
+          submitText="Save"
+          onSubmit={(meta) => {
+            dispatch(
+              drawingsSlice.actions.updatePlayers({
+                id: drawingId,
+                title: meta.title,
+                players: meta.players,
+                payoutScheme: meta.payoutScheme,
+              }),
+            );
+            setMetaEditorOpen(false);
+          }}
         />
-      </Tooltip>
-      {process.env.NODE_ENV === "production" ? null : (
-        <Tooltip content="Cause Error">
-          <Button
-            variant="minimal"
-            icon={<ErrorIcon />}
-            onClick={() => showBoundary(new Error("synthetic error"))}
-          />
-        </Tooltip>
-      )}
-      {showLabels && (
-        <>
-          <Tooltip content={t("drawing.addPlayer", undefined, "Add Player")}>
-            <Button
-              variant="minimal"
-              icon={<NewPerson />}
-              onClick={() => {
-                updateDrawing((drawing) => {
-                  const next = drawing.players.slice();
-                  next.push("");
-                  return { players: next };
-                });
-              }}
-            />
-          </Tooltip>
-          <Tooltip
-            content={t("drawing.removePlayer", undefined, "Remove Player")}
-            disabled={!hasPlayers}
-          >
-            <Button
-              variant="minimal"
-              icon={<BlockedPerson />}
-              disabled={!hasPlayers}
-              onClick={() => {
-                updateDrawing((drawing) => {
-                  const next = drawing.players.slice();
-                  next.pop();
-                  return { players: next };
-                });
-              }}
-            />
-          </Tooltip>
-        </>
-      )}
-    </div>
+      </FormModal>
+      <ActionToolbar
+        title={t("drawing.matchActions")}
+        actions={[
+          ...eventActions,
+          {
+            key: "alter",
+            label: "Alter Match",
+            icon: <IconEdit size={18} />,
+            children: alterActions,
+          },
+        ]}
+      />
+    </>
   );
 }

@@ -1,50 +1,40 @@
 import {
   Button,
-  ButtonGroup,
   Card,
   Checkbox,
-  Classes,
   Collapse,
-  Divider,
-  FormGroup,
-  HTMLSelect,
-  Icon,
-  NumericInput,
-  Tab,
-  Tabs,
-} from "@blueprintjs/core";
+  Group,
+  Input,
+  NativeSelect,
+} from "@mantine/core";
 import {
-  ThirdParty,
-  GlobeNetwork,
-  Settings,
-  People,
-  CaretDown,
-  CaretRight,
-  Plus,
-  SmallTick,
-  SmallCross,
-} from "@blueprintjs/icons";
+  IconCaretDown,
+  IconCaretRight,
+  IconPlus,
+  IconCheck,
+  IconX,
+} from "@tabler/icons-react";
 import { useMemo, useState, lazy } from "react";
-import { shallow } from "zustand/shallow";
-import { useConfigState } from "../config-state";
-import { useDrawState } from "../draw-state";
-import { EligibleChartsListFilter } from "../eligible-charts/filter";
 import { useIntl } from "../hooks/useIntl";
-import { useIsNarrow } from "../hooks/useMediaQuery";
 import { GameData } from "../models/SongData";
-import { RemotePeerControls } from "../tournament-mode/remote-peer-menu";
-import { useRemotePeers } from "../tournament-mode/remote-peers";
-import { NetworkingNotice } from "./networking-notice";
 import { WeightsControls } from "./controls-weights";
 import styles from "./controls.css";
-import { PlayerNamesControls } from "./player-names";
-import { ShowChartsToggle } from "./show-charts-toggle";
+import { useGetMetaString } from "../game-data-utils";
 import { Fraction } from "../utils/fraction";
+import {
+  ConfigContextProvider,
+  useConfigState,
+  useGameData,
+  useUpdateConfig,
+} from "../state/hooks";
+import { NumberField } from "../common-components/number-field";
+import { MultidrawControls } from "./multidraw-controls";
 import { LvlRangeControls } from "./lvl-range";
+import { CHART_SORTS, isChartSort } from "../chart-sort";
 
 const ReleaseDateFilterControl = lazy(() => import("./release-date-filter"));
 function ReleaseDateFilter() {
-  const gameData = useDrawState((s) => s.gameData);
+  const gameData = useGameData();
   const mostRecentRelease = useMemo(
     () =>
       gameData?.songs.reduce<string>((prev, song) => {
@@ -97,51 +87,15 @@ function getDiffsAndRangeForNewStyle(
   };
 }
 
-export default function ControlsDrawer() {
-  const { t } = useIntl();
-  const isConnected = useRemotePeers((r) => !!r.thisPeer);
-  const hasPeers = useRemotePeers((r) => !!r.remotePeers.size);
+export default function ControlsDrawer(props: { configId: string | null }) {
+  if (!props.configId) {
+    return null;
+  }
   return (
     <div className={styles.drawer}>
-      <Tabs id="settings" size="large">
-        <Tab
-          id="general"
-          icon={<Settings className={Classes.TAB_ICON} />}
-          panel={<GeneralSettings />}
-        >
-          {t("controls.tabs.general")}
-        </Tab>
-        <Tab
-          id="network"
-          icon={
-            <Icon
-              icon={
-                hasPeers ? (
-                  <ThirdParty className={Classes.TAB_ICON} />
-                ) : (
-                  <GlobeNetwork className={Classes.TAB_ICON} />
-                )
-              }
-              intent={isConnected ? "success" : "none"}
-            />
-          }
-          panel={
-            <>
-              <NetworkingNotice />
-              <RemotePeerControls />
-            </>
-          }
-        >
-          {t("controls.tabs.networking")}
-        </Tab>
-        <Tab
-          id="players"
-          icon={<People className={Classes.TAB_ICON} />}
-          panel={<PlayerNamesControls />}
-        >
-          {t("controls.tabs.players")}
-        </Tab>
-      </Tabs>
+      <ConfigContextProvider value={props.configId}>
+        <GeneralSettings />
+      </ConfigContextProvider>
     </div>
   );
 }
@@ -149,27 +103,26 @@ export default function ControlsDrawer() {
 /** Renders the checkboxes for each individual flag that exists in the data file's meta.flags */
 function FlagSettings() {
   const { t } = useIntl();
-  const [dataSetName, gameData, hasFlags] = useDrawState(
-    (s) => [s.dataSetName, s.gameData, !!s.gameData?.meta.flags.length],
-    shallow,
-  );
-  const [updateState, selectedFlags] = useConfigState(
-    (s) => [s.update, s.flags],
-    shallow,
-  );
+  const gameData = useGameData();
+  const hasFlags = !!gameData?.meta.flags.length;
+  const updateState = useUpdateConfig();
+  const selectedFlags = useConfigState((s) => s.flags);
+  const getMetaString = useGetMetaString();
 
-  if (!hasFlags) {
+  if (!hasFlags || !gameData) {
     return false;
   }
+  const dataSetName = gameData.i18n.en.name as string;
 
   return (
-    <FormGroup label={t("controls.include")}>
+    <Input.Wrapper label={t("controls.include")} mb="md">
       {gameData?.meta.flags.map((key) => (
         <Checkbox
           key={`${dataSetName}:${key}`}
-          label={t("meta." + key)}
+          label={getMetaString(key)}
           value={key}
-          checked={selectedFlags.has(key)}
+          my={4}
+          checked={selectedFlags.includes(key)}
           onChange={() =>
             updateState((s) => {
               const newFlags = new Set(s.flags);
@@ -178,56 +131,59 @@ function FlagSettings() {
               } else {
                 newFlags.add(key);
               }
-              return { flags: newFlags };
+              return { flags: Array.from(newFlags) };
             })
           }
         />
       ))}
-    </FormGroup>
+    </Input.Wrapper>
   );
 }
 
 /** Renders the checkboxes for each individual folder that exists in the data file's meta.folders */
 function FolderSettings() {
   const { t } = useIntl();
-  const availableFolders = useDrawState((s) => s.gameData?.meta.folders);
-  const dataSetName = useDrawState((s) => s.dataSetName);
-  const [updateState, selectedFolders] = useConfigState(
-    (s) => [s.update, s.folders],
-    shallow,
-  );
+  const gameData = useGameData();
+  const availableFolders = gameData?.meta.folders;
+  const updateState = useUpdateConfig();
+  const selectedFolders = useConfigState((s) => s.folders);
 
-  if (!availableFolders?.length) {
+  if (!availableFolders?.length || !gameData) {
     return null;
   }
+  const dataSetName = gameData?.i18n.en.name as string;
 
   return (
-    <FormGroup
+    <Input.Wrapper
       label={t("controls.folders")}
-      style={{ opacity: selectedFolders.size ? undefined : 0.8 }}
+      mb="md"
+      style={{ opacity: selectedFolders.length ? undefined : 0.8 }}
     >
-      <ButtonGroup className={styles.smallText}>
+      <Group gap={4} className={styles.smallText}>
         <Button
-          small
-          icon={<SmallTick />}
-          onClick={() => updateState({ folders: new Set(availableFolders) })}
+          size="compact-xs"
+          variant="default"
+          leftSection={<IconCheck size={12} />}
+          onClick={() => updateState({ folders: availableFolders })}
         >
           All
         </Button>
         <Button
-          small
-          icon={<SmallCross />}
-          onClick={() => updateState({ folders: new Set() })}
+          size="compact-xs"
+          variant="default"
+          leftSection={<IconX size={12} />}
+          onClick={() => updateState({ folders: [] })}
         >
           Ignore Folders
         </Button>
-      </ButtonGroup>
+      </Group>
       {availableFolders.map((folder, idx) => (
         <Checkbox
           key={`${dataSetName}:${idx}`}
           label={folder}
           value={folder}
-          checked={selectedFolders.has(folder)}
+          my={4}
+          checked={selectedFolders.includes(folder)}
           onChange={() =>
             updateState((s) => {
               const newFolders = new Set(s.folders);
@@ -236,33 +192,31 @@ function FolderSettings() {
               } else {
                 newFolders.add(folder);
               }
-              return { folders: newFolders };
+              return { folders: Array.from(newFolders) };
             })
           }
         />
       ))}
-    </FormGroup>
+    </Input.Wrapper>
   );
 }
 
 function GeneralSettings() {
   const { t } = useIntl();
-  const gameData = useDrawState((s) => s.gameData);
+  const updateState = useUpdateConfig();
   const configState = useConfigState();
+  const gameData = useGameData();
   const {
     useWeights,
     constrainPocketPicks,
     orderByAction,
-    hideVetos,
     lowerBound,
     upperBound,
-    update: updateState,
     difficulties: selectedDifficulties,
     style: selectedStyle,
     chartCount,
-    sortByLevel,
+    chartSort,
     useGranularLevels,
-    showMaxScore,
     playerPicks,
   } = configState;
   const availableDifficulties = useMemo(() => {
@@ -271,8 +225,8 @@ function GeneralSettings() {
     }
     return getAvailableDifficulties(gameData, selectedStyle);
   }, [gameData, selectedStyle]);
-  const isNarrow = useIsNarrow();
   const [expandFilters, setExpandFilters] = useState(false);
+  const getMetaString = useGetMetaString();
 
   if (!gameData) {
     return null;
@@ -287,119 +241,93 @@ function GeneralSettings() {
 
   return (
     <>
-      {isNarrow && (
-        <>
-          <FormGroup>
-            <ShowChartsToggle inDrawer />
-          </FormGroup>
-          <Collapse
-            isOpen={!!configState.flags.size && configState.showEligibleCharts}
-          >
-            <FormGroup label="Show only">
-              <EligibleChartsListFilter />
-            </FormGroup>
-          </Collapse>
-          <Divider />
-        </>
-      )}
       <div className={styles.inlineControls}>
-        <FormGroup
+        <NumberField
           label={t("controls.chartCount")}
-          contentClassName={styles.narrowInput}
-        >
-          <NumericInput
-            size="large"
-            fill
-            type="number"
-            inputMode="numeric"
-            value={chartCount}
-            min={playerPicks ? 0 : 1}
-            clampValueOnBlur
-            onValueChange={(chartCount) => {
-              if (!isNaN(chartCount)) {
-                updateState(() => {
-                  return { chartCount };
-                });
-              }
-            }}
-          />
-        </FormGroup>
-        <Plus className={styles.plus} size={20} />
-        <FormGroup
+          size="md"
+          className={styles.narrowInput}
+          value={chartCount}
+          min={playerPicks ? 0 : 1}
+          emptyValue={playerPicks ? 0 : 1}
+          clampBehavior="blur"
+          onChange={(chartCount) => updateState({ chartCount })}
+        />
+        <IconPlus className={styles.plus} size={20} />
+        <NumberField
           label={t("controls.playerPicks")}
-          contentClassName={styles.narrowInput}
-        >
-          <NumericInput
-            size="large"
-            fill
-            type="number"
-            inputMode="numeric"
-            value={playerPicks}
-            min={chartCount ? 0 : 1}
-            clampValueOnBlur
-            onValueChange={(playerPicks) => {
-              if (!isNaN(playerPicks)) {
-                updateState(() => {
-                  return { playerPicks };
-                });
-              }
-            }}
-          />
-        </FormGroup>
+          size="md"
+          className={styles.narrowInput}
+          value={playerPicks}
+          min={chartCount ? 0 : 1}
+          emptyValue={chartCount ? 0 : 1}
+          clampBehavior="blur"
+          onChange={(playerPicks) => updateState({ playerPicks })}
+        />
       </div>
+      <MultidrawControls key={configState.id} />
       <div className={styles.inlineControls}>
         <LvlRangeControls />
       </div>
       <Button
-        alignText="left"
-        rightIcon={expandFilters ? <CaretDown /> : <CaretRight />}
+        variant="default"
+        fullWidth
+        justify="space-between"
+        rightSection={
+          expandFilters ? (
+            <IconCaretDown size={16} />
+          ) : (
+            <IconCaretRight size={16} />
+          )
+        }
         onClick={() => setExpandFilters((p) => !p)}
       >
         {t("controls.hideShowFilters")}
       </Button>
-      <Collapse isOpen={expandFilters}>
-        <Card style={{ paddingBottom: "1px" }}>
+      <Collapse expanded={expandFilters}>
+        <Card withBorder my="xs" style={{ paddingBottom: "1px" }}>
           {gameStyles.length > 1 && (
-            <FormGroup labelFor="style" label={t("controls.style")}>
-              <HTMLSelect
-                id="style"
-                large
-                value={selectedStyle}
-                onChange={(e) => {
-                  updateState((prev) => {
-                    const next = { ...prev, style: e.currentTarget.value };
-                    const { diffs, lvlRange } = getDiffsAndRangeForNewStyle(
-                      gameData,
-                      next.style,
-                    );
-                    if (diffs.length === 1) {
-                      next.difficulties = new Set(diffs.map((d) => d.key));
-                    }
-                    if (lvlRange.low > next.upperBound) {
-                      next.upperBound = lvlRange.low;
-                    }
-                    if (lvlRange.high < next.lowerBound) {
-                      next.lowerBound = lvlRange.high;
-                    }
-                    return next;
-                  });
-                }}
-              >
-                {gameStyles.map((style) => (
-                  <option key={style} value={style}>
-                    {t("meta." + style)}
-                  </option>
-                ))}
-              </HTMLSelect>
-            </FormGroup>
+            <NativeSelect
+              id="style"
+              label={t("controls.style")}
+              size="md"
+              mb="md"
+              value={selectedStyle}
+              onChange={(e) => {
+                const newStyle = e.currentTarget.value;
+                updateState((prev) => {
+                  const next = { ...prev, style: newStyle };
+                  const { diffs, lvlRange } = getDiffsAndRangeForNewStyle(
+                    gameData,
+                    next.style,
+                  );
+                  if (diffs.length === 1) {
+                    next.difficulties = diffs.map((d) => d.key);
+                  }
+                  if (lvlRange.low > next.upperBound) {
+                    next.upperBound = lvlRange.low;
+                  }
+                  if (lvlRange.high < next.lowerBound) {
+                    next.lowerBound = lvlRange.high;
+                  }
+                  return next;
+                });
+              }}
+            >
+              {gameStyles.map((style) => (
+                <option key={style} value={style}>
+                  {getMetaString(style)}
+                </option>
+              ))}
+            </NativeSelect>
           )}
-          <FormGroup label={t("controls.difficulties")}>
+          <Input.Wrapper label={t("controls.difficulties")} mb="md">
             {availableDifficulties.map((dif) => (
               <Checkbox
                 key={`${dif.key}`}
                 name="difficulties"
                 value={dif.key}
-                checked={selectedDifficulties.has(dif.key)}
+                my={4}
+                checked={selectedDifficulties.includes(dif.key)}
                 onChange={(e) => {
                   const { checked, value } = e.currentTarget;
                   updateState((s) => {
@@ -409,21 +337,38 @@ function GeneralSettings() {
                     } else {
                       difficulties.delete(value);
                     }
-                    return { difficulties };
+                    return { difficulties: Array.from(difficulties) };
                   });
                 }}
-                label={t("meta." + dif.key)}
+                label={getMetaString(dif.key)}
               />
             ))}
-          </FormGroup>
+          </Input.Wrapper>
           <ReleaseDateFilter />
           <FlagSettings />
           <FolderSettings />
         </Card>
       </Collapse>
-      <FormGroup>
+      <NativeSelect
+        id="chartSort"
+        label={t("controls.chartSort")}
+        mt="md"
+        value={chartSort}
+        onChange={(e) => {
+          const nextSort = e.currentTarget.value;
+          if (isChartSort(nextSort)) {
+            updateState({ chartSort: nextSort });
+          }
+        }}
+        data={CHART_SORTS.map((sort) => ({
+          value: sort,
+          label: t(`controls.chartSortOptions.${sort}`),
+        }))}
+      />
+      <Input.Wrapper mt="md">
         <Checkbox
           id="orderByAction"
+          my={4}
           checked={orderByAction}
           onChange={(e) => {
             const reorder = !!e.currentTarget.checked;
@@ -433,6 +378,7 @@ function GeneralSettings() {
         />
         <Checkbox
           id="constrainPocketPicks"
+          my={4}
           checked={constrainPocketPicks}
           onChange={(e) => {
             const constrainPocketPicks = !!e.currentTarget.checked;
@@ -441,25 +387,8 @@ function GeneralSettings() {
           label={t("controls.constrainPocketPicks")}
         />
         <Checkbox
-          id="sortByLevel"
-          checked={sortByLevel}
-          onChange={(e) => {
-            const sortByLevel = !!e.currentTarget.checked;
-            updateState({ sortByLevel });
-          }}
-          label={t("controls.sortByLevel")}
-        />
-        <Checkbox
-          id="showMaxScore"
-          checked={showMaxScore}
-          onChange={(e) => {
-            const showMaxScore = !!e.currentTarget.checked;
-            updateState({ showMaxScore });
-          }}
-          label={t("controls.showMaxScore")}
-        />
-        <Checkbox
           id="useGranularLevels"
+          my={4}
           disabled={!gameData.meta.granularTierResolution}
           checked={useGranularLevels}
           onChange={(e) => {
@@ -479,16 +408,8 @@ function GeneralSettings() {
           label={t("controls.useGranularLevels")}
         />
         <Checkbox
-          id="showVeto"
-          checked={hideVetos}
-          onChange={(e) => {
-            const next = !!e.currentTarget.checked;
-            updateState({ hideVetos: next });
-          }}
-          label={t("controls.hideVetos")}
-        />
-        <Checkbox
           id="weighted"
+          my={4}
           checked={useWeights}
           onChange={(e) => {
             const useWeights = !!e.currentTarget.checked;
@@ -496,14 +417,15 @@ function GeneralSettings() {
           }}
           label={t("controls.useWeightedDistributions")}
         />
-        <Collapse isOpen={useWeights}>
+        <Collapse expanded={useWeights}>
           <WeightsControls
+            key={configState.id}
             usesTiers={usesDrawGroups}
             high={upperBound}
             low={lowerBound}
           />
         </Collapse>
-      </FormGroup>
+      </Input.Wrapper>
     </>
   );
 }

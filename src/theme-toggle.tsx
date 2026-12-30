@@ -1,35 +1,35 @@
 import { useEffect } from "react";
-import { Classes, MenuItem } from "@blueprintjs/core";
-import { Flash, Moon } from "@blueprintjs/icons";
+import { Menu } from "@mantine/core";
+import { IconMoon, IconSun } from "@tabler/icons-react";
 import { FormattedMessage } from "react-intl";
 import { create } from "zustand";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 
 export const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-export enum Theme {
-  Light = "light",
-  Dark = "dark",
-}
+export type Theme = "light" | "dark";
 
 /**
  * Returns true if user prefers dark theme
  */
 export function useThemePref() {
-  return useMediaQuery("(prefers-color-scheme: dark)")
-    ? Theme.Dark
-    : Theme.Light;
+  return useMediaQuery("(prefers-color-scheme: dark)") ? "dark" : "light";
 }
 
-function applyThemeBodyClass(theme: Theme, isObsLayer: boolean) {
-  document.body.classList.toggle(Classes.DARK, theme === Theme.Dark);
-  document.body.classList.toggle("obs-layer", isObsLayer);
+/**
+ * The colour scheme itself is applied by MantineProvider (see useTheme); this
+ * only marks the body as an OBS layer so the transparent background applies.
+ */
+function applyThemeBodyClass(isOBSSource: boolean) {
+  document.body.classList.toggle("obs-layer", isOBSSource);
 }
 
 interface ThemeContext {
-  /** is this instance operating as a layer inside OBS */
-  obsLayer: boolean;
-  setObsLayer(next: boolean): void;
+  /** is this instance loaded in OBS (either browser source or dock) */
+  inObs: boolean;
+  /** is this instance operating as a browser source inside OBS */
+  obsBrowserSource: boolean;
+  setIsObsSource(next: boolean): void;
   userPref: Theme | undefined;
   resolved: Theme;
   updateBrowserPref(this: void, t: Theme): void;
@@ -44,16 +44,18 @@ declare global {
   // oxlint-disable-next-line typescript/no-namespace
   namespace obsstudio {
     const pluginVersion: string;
+    const getControlLevel: (cb: (level: number) => void) => void;
   }
 }
 
 const useThemeStore = create<ThemeContext>((set, get) => ({
-  obsLayer: typeof window.obsstudio !== "undefined",
-  setObsLayer(next) {
-    set({ obsLayer: next });
+  inObs: !!window.obsstudio,
+  obsBrowserSource: false,
+  setIsObsSource(next) {
+    set({ obsBrowserSource: next });
   },
   userPref: undefined,
-  resolved: darkQuery.matches ? Theme.Dark : Theme.Light,
+  resolved: darkQuery.matches ? "dark" : "light",
   updateBrowserPref(t) {
     const state = get();
     if (!state.userPref && state.resolved !== t) {
@@ -65,19 +67,38 @@ const useThemeStore = create<ThemeContext>((set, get) => ({
   },
 }));
 
-/** hook to get current app theme */
-export const useTheme = () => useThemeStore((s) => s.resolved);
+// based on https://github.com/obsproject/obs-browser/issues/455#issuecomment-2351761820
+// there's no built-in way to distinguish between a browser source and a dock,
+// but in a dock some basic APIs are just stubbed, so this `getControlLevel` function
+// never calls the provided callback.
+// this results in detection of OBS delayed until we get the CB, but that will be adequate.
+if (window.obsstudio) {
+  window.obsstudio.getControlLevel(() => {
+    useThemeStore.getState().setIsObsSource(true);
+  });
+  // there's no header in OBS for sticky things to keep clear of
+  document.documentElement.style.setProperty("--header-height", "0px");
+}
+
+export const useInObs = () => useThemeStore((s) => s.inObs);
+export const useInObsSource = () => useThemeStore((s) => s.obsBrowserSource);
+/** as `useInObsSource`, but for outside of rendering */
+export const isObsBrowserSource = () =>
+  useThemeStore.getState().obsBrowserSource;
+
+/**
+ * Current app theme. A browser source in OBS is always dark regardless of the
+ * user's preference, so it composites correctly over a stream.
+ */
+export const useTheme = () =>
+  useThemeStore((s) => (s.obsBrowserSource ? "dark" : s.resolved));
 
 export function ThemeSyncWidget() {
-  const {
-    resolved: resolvedTheme,
-    obsLayer: isOBS,
-    updateBrowserPref,
-  } = useThemeStore();
+  const { obsBrowserSource: isOBSSource, updateBrowserPref } = useThemeStore();
   const browserPref = useThemePref();
   useEffect(() => {
-    applyThemeBodyClass(resolvedTheme, isOBS);
-  }, [resolvedTheme, isOBS]);
+    applyThemeBodyClass(isOBSSource);
+  }, [isOBSSource]);
   useEffect(() => {
     updateBrowserPref(browserPref);
   }, [updateBrowserPref, browserPref]);
@@ -88,27 +109,14 @@ export function ThemeToggle() {
   const resolvedTheme = useThemeStore((t) => t.resolved);
   const setTheme = useThemeStore((t) => t.setTheme);
 
-  const ThemeIcon = resolvedTheme === Theme.Dark ? Flash : Moon;
+  const ThemeIcon = resolvedTheme === "dark" ? IconSun : IconMoon;
 
   return (
-    <MenuItem
-      icon={<ThemeIcon />}
-      text={<FormattedMessage id="toggleTheme" defaultMessage="Toggle Theme" />}
-      onClick={() =>
-        setTheme(resolvedTheme === Theme.Dark ? Theme.Light : Theme.Dark)
-      }
-    />
+    <Menu.Item
+      leftSection={<ThemeIcon size={16} />}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+    >
+      <FormattedMessage id="toggleTheme" defaultMessage="Toggle Theme" />
+    </Menu.Item>
   );
 }
-
-// export function ObsToggle() {
-//   const set = useThemeStore((t) => t.setObsLayer);
-
-//   return (
-//     <MenuItem
-//       icon={<EyeOff />}
-//       text={<FormattedMessage id="toggle-obs-layer" defaultMessage="Hide UI" />}
-//       onClick={() => set(true)}
-//     />
-//   );
-// }
