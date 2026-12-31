@@ -14,6 +14,7 @@ export default function ReleaseDateFilterControl(props: {
   const updateState = useConfigState((s) => s.update);
   const cutoffDate = useConfigState((s) => s.cutoffDate);
 
+  // eslint-disable-next-line react/purity
   const reference = new Date();
   const maxDate = parse(props.mostRecentRelease, dateFormat, reference);
   const minDate = parse("2000-01-01", dateFormat, reference);

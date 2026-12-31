@@ -202,7 +202,7 @@ async function generateVersionFolderJacket(
   function measureTextWidth(text: string): number {
     var dom = new JSDOM(`<!DOCTYPE html><head><meta charset="UTF-8"></head>`);
     var document = dom.window.document;
-    const canvas = document.createElement("canvas"); // Requires the npm package canvas in the dev environment
+    const canvas = document.createElement("canvas"); // Requires the npm package @napi-rs/canvas in the dev environment
     const ctx = canvas.getContext("2d")!;
     ctx.font = jacketFont;
     const metrics = ctx.measureText(text);
