@@ -16,7 +16,11 @@ The new event opens with two links to share, which you can get back to at any ti
 > [!IMPORTANT]
 > Save a copy of the admin link somewhere safe. There are no accounts, so if it's lost there is no way to recover it, or to replace one that got out.
 
-To let players try your settings ahead of time, use "Share preview link" in a draw config's menu. A preview lets them make sample draws without affecting your event.
+### Letting Players Try Your Configs
+
+Anyone with the event open, including from the observer link, can pick "Draw on your own" from the menu. It copies the event's draw configs to their device, where they can make as many draws as they like without affecting the event. To share those draws with others, they can go on to create an event of their own from there.
+
+Links to preview a config, from before this existed, now do the same thing.
 
 ### Events from before admin links
 

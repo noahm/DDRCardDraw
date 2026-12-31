@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, memo, useDeferredValue } from "react";
+import { Suspense, lazy, memo, useDeferredValue } from "react";
 import styles from "./drawing-list.css";
 import { Alert } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
@@ -27,16 +27,16 @@ const ScrollableDrawings = memo(() => {
   );
 });
 
-export function DrawingList(props: { introString?: React.ReactNode }) {
+export function DrawingList() {
   return (
     <>
       <DrawsToolbar />
-      <DrawingListContent {...props} />
+      <DrawingListContent />
     </>
   );
 }
 
-function DrawingListContent(props: { introString?: React.ReactNode }) {
+function DrawingListContent() {
   const { t } = useIntl();
   const canEdit = useCanEdit();
   const hasDrawings = useDeferredValue(
@@ -48,10 +48,7 @@ function DrawingListContent(props: { introString?: React.ReactNode }) {
         <EmptyState
           icon={<img src={logo} height={128} width={128} alt="" />}
           title="DDR Tools"
-          description={
-            props.introString ||
-            t(canEdit ? "hero.description" : "access.noDrawsYet")
-          }
+          description={t(canEdit ? "hero.description" : "access.noDrawsYet")}
           action={
             <Alert
               color="orange"

@@ -19,7 +19,7 @@ import {
   IconFileImport,
   IconTrash,
   IconDots,
-  IconShare2,
+  IconPlayCardStar,
   IconEye,
   IconEyeOff,
 } from "@tabler/icons-react";
@@ -39,7 +39,8 @@ import { useRoomName } from "../hooks/useRoomName";
 import { useSetLastConfigSelected } from "../state/config.atoms";
 import { configSlice, isConfigHidden } from "../state/config.slice";
 import { loadConfigs, saveConfig, saveConfigs } from "../config-persistence";
-import { copyTextToClipboard } from "../utils/share";
+import { useCopyConfigsToLocal } from "../classic-mode/use-copy-configs";
+import { useAppMode } from "../common-components/app-mode";
 import { useGameDataForKey } from "../state/game-data.atoms";
 import { notify } from "../notify";
 
@@ -381,6 +382,9 @@ function ConfigListEntry(
   const config = useAppState((s) =>
     configSlice.selectors.selectById(s, props.configId),
   );
+  const store = useAppStore();
+  const isEvent = useAppMode() === "event";
+  const copyToLocal = useCopyConfigsToLocal();
   const gameData = useGameDataForKey(config.gameKey);
   const multiDraws = config.multiDraws?.configs.length
     ? `${config.multiDraws.configs.length} ${config.multiDraws.merge ? "draws" : "sets"}`
@@ -418,15 +422,11 @@ function ConfigListEntry(
             where they'd read as selecting the card */}
         <div onClick={(e) => e.stopPropagation()}>
           <ConfigActionsMenu
-            onShareLink={() => {
-              const url = new URL(document.location.href);
-              url.pathname = `/preview/${roomName}`;
-              url.search = "?configId=" + props.configId;
-              void copyTextToClipboard(
-                url.href,
-                "Preview URL copied to clipboard",
-              );
-            }}
+            onTry={
+              isEvent
+                ? () => copyToLocal(store.getState(), { only: props.configId })
+                : undefined
+            }
             onExport={() => {
               void saveConfig(
                 dispatch((_, gs) =>
@@ -486,13 +486,15 @@ function ConfigListEntry(
 
 function ConfigActionsMenu(props: {
   onExport(this: void): void;
-  onShareLink(this: void): void;
+  /** left out where the config is already on this device */
+  onTry?: (this: void) => void;
   /** whether the config is left out when creating a draw */
   hidden: boolean;
   onToggleVisibility(this: void): void;
   onDuplicate(): void;
   onDelete(): void;
 }) {
+  const { t } = useIntl();
   return (
     <Menu position="bottom-end">
       <Menu.Target>
@@ -512,12 +514,14 @@ function ConfigActionsMenu(props: {
         >
           Export to JSON
         </Menu.Item>
-        <Menu.Item
-          leftSection={<IconShare2 size={16} />}
-          onClick={props.onShareLink}
-        >
-          Share preview link
-        </Menu.Item>
+        {props.onTry && (
+          <Menu.Item
+            leftSection={<IconPlayCardStar size={16} />}
+            onClick={props.onTry}
+          >
+            {t("tryConfigs.one")}
+          </Menu.Item>
+        )}
         <Menu.Item
           leftSection={
             props.hidden ? <IconEye size={16} /> : <IconEyeOff size={16} />

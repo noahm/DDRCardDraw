@@ -101,25 +101,12 @@ const routes: RouteObject[] = [
       redirect(`/${(params["*"] || "").replace(/^[/\\]+/, "")}`),
   },
   {
+    // for links from when an event's configs had a preview page of their own
     path: "preview/:roomName",
-    async loader(f) {
-      const { roomName } = f.params;
-      const mod = await import("./preview-mode/shell");
-      return mod.PreviewShell.loader(roomName);
-    },
     lazy: async () => {
-      const mod = await import("./preview-mode/shell");
-      return { Component: mod.PreviewShell };
+      const mod = await import("./classic-mode/old-preview-link");
+      return { loader: mod.loadPreviewedEvent, Component: mod.OldPreviewLink };
     },
-    children: [
-      {
-        index: true,
-        lazy: async () => {
-          const mod = await import("./preview-mode/shell");
-          return { Component: mod.PreviewView };
-        },
-      },
-    ],
   },
   {
     path: "e/:roomName",

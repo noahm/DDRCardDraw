@@ -7,8 +7,9 @@ import {
   IconWorldPlus,
   IconEye,
   IconCalendarEvent,
+  IconPlayCardStar,
 } from "@tabler/icons-react";
-import { JSX, useState } from "react";
+import { useState } from "react";
 import { useAtom } from "jotai";
 import { About } from "./about";
 import { HeaderControls } from "./controls";
@@ -22,21 +23,17 @@ import { SavedEventsDialog } from "./classic-mode/saved-events";
 import { useSavedEvents } from "./state/saved-events.atoms";
 import { EditorGated } from "./party/access";
 import { useIsNarrow } from "./hooks/useMediaQuery";
-import { useAppState } from "./state/store";
+import { useAppState, useAppStore } from "./state/store";
 import { HeaderBar } from "./common-components/header-bar";
 import { Link } from "react-router-dom";
 import { DiagnosticsDialog } from "./party/diagnostics-dialog";
 import { diagnosticsDialogOpen } from "./party/diagnostics.atoms";
-import { LOCAL_ROOM_NAME, useRoomName } from "./hooks/useRoomName";
+import { useCopyConfigsToLocal } from "./classic-mode/use-copy-configs";
+import { useLastConfigSelected } from "./state/config.atoms";
+import { useRoomName } from "./hooks/useRoomName";
 import { focusCardFromHeader } from "./utils/card-nav";
 
-export function Header({
-  heading,
-  controls,
-}: {
-  heading?: JSX.Element;
-  controls?: JSX.Element;
-}) {
+export function Header() {
   const inObs = useInObs();
 
   if (inObs) return null;
@@ -66,11 +63,11 @@ export function Header({
         <>
           <HamburgerMenu />
           <Divider orientation="vertical" />
-          {heading || <HomeLink />}
+          <HomeLink />
           <EditorGated fallback={<ViewOnlyBadge />}>{null}</EditorGated>
         </>
       }
-      right={controls || <HeaderControls />}
+      right={<HeaderControls />}
     />
   );
 }
@@ -137,9 +134,11 @@ export function HamburgerMenu() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [diagnosticsOpen, setDiagnosticsOpen] = useAtom(diagnosticsDialogOpen);
   const roomName = useRoomName();
-  // a preview also runs in classic mode, but it's of a room that exists already
-  const inLocalSession =
-    useAppMode() === "classic" && roomName === LOCAL_ROOM_NAME;
+  const inLocalSession = useAppMode() === "classic";
+  const store = useAppStore();
+  const copyToLocal = useCopyConfigsToLocal();
+  const hasConfigs = useAppState((s) => !!s.config.ids.length);
+  const lastConfigSelected = useLastConfigSelected();
   const { t } = useIntl();
 
   return (
@@ -185,6 +184,17 @@ export function HamburgerMenu() {
               data-umami-event="create-room-open"
             >
               {t("createRoom.menuItem")}
+            </Menu.Item>
+          )}
+          {!inLocalSession && hasConfigs && (
+            <Menu.Item
+              leftSection={<IconPlayCardStar size={16} />}
+              onClick={() =>
+                copyToLocal(store.getState(), { select: lastConfigSelected })
+              }
+              data-umami-event="try-configs"
+            >
+              {t("tryConfigs.all")}
             </Menu.Item>
           )}
           {hasSavedEvents && (
