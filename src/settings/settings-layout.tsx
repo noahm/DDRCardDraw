@@ -12,7 +12,7 @@ import { JSX } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { EventModeGated, useAppMode } from "../common-components/app-mode";
-import { useAppBasePath } from "../hooks/useAppBasePath";
+import { useAppBasePath, useAppHomePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
 import { copyObsSource } from "../tournament-mode/copy-obs-source";
 import { ErrorFallback } from "../utils/error-fallback";
@@ -68,7 +68,7 @@ function SectionList({ root }: { root: string }) {
   const isClassic = useAppMode() === "classic";
   return (
     <nav aria-label={t("controls.drawerTitle")}>
-      <BackLink to={base}>{t("nav.draws")}</BackLink>
+      <BackLink to={useAppHomePath()}>{t("nav.draws")}</BackLink>
       <Title order={2} my="xs">
         {t("controls.drawerTitle")}
       </Title>

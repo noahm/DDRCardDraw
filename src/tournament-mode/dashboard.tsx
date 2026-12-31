@@ -37,7 +37,7 @@ import { Section } from "../common-components/section";
 import styles from "./dashboard.css";
 import { useInObs, useTheme } from "../theme-toggle";
 import { useHref } from "react-router-dom";
-import { useAppBasePath } from "../hooks/useAppBasePath";
+import { useAppHomePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
 import { BackLink } from "../settings/back-link";
 import { notify } from "../notify";
@@ -49,13 +49,13 @@ export function Dashboard() {
   const [currentEdit, setCurrentEdit] = useState<string | null>(null);
   const labels = useAppState((s) => s.event.obsLabels);
   const isObs = useInObs();
-  const basePath = useAppBasePath();
+  const homePath = useAppHomePath();
   const dispatch = useAppDispatch();
 
   return (
     <>
       <div className={styles.container}>
-        {!isObs && <BackLink to={basePath}>{t("nav.draws")}</BackLink>}
+        {!isObs && <BackLink to={homePath}>{t("nav.draws")}</BackLink>}
         {!isObs && (
           <p>
             <em>

@@ -16,12 +16,11 @@ import {
   createBrowserRouter,
   Outlet,
   RouterProvider,
+  redirect,
   ScrollRestoration,
   useParams,
-  Link,
   type RouteObject,
 } from "react-router-dom";
-import { nanoid } from "nanoid";
 import { ClassicModeShell } from "./classic-mode";
 import { useMemo } from "react";
 import { NotificationHost } from "./notification-host";
@@ -73,31 +72,8 @@ const settingsRoutes: RouteObject[] = [
 
 const routes: RouteObject[] = [
   {
+    // the local-only session is what everyone lands in
     path: "/",
-    Component: () => {
-      return (
-        <div style={{ padding: "1em" }}>
-          <h1>DDR Tools Event Mode</h1>
-          <h2 style={{ fontStyle: "italic" }}>Beta Preview</h2>
-          <p>
-            You need to pick an event first. Would you like to:{" "}
-            <Link to={`/e/${nanoid()}`}>Create New Event?</Link>
-          </p>
-          <p>
-            Or... perhaps just use the app in{" "}
-            <Link to="/classic">Classic Mode</Link>
-          </p>
-          <p>
-            No idea what this is?{" "}
-            <a href="https://youtu.be/4Gpj9jTNcfM">Here's a video</a> trying to
-            explain how to use it!
-          </p>
-        </div>
-      );
-    },
-  },
-  {
-    path: "classic",
     Component: ClassicModeShell,
     children: [
       {
@@ -116,6 +92,13 @@ const routes: RouteObject[] = [
       },
       { path: "config/:configId?", Component: LegacyConfigRedirect },
     ],
+  },
+  {
+    // where the local session lived before it became the landing page
+    path: "classic/*",
+    // without any leading slashes, which would make it a link to another site
+    loader: ({ params }) =>
+      redirect(`/${(params["*"] || "").replace(/^[/\\]+/, "")}`),
   },
   {
     path: "preview/:roomName",

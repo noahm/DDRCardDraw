@@ -29,10 +29,11 @@ export function HeaderBar(props: Props) {
         ...props.style,
       }}
     >
-      <Group gap="sm" wrap="nowrap">
+      {/* gives way to the controls, so a long heading can be cut short */}
+      <Group gap="sm" wrap="nowrap" miw={0}>
         {props.left}
       </Group>
-      <Group gap="sm" wrap="nowrap">
+      <Group gap="sm" wrap="nowrap" style={{ flex: "none" }}>
         {props.right}
       </Group>
     </Group>

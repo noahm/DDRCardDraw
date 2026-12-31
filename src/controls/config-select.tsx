@@ -71,6 +71,8 @@ export function ConfigSelect(props: {
   onChange(nextId: string): void;
   /** leave out the configs set to "hide" */
   onlyVisible?: boolean;
+  /** names it where there's no visible label */
+  "aria-label"?: string;
 }) {
   const configIds = useAppState((s) =>
     props.onlyVisible
@@ -81,6 +83,7 @@ export function ConfigSelect(props: {
 
   return (
     <NativeSelect
+      aria-label={props["aria-label"]}
       disabled={isEmpty}
       value={props.selectedId || ""}
       onChange={(e) => props.onChange(e.currentTarget.value)}
