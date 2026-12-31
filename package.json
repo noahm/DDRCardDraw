@@ -14,6 +14,7 @@
     "start:frontend": "webpack serve --env dev=true",
     "start:backend": "wrangler dev --port 1999",
     "build": "webpack",
+    "build:e2e": "PARTY_HOST=localhost:1999 webpack --output-path ./dist-e2e",
     "build:zip": "npm run validate && webpack --env zip",
     "deploy:party": "wrangler deploy",
     "format": "oxfmt",
@@ -31,12 +32,16 @@
     "import:itg": "node scripts/import-itg.mjs",
     "reencode:jackets": "node scripts/reencode-new-jackets.mts",
     "import:eventList": "node scripts/event-filter.mjs",
+    "test": "run-s test:scripts test:e2e",
+    "test:e2e": "run-s build:e2e test:e2e:run",
+    "test:e2e:run": "playwright test --config e2e",
+    "test:scripts": "node --test scripts/test/*.test.mts",
     "validate": "run-p 'validate:*'",
     "validate:lint": "oxlint",
     "validate:format": "oxfmt --check",
     "validate:types": "run-s validate:types:data validate:types:ts",
     "validate:types:data": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/validate.mjs",
-    "validate:types:ts": "tsc --noemit && tsc --noemit -p tsconfig.worker.json"
+    "validate:types:ts": "tsc --noemit && tsc --noemit -p tsconfig.worker.json && tsc --noemit -p e2e"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
@@ -58,6 +63,7 @@
     "@mantine/dates": "^9.9.2",
     "@mantine/hooks": "^9.9.2",
     "@mantine/notifications": "^9.9.2",
+    "@playwright/test": "1.63.0",
     "@pmmmwh/react-refresh-webpack-plugin": "0.6.2",
     "@reduxjs/toolkit": "2.12.0",
     "@supabase/supabase-js": "^2.49.4",

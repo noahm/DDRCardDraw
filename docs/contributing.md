@@ -48,3 +48,16 @@ If the info you're adding is also something that should display _on the cards_, 
 First, update the `EligibleChart` interface in [Drawing.ts](../src/models/Drawing.ts) to include the info needed to display. That will create type errors in [card-draw.ts](../src/card-draw.ts) for you to fix where each chart's data is copied from the data file into new `EligibleChart` objects as part of the draw business logic.
 
 Finally, you'll be able to make changes in [song-card.tsx](../src/song-card/song-card.tsx) (or one of its sibling files) where the `EligibleChart` and `DrawnChart` objects are passed in as a prop to be rendered as a card.
+
+## Tests
+
+Types and a passing build say little about whether a dependency upgrade works, so there are two suites that exercise the third-party code this project leans on. Both run on every PR.
+
+- `yarn test:scripts` runs the DDR, Pump and SMX import scripts from start to finish in a throwaway copy of the repo, with made-up responses in place of the sites they read from. They can't tell you when one of those sites changes.
+- `yarn test:e2e` makes a production build and drives it in a browser with [Playwright](https://playwright.dev), next to a local event server. Run `yarn playwright install chromium` once beforehand. After the first build, `yarn test:e2e:run` skips straight to the tests, and takes arguments like `--ui` or part of a file name.
+
+Any error logged to the browser console fails the test it happened in.
+
+Song data changes all the time, so tests check that what was drawn fits the config rather than expecting particular songs. The one exception is MAX 300, which a test searches for.
+
+The other import scripts aren't covered, so try those by hand when upgrading something they use.
