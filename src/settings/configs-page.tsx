@@ -1,11 +1,15 @@
+import { Button, NavLink, Title } from "@mantine/core";
+import { IconPlayCardStar } from "@tabler/icons-react";
 import { useEffect } from "react";
-import { Outlet, useNavigate, useParams } from "react-router-dom";
+import { Link, Outlet, useNavigate, useParams } from "react-router-dom";
 import { ConfigList } from "../controls/config-select";
 import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
+import { useCanEdit } from "../party/access";
 import { useLastConfigSelected } from "../state/config.atoms";
 import { configSlice } from "../state/config.slice";
-import { useAppState } from "../state/store";
+import { useAppState, useAppStore } from "../state/store";
+import { useCopyConfigsToLocal } from "../classic-mode/use-copy-configs";
 import { BackLink } from "./back-link";
 import styles from "./settings.css";
 import { useSettingsPanes } from "./use-settings-panes";
@@ -22,6 +26,7 @@ export function ConfigsPage() {
   const settingsRoot = `${useAppBasePath()}/settings`;
   const configsRoot = `${settingsRoot}/configs`;
   const besideList = panes === 3;
+  const canEdit = useCanEdit();
 
   const lastSelected = useLastConfigSelected();
   const defaultConfigId = useAppState((s) =>
@@ -53,7 +58,11 @@ export function ConfigsPage() {
       {panes === 1 && (
         <BackLink to={settingsRoot}>{t("controls.drawerTitle")}</BackLink>
       )}
-      <ConfigList selectedId={configId || null} onChange={selectConfig} />
+      {canEdit ? (
+        <ConfigList selectedId={configId || null} onChange={selectConfig} />
+      ) : (
+        <ConfigLinks selectedId={configId} root={configsRoot} />
+      )}
     </div>
   );
 
@@ -66,4 +75,43 @@ export function ConfigsPage() {
     );
   }
   return configId ? <Outlet /> : list;
+}
+
+/** the list for observers, who can only look at what each config would draw */
+function ConfigLinks(props: { selectedId: string | undefined; root: string }) {
+  const { t } = useIntl();
+  const store = useAppStore();
+  const copyToLocal = useCopyConfigsToLocal();
+  const configs = useAppState(configSlice.selectors.selectAll);
+  return (
+    <nav>
+      <Title order={2} my="xs">
+        {t("settings.configs")}
+      </Title>
+      {!!configs.length && (
+        <>
+          <p className={styles.hint}>{t("tryConfigs.hint")}</p>
+          <Button
+            mb="sm"
+            leftSection={<IconPlayCardStar size={16} />}
+            onClick={() =>
+              copyToLocal(store.getState(), { select: props.selectedId })
+            }
+          >
+            {t("tryConfigs.all")}
+          </Button>
+        </>
+      )}
+      {configs.map((config) => (
+        <NavLink
+          key={config.id}
+          component={Link}
+          to={`${props.root}/${config.id}/charts`}
+          active={config.id === props.selectedId}
+          label={config.name}
+          className={styles.sectionLink}
+        />
+      ))}
+    </nav>
+  );
 }

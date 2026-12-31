@@ -5,6 +5,8 @@ import { useHotkeys } from "@mantine/hooks";
 import { FormattedMessage } from "react-intl";
 import { useAppMode } from "../common-components/app-mode";
 import { useAppBasePath, useAppHomePath } from "../hooks/useAppBasePath";
+import { useCanEdit } from "../party/access";
+import { ShareEventButton } from "../tournament-mode/share-event-dialog";
 import { newPlayer } from "../models/Drawing";
 import {
   useLastConfigSelected,
@@ -84,6 +86,20 @@ function LocalHeaderControls() {
 }
 
 function EventHeaderControls() {
+  return (
+    <>
+      {useCanEdit() ? (
+        <EventDrawControls />
+      ) : (
+        // stands in for the draw button as the way up here from the cards
+        <SettingsButton {...{ [NAV_HOME_ATTR]: "" }} />
+      )}
+      <ShareEventButton />
+    </>
+  );
+}
+
+function EventDrawControls() {
   const { drawButtonRef, lastDrawFailed, onDrawAttempt } = useDrawResult();
   const [matchPickerOpen, setMatchPickerOpen] = useState(false);
   const hasAnyConfig = useAppState((s) => !!s.config.ids.length);
@@ -152,8 +168,6 @@ function DrawButtons({
   canDraw: boolean;
   onDraw: () => void;
 }) {
-  const basePath = useAppBasePath();
-
   useHotkeys([
     [
       "n",
@@ -203,19 +217,28 @@ function DrawButtons({
             <FormattedMessage id="draw" />
           </Button>
         </Tooltip>
-        <Button
-          component={Link}
-          to={`${basePath}/settings`}
-          data-umami-event="settings-open"
-          variant="default"
-          aria-label="Settings"
-          // square, to match the button height
-          w="var(--button-height)"
-          px={0}
-        >
-          <IconSettings size={18} />
-        </Button>
+        <SettingsButton />
       </Button.Group>
     </>
+  );
+}
+
+/** any other props go to the button itself */
+function SettingsButton(props: Record<string, string>) {
+  const basePath = useAppBasePath();
+  return (
+    <Button
+      component={Link}
+      to={`${basePath}/settings`}
+      data-umami-event="settings-open"
+      variant="default"
+      aria-label="Settings"
+      // square, to match the button height
+      w="var(--button-height)"
+      px={0}
+      {...props}
+    >
+      <IconSettings size={18} />
+    </Button>
   );
 }

@@ -17,6 +17,7 @@ import { LOCAL_ROOM_NAME } from "../hooks/useRoomName";
 import { useIntl } from "../hooks/useIntl";
 import { useIsNarrow } from "../hooks/useMediaQuery";
 import { createRoom } from "../party/host";
+import { newAdminKey, observerPath } from "../party/links";
 import type { CreateRoomRequest } from "../party/types";
 import {
   setLastConfigSelected,
@@ -28,6 +29,8 @@ import {
 } from "../state/game-data.atoms";
 import { copyLocalSettings } from "../state/local-settings.atoms";
 import { useAppState, useAppStore } from "../state/store";
+import { saveEvent } from "../state/saved-events.atoms";
+import { JUST_CREATED_STATE } from "../tournament-mode/share-event-dialog";
 import { buildStarterConfig } from "../state/thunks";
 
 interface Props {
@@ -101,7 +104,9 @@ function CreateEventRoomForm({
       // a new id each attempt, in case a failed one did reach the server
       const roomName = nanoid();
       const { drawings, config, event } = store.getState();
-      const contents: CreateRoomRequest = { eventName: name.trim() };
+      const eventName = name.trim();
+      const adminKey = newAdminKey();
+      const contents: CreateRoomRequest = { eventName, adminKey };
       if (copyDraws) contents.drawings = drawings;
       let selectedConfig = lastConfigSelected;
       if (copyConfigs) {
@@ -118,6 +123,13 @@ function CreateEventRoomForm({
         }
       }
       await createRoom(roomName, contents, signal);
+      // before anything can call this off: the room exists now, and nothing
+      // else has its key
+      saveEvent(roomName, {
+        name: eventName,
+        adminKey,
+        createdAt: Date.now(),
+      });
       signal.throwIfAborted();
       // what this browser remembers about a room is keyed by the room's name
       try {
@@ -128,7 +140,7 @@ function CreateEventRoomForm({
         // storage is full or blocked, but the room is there all the same
         console.warn("couldn't save this browser's settings for the room", err);
       }
-      navigate(`/e/${roomName}`);
+      navigate(observerPath(roomName), { state: JUST_CREATED_STATE });
     } catch (err) {
       setCreating(false);
       if (signal.aborted) return;

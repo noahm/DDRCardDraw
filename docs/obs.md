@@ -2,7 +2,7 @@
 
 The app provides a number of single-purpose URLs for use within OBS as a browser source. Each individual cab has its own set of sources, which will update as the match assigned to that cab changes. A few sources cover the whole event rather than one cab — see [drawn chart sources](#drawn-chart-sources) below.
 
-They all live on the stream dashboard, reachable from the settings page (gear icon, top right) or any cab's menu in the sidebar. (Pro tip: add the stream dashboard as a custom browser dock in OBS via `Docks > Custom Browser Docks...`.)
+They all live on the stream dashboard, reachable from the settings page (gear icon, top right) or any cab's menu in the sidebar. (Pro tip: add the stream dashboard as a custom browser dock in OBS via `Docks > Custom Browser Docks...`. Copy its address with the button next to it on the settings page, since the one in your browser's address bar can only be used for looking.)
 
 ![Screenshot of a cab's menu, with a link to its OBS sources](images/obs/source-menu.png)
 

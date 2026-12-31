@@ -28,6 +28,7 @@ import { createPickBanPocket, createRedrawChart } from "../state/thunks";
 import { getJacketUrl } from "../utils/jackets";
 import { drawingsSlice } from "../state/drawings.slice";
 import { copyTextToClipboard } from "../utils/share";
+import { useCanEdit } from "../party/access";
 import { useChartRandomSelected } from "../tournament-mode/highlight-random";
 
 import { baseChartValues, CardContentsProps } from "./variants";
@@ -124,11 +125,13 @@ export function SongCardBase(props: Props) {
     replacedBy,
     replacedWith,
     winner,
-    actionsEnabled,
+    actionsEnabled: actionsRequested,
     CenterContent,
     FooterContent,
     getActions,
   } = props;
+  const canEdit = useCanEdit();
+  const actionsEnabled = actionsRequested && canEdit;
   const [wasRandomlySelected, clearRandomSelection] =
     useChartRandomSelected(chart);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -351,46 +354,49 @@ export function SongCardBase(props: Props) {
     };
   }, []);
 
+  // cards outside of a draw's own list, like in stream sources, have always
+  // had these too, so they go by who's looking rather than `actionsEnabled`
+  const onRemoveLabel = canEdit
+    ? () => {
+        iconCallbacks.onReset();
+        refocusCard();
+      }
+    : undefined;
   const actionLabels = (
     <>
       {vetoedBy !== undefined && (
         <CardLabel
           playerId={vetoedBy}
           type={LabelType.Ban}
-          onRemove={() => {
-            iconCallbacks.onReset();
-            refocusCard();
-          }}
+          onRemove={onRemoveLabel}
         />
       )}
       {protectedBy !== undefined && (
         <CardLabel
           playerId={protectedBy}
           type={LabelType.Protect}
-          onRemove={() => {
-            iconCallbacks.onReset();
-            refocusCard();
-          }}
+          onRemove={onRemoveLabel}
         />
       )}
       {replacedBy !== undefined && (
         <CardLabel
           playerId={replacedBy}
           type={baseChartIsPlaceholder ? LabelType.FreePick : LabelType.Pocket}
-          onRemove={() => {
-            iconCallbacks.onReset();
-            refocusCard();
-          }}
+          onRemove={onRemoveLabel}
         />
       )}
       {hasWinner && (
         <CardLabel
           playerId={winner}
           type={LabelType.Winner}
-          onRemove={() => {
-            iconCallbacks.onSetWinner(null);
-            refocusCard();
-          }}
+          onRemove={
+            canEdit
+              ? () => {
+                  iconCallbacks.onSetWinner(null);
+                  refocusCard();
+                }
+              : undefined
+          }
         />
       )}
     </>

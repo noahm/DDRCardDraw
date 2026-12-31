@@ -6,6 +6,8 @@ import { LocalSettings } from "../controls/local-settings";
 import { PlayerNamesControls } from "../controls/player-names";
 import { useAppBasePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
+import { EditorGated } from "../party/access";
+import { ViewOnlyNotice } from "./view-only-notice";
 import { KeyMapSettings } from "../keymap/keymap-settings";
 import { BackLink } from "./back-link";
 import styles from "./settings.css";
@@ -41,7 +43,9 @@ export function EventSettingsPage() {
       title={t(isClassic ? "controls.eventSettings" : "settings.eventRules")}
       hint={t("controls.eventSettingsHint")}
     >
-      <EventSettings />
+      <EditorGated fallback={<ViewOnlyNotice />}>
+        <EventSettings />
+      </EditorGated>
     </SectionPage>
   );
 }
@@ -53,7 +57,9 @@ export function IntegrationsPage() {
       title={t("settings.integrations")}
       hint={t("settings.integrationsHint")}
     >
-      <PlayerNamesControls />
+      <EditorGated fallback={<ViewOnlyNotice />}>
+        <PlayerNamesControls />
+      </EditorGated>
     </SectionPage>
   );
 }

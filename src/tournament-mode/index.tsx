@@ -9,23 +9,41 @@ import { MainView } from "./main-view";
 import styles from "./main-view.css";
 import { createClientStore } from "../state/store";
 import { useMemo } from "react";
+import { useRoomAdminKey } from "../party/use-room-admin-key";
+import { EditorGated } from "../party/access";
 import { CustomDataDialog } from "../custom-data-import";
 import { DropHandler } from "../drop-handler";
 
 export function TournamentModeAppShell() {
-  const params = useParams<"roomName">();
-  const store = useMemo(() => createClientStore(), []);
-  if (!params.roomName) {
+  const { roomName } = useParams<"roomName">();
+  if (!roomName) {
     return null;
   }
+  // keyed so that going straight from one event to another starts clean,
+  // rather than showing the first one's contents until the second connects
+  return <EventRoom key={roomName} roomName={roomName} />;
+}
+
+function EventRoom({ roomName }: { roomName: string }) {
+  const store = useMemo(() => createClientStore(), []);
+  const { adminKey, onAccess } = useRoomAdminKey(roomName);
   return (
     <ReduxProvider store={store}>
-      <PartySocketManager roomName={params.roomName}>
+      <PartySocketManager
+        // a different key means a new connection by choice, which shouldn't be
+        // reported as having lost the old one
+        key={adminKey}
+        roomName={roomName}
+        adminKey={adminKey}
+        onAccess={onAccess}
+      >
         <UrqlProvider value={urqlClient}>
           <Header />
           <Outlet />
           <CustomDataDialog />
-          <DropHandler />
+          <EditorGated>
+            <DropHandler />
+          </EditorGated>
         </UrqlProvider>
       </PartySocketManager>
     </ReduxProvider>

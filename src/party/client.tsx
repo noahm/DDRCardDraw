@@ -1,5 +1,13 @@
 import usePartySocket from "partysocket/react";
-import type { Broadcast, ReloadSourcesMessage } from "./types";
+import {
+  VIEW_ONLY_REJECTION,
+  type AuthRequest,
+  type Broadcast,
+  type ReloadSourcesMessage,
+  type RoomAccess,
+} from "./types";
+import { AUTH_FLAG_PARAM } from "./admin-key";
+import { setRoomAccess } from "./access";
 import { useAppDispatch } from "../state/store";
 import { receivePartyState } from "../state/central";
 import { startAppListening } from "../state/listener-middleware";
@@ -31,6 +39,7 @@ import {
 const HEALTH_TOAST_KEY = "party-connection-health";
 const BLOCKED_TOAST_KEY = "party-action-blocked";
 const SEND_FAILED_TOAST_KEY = "party-action-send-failed";
+const VIEW_ONLY_TOAST_KEY = "party-view-only";
 const REJECTED_TOAST_KEY = "party-action-rejected";
 const NOT_SAVING_TOAST_KEY = "party-not-saving";
 
@@ -52,6 +61,10 @@ const RELOAD_SOURCES_TIMEOUT_MS = 5000;
 
 export function PartySocketManager(props: {
   roomName?: string;
+  /** proves to the server that this client may change a protected room */
+  adminKey?: string;
+  /** called on every (re)connect with what the server lets this client do */
+  onAccess?: (access: RoomAccess, eventName: string) => void;
   children: React.ReactNode;
 }) {
   const dispatch = useAppDispatch();
@@ -142,14 +155,31 @@ export function PartySocketManager(props: {
     [t, inObs],
   );
 
+  const showViewOnlyToast = useCallback(() => {
+    if (inObs) return;
+    notify.show({
+      id: VIEW_ONLY_TOAST_KEY,
+      message: t("access.viewOnlyBlocked"),
+      intent: "warning",
+    });
+  }, [t, inObs]);
+
   const socket = usePartySocket({
     room: props.roomName,
     host: PARTY_HOST,
+    query: props.adminKey ? { [AUTH_FLAG_PARAM]: "1" } : {},
+    onOpen(evt) {
+      // has to be the first thing sent; the server answers with the roomstate
+      if (props.adminKey) {
+        const auth: AuthRequest = { type: "auth", key: props.adminKey };
+        (evt.target as WebSocket).send(JSON.stringify(auth));
+      }
+    },
     onMessage(evt) {
       try {
         const data: Broadcast = JSON.parse(evt.data);
         switch (data.type) {
-          case "roomstate":
+          case "roomstate": {
             applyMigrations(data.state);
             logDiagnostic(
               disconnectedRef.current ? "reconnected" : "connected",
@@ -179,8 +209,13 @@ export function PartySocketManager(props: {
                 });
               }
             }
+            // a server that doesn't say predates protected rooms
+            const access = data.access ?? "open";
+            setRoomAccess(access);
+            props.onAccess?.(access, data.state.event.eventName);
             setReady(true);
             break;
+          }
           case "action":
             syncRef.current?.handleRemoteAction(data);
             break;
@@ -258,7 +293,11 @@ export function PartySocketManager(props: {
   );
 
   useEffect(() => {
-    setBlockedActionHandler(() => {
+    setBlockedActionHandler((blockedBecause) => {
+      if (blockedBecause === "view-only") {
+        showViewOnlyToast();
+        return;
+      }
       logDiagnostic("action-blocked", "change discarded while disconnected");
       showProblemToast(BLOCKED_TOAST_KEY, t("party.actionBlocked"), {
         intent: "warning",
@@ -271,6 +310,10 @@ export function PartySocketManager(props: {
       // the reason is server-side detail; log it for debugging but keep the
       // toast to something a tournament organizer can act on
       console.warn("event server rejected an action:", reason);
+      if (reason === VIEW_ONLY_REJECTION) {
+        showViewOnlyToast();
+        return;
+      }
       if (isReuseRejection(reason)) {
         // losing a race for a chart is a normal thing to happen mid-event, not
         // a sync fault: name it as such, and offer no diagnostics link, which
@@ -289,7 +332,7 @@ export function PartySocketManager(props: {
     return () => {
       setBlockedActionHandler(undefined);
     };
-  }, [t, inObs, showProblemToast]);
+  }, [t, inObs, showProblemToast, showViewOnlyToast]);
 
   // Opening the diagnostics dialog from a toast's action dismisses that toast,
   // so put back the ones that describe a problem which is still happening once
@@ -307,6 +350,8 @@ export function PartySocketManager(props: {
     // when leaving a party session, unblock dispatch for other app modes
     return () => {
       setPartyConnectionHealthy(true);
+      setRoomAccess("open");
+      notify.hide(VIEW_ONLY_TOAST_KEY);
       notify.hide(HEALTH_TOAST_KEY);
       notify.hide(BLOCKED_TOAST_KEY);
       notify.hide(SEND_FAILED_TOAST_KEY);

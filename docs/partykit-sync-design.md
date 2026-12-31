@@ -51,10 +51,7 @@ Key source files:
 
 `PartySocketManager` (`src/party/client.tsx`) is mounted by the shells that
 need a live room: the tournament UI (`src/tournament-mode/index.tsx`) and OBS
-browser sources (`ObsSource` in `src/app.tsx`). Preview mode
-(`src/preview-mode/shell.tsx`) is read-only and instead fetches a one-shot
-state snapshot over HTTP (`getPartykitState` in `src/party/host.ts`, served
-by `onRequest` in `src/party/server.ts`). Classic mode uses the same store
+browser sources (`ObsSource` in `src/app.tsx`). Classic mode uses the same store
 factory but never connects a socket.
 
 ### Creating a room from a local session
@@ -66,21 +63,53 @@ room in and saves it before answering `201`. A room with any history answers
 `409`, so this can't overwrite an event. Visiting an unused `/e/<id>` still
 opens a blank room.
 
+### Who can change a room
+
+A room created by that dialog has an **admin key**, made up by the creator's
+browser. Presenting it makes a connection an `admin`; everyone else is an
+`observer`, who receives everything but whose actions are all refused. A room
+without a key is `open`: anyone can change it. That covers every room from
+before keys existed, and any made by just visiting an unused `/e/<id>`.
+
+- **Links.** `/e/<room>` is the observer link. `/e/<room>#admin=<key>` is the
+  admin link. `useRoomAdminKey` (`src/party/use-room-admin-key.ts`) saves the
+  key once the server accepts it, then strips it from the address bar.
+- **On the client**, keys live in the saved event list
+  (`src/state/saved-events.atoms.ts`), which is also what the landing page
+  offers as "Your events". It is only in localStorage.
+- **On the wire**, the key is the socket's first message. It is never in the
+  url, which ends up in request logs. The url only carries an `auth` flag
+  saying a key is coming, and the server sends that socket nothing, broadcasts
+  included, until it has the key and can answer with the right `access`.
+  Anything else sent in the meantime is dropped, and re-sent by the client
+  after its roomstate.
+- **On the server**, only the hash is kept, as `adminKeyHash` in the
+  `RoomSnapshot` and never in `AppState`, which is public. A lost key can't be
+  recovered.
+- **Enforcement** is in the server, in `handleAction` and for `reload-sources`. Hidden controls
+  (`src/party/access.tsx`) and `partyGateMiddleware` are there for clarity.
+- **If storage can't be read** and the room comes up blank, everyone is an
+  observer, since a protected room would look the same as a new one.
+
+Reading is not protected: plain GET, `/api/e/...` and OBS sources
+need only the room id.
+
 ## Wire protocol
 
 All messages are JSON. The types live in `src/party/types.ts`.
 
-| Message                                           | Direction                         | Meaning                                                                                                                                                                                                                      |
-| ------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{type:"action", action, id}`                     | client → server                   | "Please apply this redux action." `id` is a unique message id (nanoid) used for receipt confirmation and dedupe.                                                                                                             |
-| `{type:"action", action, id, seq}`                | server → **all** clients          | The same action, stamped with its canonical position. The copy sent back to the sender doubles as the receipt confirmation. Only ever sent for an action the server **already applied** — see "apply before ordering" below. |
-| `{type:"roomstate", state, seq, recentActionIds}` | server → one client               | Full state snapshot, sent on every (re)connect. `seq` is the last action baked into `state`; `recentActionIds` lets a reconnecting client drop pending re-sends that already landed.                                         |
-| `{type:"ack", id}`                                | server → sender                   | Sent instead of a re-apply when a duplicate re-send arrives for an already-applied `id`.                                                                                                                                     |
-| `{type:"reject", id, reason}`                     | server → sender                   | The reducer threw on this action, so it was never ordered, broadcast, or applied. The sender rolls it back out of its display state immediately instead of waiting out the ack timeout.                                      |
-| `{type:"catchup", since}`                         | client → server                   | "I saw a gap on a live socket; replay every stamped action after `since`." Sent instead of tearing down the socket for a fresh snapshot.                                                                                     |
-| `{type:"catchup", actions}`                       | server → sender                   | The stamped actions with `seq > since`, ascending. If the gap reaches back further than the server's retained tail, the server sends a `roomstate` instead and the client resyncs.                                           |
-| `{type:"ping"}` / `{type:"pong"}`                 | client ⇄ server                   | Application-level heartbeat. The client pings every ~10s; two unanswered pings mean a stalled (half-open) socket and force a reconnect.                                                                                      |
-| `{type:"reload-sources"}`                         | client → server → **all** clients | Stream sources should reload to pick up a new version of the app. Not an action: it has no `seq` and is never stored or replayed, so it only reaches clients connected at the time.                                          |
+| Message                                           | Direction                         | Meaning                                                                                                                                                                                                                                                     |
+| ------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{type:"auth", key}`                              | client → server                   | First message on a socket opened with `?auth=1`. Answered with a `roomstate`.                                                                                                                                                                               |
+| `{type:"action", action, id}`                     | client → server                   | "Please apply this redux action." `id` is a unique message id (nanoid) used for receipt confirmation and dedupe.                                                                                                                                            |
+| `{type:"action", action, id, seq}`                | server → **all** clients          | The same action, stamped with its canonical position. The copy sent back to the sender doubles as the receipt confirmation. Only ever sent for an action the server **already applied** — see "apply before ordering" below.                                |
+| `{type:"roomstate", state, seq, recentActionIds}` | server → one client               | Full state snapshot, sent on every (re)connect. `seq` is the last action baked into `state`; `recentActionIds` lets a reconnecting client drop pending re-sends that already landed. `access` says what this client may do: `open`, `admin` or `observer`.  |
+| `{type:"ack", id}`                                | server → sender                   | Sent instead of a re-apply when a duplicate re-send arrives for an already-applied `id`.                                                                                                                                                                    |
+| `{type:"reject", id, reason}`                     | server → sender                   | The reducer threw on this action, so it was never ordered, broadcast, or applied. The sender rolls it back out of its display state immediately instead of waiting out the ack timeout. An observer gets one for every action, with the reason `view-only`. |
+| `{type:"catchup", since}`                         | client → server                   | "I saw a gap on a live socket; replay every stamped action after `since`." Sent instead of tearing down the socket for a fresh snapshot.                                                                                                                    |
+| `{type:"catchup", actions}`                       | server → sender                   | The stamped actions with `seq > since`, ascending. If the gap reaches back further than the server's retained tail, the server sends a `roomstate` instead and the client resyncs.                                                                          |
+| `{type:"ping"}` / `{type:"pong"}`                 | client ⇄ server                   | Application-level heartbeat. The client pings every ~10s; two unanswered pings mean a stalled (half-open) socket and force a reconnect.                                                                                                                     |
+| `{type:"reload-sources"}`                         | client → server → **all** clients | Stream sources should reload to pick up a new version of the app. Not an action: it has no `seq` and is never stored or replayed, so it only reaches clients connected at the time. Ignored from an observer.                                               |
 
 `id` and `seq` are optional on the wire for compatibility with older
 deployments; see "Version interop" at the end. The `catchup`, `ping`, and
@@ -410,7 +439,7 @@ than reacting to arrivals, because a room that has stopped saving stops sending
 the message entirely. A standing lag raises a danger toast.
 
 The room also answers plain HTTP `GET` with its current state JSON
-(`onRequest`), which preview mode and debugging tools use via
+(`onRequest`), which old preview links and debugging tools use via
 `partyEndpoint`/`getPartyState` in `src/party/host.ts`. In development
 the client targets `localhost:1999` (`yarn start:backend`); in production,
 the deployed Worker. Webpack sets which as `PARTY_HOST`.

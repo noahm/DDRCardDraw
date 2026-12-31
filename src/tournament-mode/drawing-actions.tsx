@@ -62,6 +62,7 @@ import {
   type MenuAction,
 } from "../common-components/action-menu";
 import { EventModeGated, useAppMode } from "../common-components/app-mode";
+import { EditorGated, useCanEdit } from "../party/access";
 import { FormModal } from "../common-components/form-modal";
 import { useIsNarrow } from "../hooks/useMediaQuery";
 import { notify } from "../notify";
@@ -306,9 +307,17 @@ export function DrawingActions() {
   const highlighAtRandom = useHighlightRandom();
   const gameKey = useConfigState((c) => c.gameKey);
   const gameData = useGameData();
+  const canEdit = useCanEdit();
   // any draw can hold scores — an externally sourced match, h2h or gauntlet,
   // or a custom draw — but there has to be somebody to attribute them to
-  const canScore = !!drawingMeta.players.length;
+  const canScore = canEdit && !!drawingMeta.players.length;
+  // a gauntlet ranks on points rather than per-chart wins, so there's a table
+  // to look at even for someone who can't enter scores
+  const gauntletScored = isGauntletScored(drawingMeta);
+  const standings =
+    gauntletScored && !!drawingMeta.players.length ? (
+      <StandingsTable meta={drawingMeta} />
+    ) : null;
   // ...and the SMX score feed can fill them in, when that's the game in play
   const canImportSmxScores = canScore && isSmxGameData(gameKey, gameData);
   const { showBoundary } = useErrorBoundary();
@@ -365,7 +374,7 @@ export function DrawingActions() {
       onClick: () => showBoundary(new Error("synthetic error")),
     });
   }
-  if (isEvent && cabs.length) {
+  if (canEdit && isEvent && cabs.length) {
     actions.push({
       key: "cab",
       label: "Assign Set to Cab",
@@ -383,10 +392,10 @@ export function DrawingActions() {
       })),
     });
   }
-  if (canScore) {
+  if (canScore || standings) {
     actions.push({
       key: "scores",
-      label: "Edit Scores",
+      label: canScore ? "Edit Scores" : "View Standings",
       icon: <IconTable size={18} />,
       onClick: () => setScoringOpen(true),
     });
@@ -399,9 +408,8 @@ export function DrawingActions() {
       onClick: () => setSmxImportOpen(true),
     });
   }
-  actions.push(alterSet);
+  if (canEdit) actions.push(alterSet);
 
-  const gauntletScored = isGauntletScored(drawingMeta);
   const showAverage = useEventSettings((s) => s.showAverageScore);
   // Room for every song in the standings, which has the wider table: place,
   // player and points, then about 7.7em a song. Set from the songs drawn, not
@@ -412,18 +420,20 @@ export function DrawingActions() {
   return (
     <>
       <ActionToolbar title={t("drawing.setActions")} actions={actions} />
-      {canScore && (
+      {(canScore || standings) && (
         <Modal
           onClose={() => setScoringOpen(false)}
           opened={scoringOpen}
-          title="Score Editor"
+          title={canScore ? "Score Editor" : "Standings"}
           // the same size on both tabs, and growing down from a fixed top edge,
           // so the tabs stay where they are
           size={gauntletScored ? gauntletWidth : "auto"}
           centered={!gauntletScored}
         >
           <Suspense fallback={<DelayedSpinner />}>
-            {isGauntletScored(drawingMeta) ? (
+            {!canScore ? (
+              <div style={{ overflowX: "auto" }}>{standings}</div>
+            ) : standings ? (
               // a gauntlet ranks on points rather than per-chart wins, so
               // the table it adds up to belongs next to the grid it's typed
               // into
@@ -436,7 +446,7 @@ export function DrawingActions() {
                   <ScoreEditor meta={drawingMeta} />
                 </Tabs.Panel>
                 <Tabs.Panel style={{ overflowX: "auto" }} value="standings">
-                  <StandingsTable meta={drawingMeta} />
+                  {standings}
                 </Tabs.Panel>
               </Tabs>
             ) : (
@@ -467,9 +477,11 @@ export function DrawingActions() {
 
 export function MatchActions({ drawingId }: { drawingId: string }) {
   return (
-    <EventModeGated fallback={<MatchToolbar drawingId={drawingId} />}>
-      <EventMatchToolbar drawingId={drawingId} />
-    </EventModeGated>
+    <EditorGated>
+      <EventModeGated fallback={<MatchToolbar drawingId={drawingId} />}>
+        <EventMatchToolbar drawingId={drawingId} />
+      </EventModeGated>
+    </EditorGated>
   );
 }
 

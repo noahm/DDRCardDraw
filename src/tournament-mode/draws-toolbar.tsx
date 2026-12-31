@@ -4,6 +4,7 @@ import { useSetAtom } from "jotai";
 import { useAppMode } from "../common-components/app-mode";
 import { useIntl } from "../hooks/useIntl";
 import { useIsNarrow } from "../hooks/useMediaQuery";
+import { useCanEdit } from "../party/access";
 import { drawingsSlice } from "../state/drawings.slice";
 import { useAppDispatch, useAppState } from "../state/store";
 import { useInObs } from "../theme-toggle";
@@ -18,11 +19,13 @@ export function DrawsToolbar() {
   const isEvent = useAppMode() === "event";
   const dispatch = useAppDispatch();
   const openCabs = useSetAtom(cabDrawerOpenAtom);
+  const canEdit = useCanEdit();
   const haveDrawings = useAppState(drawingsSlice.selectors.haveDrawings);
+  const canClear = canEdit && haveDrawings;
   // wider screens keep the cabs in a panel beside the draws
   const showCabs = isEvent && isNarrow;
 
-  if (inObs || (!showCabs && !haveDrawings)) {
+  if (inObs || (!showCabs && !canClear)) {
     return null;
   }
 
@@ -46,7 +49,7 @@ export function DrawsToolbar() {
           {t("nav.cabs")}
         </Button>
       )}
-      {haveDrawings && (
+      {canClear && (
         <Button
           className={styles.clear}
           variant="subtle"

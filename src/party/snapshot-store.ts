@@ -21,6 +21,15 @@ export interface RoomSnapshot {
   state: AppState;
   /** ISO timestamp, for operator forensics rather than any logic */
   savedAt: string;
+  /**
+   * Hash of the key needed to change this room. Absent means anyone can, which
+   * covers every room from before keys existed.
+   *
+   * Kept out of `state` because that is sent to every client and served over
+   * plain GET. Kept in the snapshot because a room recovered from R2 without
+   * it would come back open to everyone.
+   */
+  adminKeyHash?: string;
 }
 
 export function isRoomSnapshot(value: unknown): value is RoomSnapshot {

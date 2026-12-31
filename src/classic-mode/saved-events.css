@@ -1,0 +1,37 @@
+.strip {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.recent {
+  max-width: 100%;
+}
+
+/* reads as a button; the app underlines links on hover */
+.recent:hover {
+  text-decoration: none;
+}
+
+.event {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 18rem;
+  text-align: left;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  font-size: 0.85em;
+  font-weight: normal;
+  opacity: 0.7;
+}

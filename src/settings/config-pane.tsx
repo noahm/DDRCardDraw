@@ -1,6 +1,7 @@
 import { Checkbox, Input, Tabs, TextInput, Title } from "@mantine/core";
 import { ErrorBoundary } from "react-error-boundary";
 import {
+  Navigate,
   Outlet,
   useLocation,
   useNavigate,
@@ -24,6 +25,7 @@ import {
 } from "../state/hooks";
 import { useAppDispatch, useAppState } from "../state/store";
 import { changeGameKeyForConfig } from "../state/thunks";
+import { useCanEdit } from "../party/access";
 import { ErrorFallback } from "../utils/error-fallback";
 import { GameDataSelect } from "../version-select";
 import { BackLink } from "./back-link";
@@ -86,6 +88,7 @@ function ConfigTabs({ root }: { root: string }) {
   const pending = useNavigation().location;
   const { pathname } = pending?.pathname.startsWith(root) ? pending : location;
   const eligible = useEligibleCharts();
+  const canEdit = useCanEdit();
   return (
     <Tabs
       className={styles.configTabs}
@@ -95,7 +98,9 @@ function ConfigTabs({ root }: { root: string }) {
       }
     >
       <Tabs.List>
-        <Tabs.Tab value="settings">{t("controls.drawerTitle")}</Tabs.Tab>
+        {canEdit && (
+          <Tabs.Tab value="settings">{t("controls.drawerTitle")}</Tabs.Tab>
+        )}
         <Tabs.Tab value="charts">
           {eligible
             ? t("settings.eligibleChartsCount", {
@@ -110,6 +115,7 @@ function ConfigTabs({ root }: { root: string }) {
 
 export function ConfigForm() {
   const configId = useConfigId();
+  if (!useCanEdit()) return <Navigate to="charts" replace />;
   return (
     <div className={styles.configForm}>
       <ConfigCoreFields />

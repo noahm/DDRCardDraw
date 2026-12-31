@@ -30,6 +30,7 @@ import { detectedLanguage } from "../utils";
 import { drawingsSlice } from "../state/drawings.slice";
 import { playerDisplayName } from "../models/Drawing";
 import { useHref, useNavigate } from "react-router-dom";
+import { EditorGated, useCanEdit } from "../party/access";
 import { routableCabDashboardPath } from "./copy-obs-source";
 import { useInObs } from "../theme-toggle";
 
@@ -53,7 +54,9 @@ function CabDrawer() {
       title={t("nav.cabs")}
       size="85%"
     >
-      <AddCabControl />
+      <EditorGated>
+        <AddCabControl />
+      </EditorGated>
       <CabList />
     </Drawer>
   );
@@ -90,22 +93,26 @@ function CabPanel() {
     );
   }
 
+  const hideButton = (
+    <Tooltip label="Hide cabs">
+      <ActionIcon
+        variant="subtle"
+        color="gray"
+        size={36}
+        onClick={() => setCollapsed(true)}
+        aria-label="Hide cabs"
+      >
+        <IconCaretLeft size={18} />
+      </ActionIcon>
+    </Tooltip>
+  );
+
   return (
     <div className={styles.cabPanel}>
       <div>
-        <AddCabControl>
-          <Tooltip label="Hide cabs">
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size={36}
-              onClick={() => setCollapsed(true)}
-              aria-label="Hide cabs"
-            >
-              <IconCaretLeft size={18} />
-            </ActionIcon>
-          </Tooltip>
-        </AddCabControl>
+        <EditorGated fallback={hideButton}>
+          <AddCabControl>{hideButton}</AddCabControl>
+        </EditorGated>
       </div>
       <CabList />
     </div>
@@ -149,6 +156,7 @@ function AddCabControl(props: { children?: ReactNode }) {
 function CabSummary({ cab }: { cab: CabInfo }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const canEdit = useCanEdit();
   const dashPath = routableCabDashboardPath(cab.id);
   const dashHref = useHref(dashPath, { relative: "route" });
   const removeCab = useCallback(
@@ -183,12 +191,14 @@ function CabSummary({ cab }: { cab: CabInfo }) {
             >
               OBS Sources
             </Menu.Item>
-            <Menu.Item
-              leftSection={<IconCircleMinus size={16} />}
-              onClick={removeCab}
-            >
-              Remove Cab
-            </Menu.Item>
+            {canEdit && (
+              <Menu.Item
+                leftSection={<IconCircleMinus size={16} />}
+                onClick={removeCab}
+              >
+                Remove Cab
+              </Menu.Item>
+            )}
           </Menu.Dropdown>
         </Menu>{" "}
       </h1>
@@ -247,19 +257,21 @@ function CurrentMatch(props: { cab: CabInfo }) {
       style={{ position: "relative", cursor: "pointer" }}
       onClick={showDrawing}
     >
-      <ActionIcon
-        variant="subtle"
-        color="gray"
-        size="sm"
-        style={{ position: "absolute", right: "0.5em", top: "0.5em" }}
-        onClick={(e) => {
-          e.stopPropagation();
-          removeCab();
-        }}
-        aria-label="Clear assignment"
-      >
-        <IconX size={14} />
-      </ActionIcon>
+      <EditorGated>
+        <ActionIcon
+          variant="subtle"
+          color="gray"
+          size="sm"
+          style={{ position: "absolute", right: "0.5em", top: "0.5em" }}
+          onClick={(e) => {
+            e.stopPropagation();
+            removeCab();
+          }}
+          aria-label="Clear assignment"
+        >
+          <IconX size={14} />
+        </ActionIcon>
+      </EditorGated>
       <h3>
         {drawing.meta.title} ({assignmentType})
       </h3>

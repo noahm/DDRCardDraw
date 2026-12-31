@@ -1,12 +1,15 @@
-import { ActionIcon, Divider, Menu, Modal, Text } from "@mantine/core";
+import { ActionIcon, Badge, Divider, Menu, Modal, Text } from "@mantine/core";
 import {
   IconInfoCircle,
   IconMenu2,
   IconHelp,
   IconActivityHeartbeat,
   IconWorldPlus,
+  IconEye,
+  IconCalendarEvent,
+  IconPlayCardStar,
 } from "@tabler/icons-react";
-import { JSX, useState } from "react";
+import { useState } from "react";
 import { useAtom } from "jotai";
 import { About } from "./about";
 import { HeaderControls } from "./controls";
@@ -16,21 +19,21 @@ import { LastUpdate } from "./last-update";
 import { ThemeToggle, useInObs } from "./theme-toggle";
 import { EventModeGated, useAppMode } from "./common-components/app-mode";
 import { CreateEventRoomDialog } from "./classic-mode/create-event-room-dialog";
-import { useAppState } from "./state/store";
+import { SavedEventsDialog } from "./classic-mode/saved-events";
+import { useSavedEvents } from "./state/saved-events.atoms";
+import { EditorGated } from "./party/access";
+import { useIsNarrow } from "./hooks/useMediaQuery";
+import { useAppState, useAppStore } from "./state/store";
 import { HeaderBar } from "./common-components/header-bar";
 import { Link } from "react-router-dom";
 import { DiagnosticsDialog } from "./party/diagnostics-dialog";
 import { diagnosticsDialogOpen } from "./party/diagnostics.atoms";
-import { LOCAL_ROOM_NAME, useRoomName } from "./hooks/useRoomName";
+import { useCopyConfigsToLocal } from "./classic-mode/use-copy-configs";
+import { useLastConfigSelected } from "./state/config.atoms";
+import { useRoomName } from "./hooks/useRoomName";
 import { focusCardFromHeader } from "./utils/card-nav";
 
-export function Header({
-  heading,
-  controls,
-}: {
-  heading?: JSX.Element;
-  controls?: JSX.Element;
-}) {
+export function Header() {
   const inObs = useInObs();
 
   if (inObs) return null;
@@ -60,11 +63,40 @@ export function Header({
         <>
           <HamburgerMenu />
           <Divider orientation="vertical" />
-          {heading || <HomeLink />}
+          <HomeLink />
+          <EditorGated fallback={<ViewOnlyBadge />}>{null}</EditorGated>
         </>
       }
-      right={controls || <HeaderControls />}
+      right={<HeaderControls />}
     />
+  );
+}
+
+function ViewOnlyBadge() {
+  const { t } = useIntl();
+  // the event's name is what gives way when there isn't room for both
+  if (useIsNarrow()) {
+    return (
+      <IconEye
+        size={20}
+        role="img"
+        aria-label={t("access.viewOnly")}
+        style={{ flex: "none", opacity: 0.7 }}
+      />
+    );
+  }
+  return (
+    <Badge
+      variant="light"
+      color="gray"
+      radius="sm"
+      size="lg"
+      tt="none"
+      style={{ flex: "none" }}
+      leftSection={<IconEye size={14} />}
+    >
+      {t("access.viewOnly")}
+    </Badge>
   );
 }
 
@@ -97,12 +129,16 @@ function HomeLink() {
 
 export function HamburgerMenu() {
   const [createRoomOpen, setCreateRoomOpen] = useState(false);
+  const [savedEventsOpen, setSavedEventsOpen] = useState(false);
+  const hasSavedEvents = !!useSavedEvents().length;
   const [aboutOpen, setAboutOpen] = useState(false);
   const [diagnosticsOpen, setDiagnosticsOpen] = useAtom(diagnosticsDialogOpen);
   const roomName = useRoomName();
-  // a preview also runs in classic mode, but it's of a room that exists already
-  const inLocalSession =
-    useAppMode() === "classic" && roomName === LOCAL_ROOM_NAME;
+  const inLocalSession = useAppMode() === "classic";
+  const store = useAppStore();
+  const copyToLocal = useCopyConfigsToLocal();
+  const hasConfigs = useAppState((s) => !!s.config.ids.length);
+  const lastConfigSelected = useLastConfigSelected();
   const { t } = useIntl();
 
   return (
@@ -120,6 +156,10 @@ export function HamburgerMenu() {
           onClose={() => setCreateRoomOpen(false)}
         />
       )}
+      <SavedEventsDialog
+        isOpen={savedEventsOpen}
+        onClose={() => setSavedEventsOpen(false)}
+      />
       <DiagnosticsDialog
         isOpen={diagnosticsOpen}
         onClose={() => setDiagnosticsOpen(false)}
@@ -144,6 +184,25 @@ export function HamburgerMenu() {
               data-umami-event="create-room-open"
             >
               {t("createRoom.menuItem")}
+            </Menu.Item>
+          )}
+          {!inLocalSession && hasConfigs && (
+            <Menu.Item
+              leftSection={<IconPlayCardStar size={16} />}
+              onClick={() =>
+                copyToLocal(store.getState(), { select: lastConfigSelected })
+              }
+              data-umami-event="try-configs"
+            >
+              {t("tryConfigs.all")}
+            </Menu.Item>
+          )}
+          {hasSavedEvents && (
+            <Menu.Item
+              leftSection={<IconCalendarEvent size={16} />}
+              onClick={() => setSavedEventsOpen(true)}
+            >
+              {t("savedEvents.menuItem")}
             </Menu.Item>
           )}
           <EventModeGated>

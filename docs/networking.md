@@ -4,24 +4,33 @@ Event mode keeps card draws in sync across every device with the event open. Dra
 
 ## Creating an Event
 
-Visit [next.ddr.tools](https://next.ddr.tools/) and choose "Create New Event?". Every event has its own unique URL, which looks like this:
+Open the menu in the top left at [next.ddr.tools](https://next.ddr.tools/) and choose "Create event room…". You can give it a name, and bring along the draws and configs you already have on that device.
 
-```
-https://next.ddr.tools/e/x0al49meVHr97AHKScNRd
-```
-
-That address is the whole event, so bookmark it somewhere safe. There are no accounts or directory of events to look it up later.
+The new event opens with two links to share, which you can get back to at any time from the "Share" button.
 
 ## Inviting Others
 
-Share the event's address with anyone who will be helping use it.
+- The **observer link** is for players, spectators and the public. It shows everything as it happens, but can't change anything. It's also the address your browser shows while you have the event open.
+- The **admin link** is for people helping to run the event. Anyone who opens it can do everything you can, including altering configs, drawing cards, and deleting draws. Take care not to post it publicly or show it on stream.
 
 > [!IMPORTANT]
-> Everyone with the address can make changes, including altering config, drawing cards, and deleting draws. Only share it with people you trust to help run the event, and take care not to show it on stream.
+> Save a copy of the admin link somewhere safe. There are no accounts, so if it's lost there is no way to recover it, or to replace one that got out.
 
-To let players look over your settings ahead of time, use "Share preview link" in a draw config's menu. A preview lets them try sample draws without affecting your event. The link still contains the event ID, so don't treat it as a way to keep the event secret.
+### Letting Players Try Your Configs
 
-Note: This will be replaced with separate admin and spectator links, so public-safe links are coming soon.
+Anyone with the event open, including from the observer link, can pick "Draw on your own" from the menu. It copies the event's draw configs to their device, where they can make as many draws as they like without affecting the event. To share those draws with others, they can go on to create an event of their own from there.
+
+Links to preview a config, from before this existed, now do the same thing.
+
+### Events from before admin links
+
+Events created before there were two links have just the one, and anyone who has it can make changes. They keep working that way.
+
+## Getting Back to an Event
+
+Your browser remembers each event you create, along with any whose admin link you've opened. The latest are at the top of the front page, and "Your events…" in the menu lists them all, with buttons to copy each one's links.
+
+The list is only kept in that browser. Clearing its data clears the list, which is one more reason to save your admin links. To run the event from another device, open its admin link there.
 
 ## What Is Shared
 
@@ -36,15 +45,16 @@ Everyone in an event sees the same:
 Some things stay local on individual devices, and are deliberately not shared:
 
 - everything in the _This Browser Only_ section of the settings page
+- the list of events you can run, and their admin links
 - the brackets linked in _Integrations_, along with your credentials for start.gg or Blame the Pads
 - light/dark theme choice
 
 ## Common Setups
 
-- **Several people running draws:** each opens the event on their own device. The "Never draw the same chart twice in this event" rule applies across all of them.
+- **Several people running draws:** each opens the admin link on their own device. The "Never draw the same chart twice in this event" rule applies across all of them.
 - **Streaming:** embed the event's stream dashboard in OBS and individual [OBS sources](obs.md) into your stream layout. They update as soon as anyone changes the match on that cab.
 - **Drawing in advance:** draw matches ahead of time, then assign each to a cab when it's about to be played.
-- **Your own tools:** bots and overlays can read and write an event's data from the [event API](api.md).
+- **Your own tools:** bots and overlays can read an event's data from the [event API](api.md).
 
 ## When the Connection Drops
 

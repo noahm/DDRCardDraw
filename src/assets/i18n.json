@@ -2,7 +2,6 @@
   "en": {
     "hero": {
       "description": "Click 'Draw' above to draw some songs at random.",
-      "previewDesc": "You are currently previewing pre-made draw configurations for an event. Pick from the config presets in the top right corner, and then click 'Draw'.",
       "callout": "This is a new, fully redesigned version specifically for use in tournaments. It has many new features, but is under active development and not quite stable yet."
     },
     "clearDrawings": "Clear Draws",
@@ -15,7 +14,7 @@
       "benefitShare": "Run the event from several devices, with every change showing up live",
       "benefitObs": "Add overlays to your stream with OBS browser sources",
       "benefitBrackets": "Assign matches to cabs, and draw for matches from start.gg",
-      "access": "Anyone with the link can view and change the room.",
+      "access": "You'll get two links to share: one for people who only watch, and one for people who help run the event.",
       "nameLabel": "Event name",
       "optional": "(optional)",
       "copyLabel": "Copy from this device",
@@ -26,6 +25,44 @@
       "failed": "Couldn't create the event room. Check your connection and try again.",
       "cancel": "Cancel",
       "submit": "Create room"
+    },
+    "access": {
+      "viewOnly": "View only",
+      "viewOnlyBlocked": "You're viewing this event with an observer link, so you can't change it.",
+      "backToEvent": "Back to the event",
+      "badAdminLink": "That admin link doesn't work for this event. Check that it was copied in full.",
+      "viewOnlySettings": "This part of the settings can only be seen and changed with an admin link.",
+      "noDrawsYet": "Nothing has been drawn yet. Draws will show up here as they're made."
+    },
+    "shareEvent": {
+      "button": "Share",
+      "title": "Share event",
+      "observerLink": "Observer link",
+      "observerHint": "Lets people follow along live, without changing anything.",
+      "adminLink": "Admin link",
+      "adminHint": "Lets people draw, edit and score, the same as you.",
+      "openLink": "Event link",
+      "openHint": "Anyone with this link can view and change the event.",
+      "keepAdminLink": "This browser remembers the admin link. Save a copy somewhere safe too, because it can't be recovered or replaced if it's lost.",
+      "copy": "Copy",
+      "copied": "Link copied to clipboard"
+    },
+    "savedEvents": {
+      "title": "Your events",
+      "menuItem": "Your events…",
+      "explainer": "Events you can run from this browser. Anyone else needs a link from you.",
+      "all": "All events ({count})",
+      "filter": "Filter by name",
+      "none": "No events match.",
+      "untitled": "Untitled event",
+      "untitledFrom": "Untitled event, {date}",
+      "lastOpened": "Opened {date}",
+      "copyObserver": "Copy observer link",
+      "copyAdmin": "Copy admin link",
+      "copiedObserver": "Observer link copied to clipboard",
+      "copiedAdmin": "Admin link copied to clipboard",
+      "forget": "Remove from this device",
+      "forgetConfirm": "Remove \"{name}\" from this device? The event stays online, but you'll need its admin link to change it again."
     },
     "createCustomData": "Create custom data…",
     "customData": {
@@ -300,6 +337,14 @@
       "headToHead": "Head to head",
       "gauntlet": "Gauntlet",
       "notConfigured": "This build has no Blame the Pads credentials. Set PIU_TOURNEY_SUPABASE_URL and PIU_TOURNEY_SUPABASE_ANON_KEY and rebuild."
+    },
+    "tryConfigs": {
+      "all": "Draw on your own",
+      "one": "Draw on your own with this",
+      "hint": "Copies these to this device, where you can make draws without affecting the event.",
+      "copied": "{count, plural, one {Copied # config} other {Copied # configs}} to this device. Nothing you do here affects the event.",
+      "replaceConfirm": "This device has {count, plural, one {a different version of this config} other {different versions of these configs}}: {names}. Replace with the event's?",
+      "failed": "Couldn't copy the configs. This browser's storage may be full or turned off."
     }
   },
   "ja": {
@@ -312,7 +357,7 @@
       "benefitShare": "複数のデバイスからイベントを運営でき、変更はリアルタイムで反映されます",
       "benefitObs": "OBSのブラウザソースで配信にオーバーレイを追加できます",
       "benefitBrackets": "試合を筐体に割り当てたり、start.ggの試合からドローしたりできます",
-      "access": "リンクを知っている人は誰でもルームを閲覧・変更できます。",
+      "access": "共有用に、閲覧専用のリンクと、イベントの運営を手伝う人向けの管理者用リンクの2つが発行されます。",
       "nameLabel": "イベント名",
       "optional": "（任意）",
       "copyLabel": "このデバイスからコピー",
@@ -323,6 +368,44 @@
       "failed": "イベントルームを作成できませんでした。接続を確認して、もう一度お試しください。",
       "cancel": "キャンセル",
       "submit": "ルームを作成"
+    },
+    "access": {
+      "viewOnly": "閲覧のみ",
+      "viewOnlyBlocked": "閲覧用リンクで表示しているため、このイベントは変更できません。",
+      "backToEvent": "イベントに戻る",
+      "badAdminLink": "この管理者用リンクは、このイベントでは使用できません。リンク全体がコピーされているか確認してください。",
+      "viewOnlySettings": "この設定の表示と変更には管理者用リンクが必要です。",
+      "noDrawsYet": "まだドローはありません。ドローが行われると、ここに表示されます。"
+    },
+    "shareEvent": {
+      "button": "共有",
+      "title": "イベントを共有",
+      "observerLink": "閲覧用リンク",
+      "observerHint": "イベントをリアルタイムで閲覧できます。変更はできません。",
+      "adminLink": "管理者用リンク",
+      "adminHint": "あなたと同じように、ドロー、編集、スコア入力ができます。",
+      "openLink": "イベントのリンク",
+      "openHint": "リンクを知っている人は誰でもイベントを閲覧・変更できます。",
+      "keepAdminLink": "管理者用リンクはこのブラウザに保存されています。紛失すると復元や再発行ができないため、別の安全な場所にも控えておいてください。",
+      "copy": "コピー",
+      "copied": "リンクをコピーしました"
+    },
+    "savedEvents": {
+      "title": "あなたのイベント",
+      "menuItem": "あなたのイベント…",
+      "explainer": "このブラウザから管理できるイベントです。他の人が利用するには、あなたからのリンクが必要です。",
+      "all": "すべてのイベント ({count})",
+      "filter": "名前で絞り込む",
+      "none": "一致するイベントはありません。",
+      "untitled": "無題のイベント",
+      "untitledFrom": "無題のイベント ({date})",
+      "lastOpened": "最終表示: {date}",
+      "copyObserver": "閲覧用リンクをコピー",
+      "copyAdmin": "管理者用リンクをコピー",
+      "copiedObserver": "閲覧用リンクをコピーしました",
+      "copiedAdmin": "管理者用リンクをコピーしました",
+      "forget": "このデバイスから削除",
+      "forgetConfirm": "「{name}」をこのデバイスから削除しますか？イベントはオンラインに残りますが、再び変更するには管理者用リンクが必要です。"
     },
     "createCustomData": "カスタムデータを作成…",
     "customData": {
@@ -505,6 +588,14 @@
       "title": "エラーが発生しました！",
       "description": "恥ずかしながら、どこかでエラーが発生したようです。リセットすることで解決するかもしれません。",
       "reset": "リセット"
+    },
+    "tryConfigs": {
+      "all": "自分でドローしてみる",
+      "one": "この設定で自分でドローしてみる",
+      "hint": "設定をこのデバイスにコピーします。イベントに影響を与えずにドローを試せます。",
+      "copied": "{count}件の設定をこのデバイスにコピーしました。ここでの操作はイベントに影響しません。",
+      "replaceConfirm": "このデバイスには内容の異なる設定があります: {names}。イベントの設定で置き換えますか？",
+      "failed": "設定をコピーできませんでした。ブラウザの保存領域がいっぱいか、無効になっている可能性があります。"
     }
   }
 }

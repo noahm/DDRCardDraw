@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, memo, useDeferredValue } from "react";
+import { Suspense, lazy, memo, useDeferredValue } from "react";
 import styles from "./drawing-list.css";
 import { Alert } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
@@ -8,6 +8,7 @@ import { drawingsSlice } from "./state/drawings.slice";
 import { DelayedSpinner } from "./common-components/delayed-spinner";
 import { EmptyState } from "./common-components/empty-state";
 import { DrawsToolbar } from "./tournament-mode/draws-toolbar";
+import { useCanEdit } from "./party/access";
 import { useIntl } from "./hooks/useIntl";
 import { FormattedMessage } from "react-intl";
 
@@ -26,17 +27,18 @@ const ScrollableDrawings = memo(() => {
   );
 });
 
-export function DrawingList(props: { introString?: React.ReactNode }) {
+export function DrawingList() {
   return (
     <>
       <DrawsToolbar />
-      <DrawingListContent {...props} />
+      <DrawingListContent />
     </>
   );
 }
 
-function DrawingListContent(props: { introString?: React.ReactNode }) {
+function DrawingListContent() {
   const { t } = useIntl();
+  const canEdit = useCanEdit();
   const hasDrawings = useDeferredValue(
     useAppState(drawingsSlice.selectors.haveDrawings),
   );
@@ -46,7 +48,7 @@ function DrawingListContent(props: { introString?: React.ReactNode }) {
         <EmptyState
           icon={<img src={logo} height={128} width={128} alt="" />}
           title="DDR Tools"
-          description={props.introString || t("hero.description")}
+          description={t(canEdit ? "hero.description" : "access.noDrawsYet")}
           action={
             <Alert
               color="orange"

@@ -125,7 +125,7 @@ Accept steps through the options of a dropdown. Gamepads are told apart by the o
 
 # Networking
 
-Event mode shares draws between devices over the internet as they happen. Several people can run draws for the same tournament, while the stream shows each match with [OBS sources](obs.md). Create an event at [next.ddr.tools](https://next.ddr.tools/), then share its address with whoever is helping.
+Event mode shares draws between devices over the internet as they happen. Several people can run draws for the same tournament, while the stream shows each match with [OBS sources](obs.md). Create an event at [next.ddr.tools](https://next.ddr.tools/), then share its admin link with whoever is helping, and its observer link with everyone else.
 
 See: [Sharing an Event](networking.md)
 

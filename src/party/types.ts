@@ -1,6 +1,17 @@
 import { Action } from "@reduxjs/toolkit";
 import { AppState } from "../state/store";
 
+/**
+ * What a connection may do in a room:
+ * - `open`: the room has no admin key, so anyone may change it
+ * - `admin`: the room has one, and this connection presented it
+ * - `observer`: the room has one, and this connection didn't
+ */
+export type RoomAccess = "open" | "admin" | "observer";
+
+/** reason on the {@link ActionReject} an observer gets for any action */
+export const VIEW_ONLY_REJECTION = "view-only";
+
 export interface Roomstate {
   type: "roomstate";
   state: AppState;
@@ -17,6 +28,8 @@ export interface Roomstate {
    * with the real lag rather than assuming zero.
    */
   persistedSeq?: number;
+  /** what this client may do; absent from older servers, where rooms are open */
+  access?: RoomAccess;
 }
 
 export interface ReduxAction {
@@ -112,6 +125,16 @@ export interface Persisted {
 }
 
 /**
+ * client → server: the admin key, as the first message on a socket opened with
+ * the `auth` flag. Answered with a {@link Roomstate}, whose `access` says
+ * whether the key was the right one.
+ */
+export interface AuthRequest {
+  type: "auth";
+  key: string;
+}
+
+/**
  * client → server → everyone: stream sources should reload to pick up a new
  * version of the app, which they never do by themselves. The server passes it
  * along as is, back to the sender too, which is how it knows this went out.
@@ -125,6 +148,7 @@ export interface ReloadSourcesMessage {
 
 /** All messages a client may send to the server */
 export type ClientMessage =
+  | AuthRequest
   | ReduxAction
   | CatchupRequest
   | Ping
@@ -150,4 +174,9 @@ export interface CreateRoomRequest {
   drawings?: AppState["drawings"];
   config?: AppState["config"];
   settings?: AppState["event"]["settings"];
+  /**
+   * Whoever presents this can change the room, and everyone else can only
+   * watch. Without one, anyone can change it. The server keeps only a hash.
+   */
+  adminKey?: string;
 }

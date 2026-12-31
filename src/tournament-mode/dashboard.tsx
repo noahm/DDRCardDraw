@@ -37,6 +37,7 @@ import { Section } from "../common-components/section";
 import styles from "./dashboard.css";
 import { useInObs, useTheme } from "../theme-toggle";
 import { useHref } from "react-router-dom";
+import { EditorGated, useCanEdit } from "../party/access";
 import { useAppHomePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
 import { BackLink } from "../settings/back-link";
@@ -66,9 +67,11 @@ export function Dashboard() {
             </em>
           </p>
         )}
-        <section>
-          <ReloadSourcesButton />
-        </section>
+        <EditorGated>
+          <section>
+            <ReloadSourcesButton />
+          </section>
+        </EditorGated>
         <section style={{ maxWidth: "600px" }}>
           <EditDialog
             sourceId={currentEdit}
@@ -76,13 +79,15 @@ export function Dashboard() {
           />
           <Title order={3} mb="xs">
             {t("obsDashboard.textSources")}{" "}
-            <ActionIcon
-              variant="default"
-              aria-label="Add OBS text source"
-              onClick={() => setCurrentEdit(nanoid())}
-            >
-              <IconPlus size={16} />
-            </ActionIcon>
+            <EditorGated>
+              <ActionIcon
+                variant="default"
+                aria-label="Add OBS text source"
+                onClick={() => setCurrentEdit(nanoid())}
+              >
+                <IconPlus size={16} />
+              </ActionIcon>
+            </EditorGated>
           </Title>
           <Stack gap="xs">
             {Object.entries(labels).map(([id, { label, value }]) => (
@@ -103,7 +108,9 @@ export function Dashboard() {
           <CabObsSources />
         </section>
         <DrawnChartsSources />
-        <CssEditor />
+        <EditorGated>
+          <CssEditor />
+        </EditorGated>
       </div>
     </>
   );
@@ -229,24 +236,29 @@ function LabelCard(props: {
   onDelete(this: void): void;
 }) {
   const { t } = useIntl();
+  const canEdit = useCanEdit();
   const href = useHref(routableGlobalSourcePath(props.id));
   return (
     <Card
       withBorder
       padding="sm"
       className={styles.textSourceCard}
-      title={t("obsDashboard.editLabel", { label: props.label })}
+      title={
+        canEdit
+          ? t("obsDashboard.editLabel", { label: props.label })
+          : undefined
+      }
       // editing by clicking the row costs the keyboard access the edit button
       // used to provide unless we put it back
-      role="button"
-      tabIndex={0}
-      style={{ cursor: "pointer" }}
+      role={canEdit ? "button" : undefined}
+      tabIndex={canEdit ? 0 : undefined}
+      style={canEdit ? { cursor: "pointer" } : undefined}
       // the buttons inside mark their own clicks handled, so copying or
       // deleting doesn't also open the editor
-      onClick={(e) => e.defaultPrevented || props.onEdit()}
+      onClick={(e) => !canEdit || e.defaultPrevented || props.onEdit()}
       onKeyDown={(e) => {
         // a button inside the row answers its own Enter/Space first
-        if (e.target !== e.currentTarget) return;
+        if (!canEdit || e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           props.onEdit();
@@ -274,24 +286,26 @@ function LabelCard(props: {
         >
           <IconCopy size={16} />
         </ActionIcon>
-        <ActionIcon
-          variant="default"
-          color="red"
-          aria-label={t("obsDashboard.deleteLabel")}
-          title={t("obsDashboard.deleteLabel")}
-          onClick={(e) => {
-            e.preventDefault();
-            if (
-              confirm(
-                t("obsDashboard.deleteLabelConfirm", { label: props.label }),
-              )
-            ) {
-              props.onDelete();
-            }
-          }}
-        >
-          <IconTrash size={16} />
-        </ActionIcon>
+        <EditorGated>
+          <ActionIcon
+            variant="default"
+            color="red"
+            aria-label={t("obsDashboard.deleteLabel")}
+            title={t("obsDashboard.deleteLabel")}
+            onClick={(e) => {
+              e.preventDefault();
+              if (
+                confirm(
+                  t("obsDashboard.deleteLabelConfirm", { label: props.label }),
+                )
+              ) {
+                props.onDelete();
+              }
+            }}
+          >
+            <IconTrash size={16} />
+          </ActionIcon>
+        </EditorGated>
       </Group>
     </Card>
   );

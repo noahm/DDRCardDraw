@@ -25,7 +25,9 @@ envs) against:
 
 - `http://localhost:8080/` — local-only (classic) mode, no backend needed.
 - `http://localhost:8080/e/<any-room-name>` — event/tournament mode, backed by the
-  party socket (a Durable Object per room). Rooms are created on first visit.
+  party socket (a Durable Object per room). Rooms are created on first visit,
+  and those are open to anyone. For one with observer and admin links, use "Create event
+  room…" in the menu on `/`; use a separate browser context to see it as an observer.
 
 Useful flows in event mode:
 

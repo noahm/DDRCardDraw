@@ -1,5 +1,6 @@
 import { applyMigrations } from "./migrations";
-import type { AppState } from "./root-reducer";
+import { configSlice, type ConfigState } from "./config.slice";
+import { reducer, type AppState } from "./root-reducer";
 
 export const LOCAL_STATE_STORAGE_KEY = "ddrtools.classic.state";
 
@@ -36,4 +37,13 @@ export function loadLocalState(): AppState | undefined {
     if (persisted) setAsideUnreadableState(persisted);
     return undefined;
   }
+}
+
+/**
+ * Add configs to the saved local session from outside of it. Only for while it
+ * isn't on screen, since a mounted session saves over whatever is stored.
+ */
+export function addConfigsToLocalState(configs: ConfigState[]) {
+  const next = reducer(loadLocalState(), configSlice.actions.setMany(configs));
+  localStorage.setItem(LOCAL_STATE_STORAGE_KEY, JSON.stringify(next));
 }

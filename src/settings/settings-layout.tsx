@@ -14,6 +14,10 @@ import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { EventModeGated, useAppMode } from "../common-components/app-mode";
 import { useAppBasePath, useAppHomePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
+import { useRoomName } from "../hooks/useRoomName";
+import { EditorGated } from "../party/access";
+import { adminLink } from "../party/links";
+import { useSavedEvent } from "../state/saved-events.atoms";
 import { copyObsSource } from "../tournament-mode/copy-obs-source";
 import { ErrorFallback } from "../utils/error-fallback";
 import { BackLink } from "./back-link";
@@ -77,18 +81,22 @@ function SectionList({ root }: { root: string }) {
         icon={<IconCards size={18} />}
         label={t("settings.configs")}
       />
-      <SectionLink
-        to={`${root}/event`}
-        icon={<IconAdjustments size={18} />}
-        label={t(isClassic ? "controls.eventSettings" : "settings.eventRules")}
-      />
-      <EventModeGated>
+      <EditorGated>
         <SectionLink
-          to={`${root}/integrations`}
-          icon={<IconPlugConnected size={18} />}
-          label={t("settings.integrations")}
+          to={`${root}/event`}
+          icon={<IconAdjustments size={18} />}
+          label={t(
+            isClassic ? "controls.eventSettings" : "settings.eventRules",
+          )}
         />
-      </EventModeGated>
+        <EventModeGated>
+          <SectionLink
+            to={`${root}/integrations`}
+            icon={<IconPlugConnected size={18} />}
+            label={t("settings.integrations")}
+          />
+        </EventModeGated>
+      </EditorGated>
       <SectionLink
         to={`${root}/browser`}
         icon={<IconDeviceDesktop size={18} />}
@@ -122,9 +130,13 @@ function SectionLink(props: { to: string; icon: JSX.Element; label: string }) {
 /**
  * Whoever runs the stream is usually not whoever runs draws, and works from an
  * OBS dock, so the dashboard's address is offered alongside the link to it.
+ * A dock doesn't share this browser's storage, so it takes an admin link for
+ * one to be able to change anything.
  */
 function StreamDashboardLink({ to }: { to: string }) {
   const { t } = useIntl();
+  const roomName = useRoomName();
+  const adminKey = useSavedEvent(roomName)?.adminKey;
   return (
     <div className={styles.streamLink}>
       <NavLink
@@ -142,7 +154,9 @@ function StreamDashboardLink({ to }: { to: string }) {
         title={t("settings.copyDockUrl")}
         onClick={() =>
           copyObsSource(
-            new URL(to, document.location.href).href,
+            adminKey
+              ? adminLink(roomName, adminKey, "/dash")
+              : new URL(to, document.location.href).href,
             t("settings.dockUrlCopied"),
           )
         }
