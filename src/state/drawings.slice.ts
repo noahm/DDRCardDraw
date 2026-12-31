@@ -282,7 +282,12 @@ export const drawingsSlice = createSlice({
       state,
       action: PayloadAction<{
         drawingId: CompoundSetId;
-        scores: Array<{ chartId: string; playerId: string; score: number }>;
+        /** a score of `undefined` clears that player's score on the chart */
+        scores: Array<{
+          chartId: string;
+          playerId: string;
+          score: number | undefined;
+        }>;
       }>,
     ) {
       const [mainId] = action.payload.drawingId;
@@ -301,8 +306,12 @@ export const drawingsSlice = createSlice({
       );
 
       for (const { playerId, chartId, score } of action.payload.scores) {
-        // a player added after the first score was entered has no bucket yet
-        (scores[playerId] ??= {})[chartId] = score;
+        if (score === undefined) {
+          delete scores[playerId]?.[chartId];
+        } else {
+          // a player added after the first score was entered has no bucket yet
+          (scores[playerId] ??= {})[chartId] = score;
+        }
       }
 
       // A full score grid settles the chart: head to head draws count these

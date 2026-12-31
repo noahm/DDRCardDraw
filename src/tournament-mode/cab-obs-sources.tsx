@@ -1,25 +1,16 @@
+import { Button, NativeSelect, Stack, Tooltip } from "@mantine/core";
 import {
-  Button,
-  ButtonGroup,
-  CardList,
-  FormGroup,
-  HTMLSelect,
-  NumericInput,
-  Section,
-  SectionCard,
-  Tooltip,
-} from "@blueprintjs/core";
-import {
-  DiagramTree,
-  Font,
-  Layers,
-  MobileVideo,
-  People,
-  Person,
-  Th,
-} from "@blueprintjs/icons";
+  IconBinaryTree,
+  IconStack2,
+  IconTable,
+  IconTypography,
+  IconUser,
+  IconUsers,
+  IconVideo,
+} from "@tabler/icons-react";
 import { JSX, useCallback, useEffect, useRef, useState } from "react";
 import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useHref, useSearchParams } from "react-router-dom";
 import {
   cardsSourceStub,
@@ -35,18 +26,23 @@ import {
   playerSourceStub,
 } from "../obs-sources/player-fields";
 import {
+  averageModes,
+  defaultAverageMode,
   defaultPickerMode,
   defaultSongMode,
   pickerModes,
   songModes,
   standingsSourceStub,
+  type AverageMode,
   type PickerMode,
   type SongMode,
 } from "../obs-sources/standings-options";
+import { NumberField } from "../common-components/number-field";
 import { eventSlice } from "../state/event.slice";
 import { useAppState } from "../state/store";
 import { CAB_SOURCES_PARAM, routableCabSourcePath } from "./copy-obs-source";
 import { SourceRow } from "./obs-source-row";
+import { Section } from "../common-components/section";
 
 import styles from "./cab-obs-sources.css";
 
@@ -59,13 +55,21 @@ interface CabSource {
 
 /** sources which exist exactly once per cab and take no options */
 const perCabSources: CabSource[] = [
-  { stub: "title", labelKey: "obsDashboard.sourceTitle", icon: <Font /> },
+  {
+    stub: "title",
+    labelKey: "obsDashboard.sourceTitle",
+    icon: <IconTypography size={16} />,
+  },
   {
     stub: "phase",
     labelKey: "obsDashboard.sourcePhase",
-    icon: <DiagramTree />,
+    icon: <IconBinaryTree size={16} />,
   },
-  { stub: "players", labelKey: "obsDashboard.sourcePlayers", icon: <People /> },
+  {
+    stub: "players",
+    labelKey: "obsDashboard.sourcePlayers",
+    icon: <IconUsers size={16} />,
+  },
 ];
 
 const MAX_PLAYERS = 8;
@@ -93,7 +97,7 @@ export function CabObsSources() {
           next.set(CAB_SOURCES_PARAM, cabId || "");
           return next;
         },
-        { replace: true },
+        { replace: true, preventScrollReset: true },
       ),
     [setSearchParams],
   );
@@ -109,7 +113,7 @@ export function CabObsSources() {
         next.delete(CAB_SOURCES_PARAM);
         return next;
       },
-      { replace: true },
+      { replace: true, preventScrollReset: true },
     );
   }, [cab?.id, isOpen, setSearchParams, showCab]);
 
@@ -125,37 +129,33 @@ export function CabObsSources() {
   return (
     <Section
       ref={sectionRef}
-      collapsible
-      collapseProps={{ isOpen, onToggle: toggleOpen }}
-      icon={<MobileVideo />}
+      collapse={{ opened: isOpen, onToggle: toggleOpen }}
+      icon={<IconVideo size={20} />}
       title={t("obsDashboard.cabSources")}
       subtitle={t("obsDashboard.cabSourcesHint")}
     >
-      <SectionCard>
-        {!cab ? (
-          <p>{t("obsDashboard.addCabFirst")}</p>
-        ) : (
-          <>
-            <div className={styles.controls}>
-              <FormGroup label={t("obsDashboard.cab")} inline>
-                <HTMLSelect
-                  value={cab.id}
-                  onChange={(e) => showCab(e.currentTarget.value)}
-                  options={cabs.map((c) => ({ value: c.id, label: c.name }))}
-                />
-              </FormGroup>
-            </div>
-            <CardList compact>
-              <CardsSourceCard cabId={cab.id} />
-              <StandingsSourceCard cabId={cab.id} />
-              {perCabSources.map((source) => (
-                <SourceCard key={source.stub} cabId={cab.id} source={source} />
-              ))}
-              <PlayerSourceCard cabId={cab.id} />
-            </CardList>
-          </>
-        )}
-      </SectionCard>
+      {!cab ? (
+        <p>{t("obsDashboard.addCabFirst")}</p>
+      ) : (
+        <>
+          <div className={styles.controls}>
+            <NativeSelect
+              label={t("obsDashboard.cab")}
+              value={cab.id}
+              onChange={(e) => showCab(e.currentTarget.value)}
+              data={cabs.map((c) => ({ value: c.id, label: c.name }))}
+            />
+          </div>
+          <Stack gap="xs">
+            <CardsSourceCard cabId={cab.id} />
+            <StandingsSourceCard cabId={cab.id} />
+            {perCabSources.map((source) => (
+              <SourceCard key={source.stub} cabId={cab.id} source={source} />
+            ))}
+            <PlayerSourceCard cabId={cab.id} />
+          </Stack>
+        </>
+      )}
     </Section>
   );
 }
@@ -176,19 +176,20 @@ function CardsSourceCard({ cabId }: { cabId: string }) {
       href={href}
       label={
         <>
-          <Layers />
+          <IconStack2 size={16} />
           <span>{t("obsDashboard.sourceCards")}</span>
         </>
       }
       above={vetoModes.map(({ key, labelKey }) => (
         <Button
           key={key}
-          text={t(labelKey)}
-          active={key === mode}
-          intent={key === mode ? "primary" : undefined}
+          size="compact-sm"
+          variant={key === mode ? "filled" : "default"}
           aria-pressed={key === mode}
           onClick={() => setMode(key)}
-        />
+        >
+          {t(labelKey)}
+        </Button>
       ))}
     />
   );
@@ -196,14 +197,20 @@ function CardsSourceCard({ cabId }: { cabId: string }) {
 
 /**
  * The gauntlet standings, which say in their url whether pocket and free picks
- * name who picked them, and whether songs nobody has scored yet get a column.
+ * name who picked them, whether songs nobody has scored yet get a column, and
+ * whether to override the event's average score setting.
  */
 function StandingsSourceCard({ cabId }: { cabId: string }) {
   const { t } = useIntl();
+  const isNarrow = useIsNarrow();
   const [pickers, setPickers] = useState<PickerMode>(defaultPickerMode);
   const [songs, setSongs] = useState<SongMode>(defaultSongMode);
+  const [average, setAverage] = useState<AverageMode>(defaultAverageMode);
   const href = useHref(
-    routableCabSourcePath(cabId, standingsSourceStub({ pickers, songs })),
+    routableCabSourcePath(
+      cabId,
+      standingsSourceStub({ pickers, songs, average }),
+    ),
   );
 
   return (
@@ -211,36 +218,52 @@ function StandingsSourceCard({ cabId }: { cabId: string }) {
       href={href}
       label={
         <>
-          <Th />
+          <IconTable size={16} />
           <span>{t("obsDashboard.sourceStandings")}</span>
         </>
       }
       above={
         <>
-          <ButtonGroup>
+          <Button.Group>
             {pickerModes.map(({ key, labelKey }) => (
               <Button
                 key={key}
-                text={t(labelKey)}
-                active={key === pickers}
-                intent={key === pickers ? "primary" : undefined}
+                size="compact-sm"
+                variant={key === pickers ? "filled" : "default"}
                 aria-pressed={key === pickers}
                 onClick={() => setPickers(key)}
-              />
+              >
+                {t(labelKey)}
+              </Button>
             ))}
-          </ButtonGroup>
-          <ButtonGroup>
+          </Button.Group>
+          <Button.Group>
             {songModes.map(({ key, labelKey }) => (
               <Button
                 key={key}
-                text={t(labelKey)}
-                active={key === songs}
-                intent={key === songs ? "primary" : undefined}
+                size="compact-sm"
+                variant={key === songs ? "filled" : "default"}
                 aria-pressed={key === songs}
                 onClick={() => setSongs(key)}
-              />
+              >
+                {t(labelKey)}
+              </Button>
             ))}
-          </ButtonGroup>
+          </Button.Group>
+          {/* three labels this long run off the side of a phone in a row */}
+          <Button.Group orientation={isNarrow ? "vertical" : "horizontal"}>
+            {averageModes.map(({ key, labelKey }) => (
+              <Button
+                key={key}
+                size="compact-sm"
+                variant={key === average ? "filled" : "default"}
+                aria-pressed={key === average}
+                onClick={() => setAverage(key)}
+              >
+                {t(labelKey)}
+              </Button>
+            ))}
+          </Button.Group>
         </>
       }
     />
@@ -272,18 +295,18 @@ function PlayerSourceCard({ cabId }: { cabId: string }) {
       href={href}
       label={
         <>
-          <Person />
+          <IconUser size={16} />
           <span>{t("obsDashboard.sourcePlayer")}</span>
-          <NumericInput
+          <NumberField
+            size="xs"
             value={player}
-            onValueChange={(value) => {
-              if (Number.isNaN(value)) return;
-              setPlayer(Math.min(Math.max(value, 1), MAX_PLAYERS));
-            }}
+            onChange={(value) =>
+              setPlayer(Math.min(Math.max(value, 1), MAX_PLAYERS))
+            }
             min={1}
             max={MAX_PLAYERS}
-            clampValueOnBlur
-            style={{ width: "3.5em" }}
+            clampBehavior="blur"
+            w="4.5em"
             aria-label={t("obsDashboard.playerNumber")}
           />
         </>
@@ -295,17 +318,19 @@ function PlayerSourceCard({ cabId }: { cabId: string }) {
         const button = (
           <Button
             key={key}
-            text={t(labelKey)}
-            active={active}
-            intent={active ? "primary" : undefined}
+            size="compact-sm"
+            variant={active ? "filled" : "default"}
             disabled={isLastActive}
             aria-pressed={active}
             onClick={() => toggleField(key)}
-          />
+          >
+            {t(labelKey)}
+          </Button>
         );
         return isLastActive ? (
-          <Tooltip key={key} content={t("obsDashboard.includeAtLeastOne")}>
-            {button}
+          <Tooltip key={key} label={t("obsDashboard.includeAtLeastOne")}>
+            {/* a disabled button fires no pointer events to show the tip on */}
+            <span>{button}</span>
           </Tooltip>
         ) : (
           button

@@ -1,44 +1,34 @@
+import { ActionIcon, Badge, Divider, Menu, Modal, Text } from "@mantine/core";
 import {
-  Alignment,
-  Button,
-  Dialog,
-  Menu,
-  MenuItem,
-  Navbar,
-  Popover,
-  Tag,
-} from "@blueprintjs/core";
-import {
-  Trash,
-  InfoSign,
-  Menu as MenuIcon,
-  Help,
-  Control,
-  Import,
-  Pulse,
-  GlobeNetwork,
-  EyeOpen,
-  History,
-} from "@blueprintjs/icons";
-import { JSX, useCallback, useState } from "react";
-import { useAtom, useSetAtom } from "jotai";
+  IconInfoCircle,
+  IconMenu2,
+  IconHelp,
+  IconActivityHeartbeat,
+  IconWorldPlus,
+  IconEye,
+  IconCalendarEvent,
+} from "@tabler/icons-react";
+import { JSX, useState } from "react";
+import { useAtom } from "jotai";
 import { About } from "./about";
-import { customDataDialogOpen } from "./state/game-data.atoms";
 import { HeaderControls } from "./controls";
+import { useAppHomePath } from "./hooks/useAppBasePath";
 import { useIntl } from "./hooks/useIntl";
 import { LastUpdate } from "./last-update";
 import { ThemeToggle, useInObs } from "./theme-toggle";
-import { useAppDispatch, useAppState } from "./state/store";
-import { drawingsSlice } from "./state/drawings.slice";
 import { EventModeGated, useAppMode } from "./common-components/app-mode";
 import { CreateEventRoomDialog } from "./classic-mode/create-event-room-dialog";
 import { SavedEventsDialog } from "./classic-mode/saved-events";
 import { useSavedEvents } from "./state/saved-events.atoms";
-import { useCanEdit } from "./party/access";
-import { useNavigate, useHref } from "react-router-dom";
+import { EditorGated } from "./party/access";
+import { useIsNarrow } from "./hooks/useMediaQuery";
+import { useAppState } from "./state/store";
+import { HeaderBar } from "./common-components/header-bar";
+import { Link } from "react-router-dom";
 import { DiagnosticsDialog } from "./party/diagnostics-dialog";
 import { diagnosticsDialogOpen } from "./party/diagnostics.atoms";
 import { LOCAL_ROOM_NAME, useRoomName } from "./hooks/useRoomName";
+import { focusCardFromHeader } from "./utils/card-nav";
 
 export function Header({
   heading,
@@ -52,45 +42,64 @@ export function Header({
   if (inObs) return null;
 
   return (
-    <Navbar
+    <HeaderBar
       style={{
         position: "sticky",
         top: 0,
       }}
-    >
-      <Navbar.Group align={Alignment.LEFT}>
-        <HamburgerMenu />
-        <Navbar.Divider />
-        {heading || (
-          <Navbar.Heading>
-            <EventModeGated fallback="DDR Tools">
-              <EventName />{" "}
-              <small>
-                <em>Alpha Preview</em>
-              </small>
-              <ViewOnlyTag />
-            </EventModeGated>
-          </Navbar.Heading>
-        )}
-      </Navbar.Group>
-      <Navbar.Group align={Alignment.RIGHT}>
-        {controls || <HeaderControls />}
-      </Navbar.Group>
-    </Navbar>
+      navRegion
+      onKeyDown={(e) => {
+        // only from the bar's own buttons and links: a text field or select up
+        // here keeps its arrow keys, and the dialogs opened from here aren't
+        // in the bar even though their events bubble through it
+        const target = e.target as HTMLElement;
+        if (
+          e.key === "ArrowDown" &&
+          e.currentTarget.contains(target) &&
+          target.matches("button, a[href]") &&
+          focusCardFromHeader()
+        ) {
+          e.preventDefault();
+        }
+      }}
+      left={
+        <>
+          <HamburgerMenu />
+          <Divider orientation="vertical" />
+          {heading || <HomeLink />}
+          <EditorGated fallback={<ViewOnlyBadge />}>{null}</EditorGated>
+        </>
+      }
+      right={controls || <HeaderControls />}
+    />
   );
 }
 
-function ViewOnlyTag() {
+function ViewOnlyBadge() {
   const { t } = useIntl();
-  if (useCanEdit()) return null;
+  // the event's name is what gives way when there isn't room for both
+  if (useIsNarrow()) {
+    return (
+      <IconEye
+        size={20}
+        role="img"
+        aria-label={t("access.viewOnly")}
+        style={{ flex: "none", opacity: 0.7 }}
+      />
+    );
+  }
   return (
-    <Tag
-      minimal
-      icon={<EyeOpen />}
-      style={{ marginLeft: 10, verticalAlign: "middle" }}
+    <Badge
+      variant="light"
+      color="gray"
+      radius="sm"
+      size="lg"
+      tt="none"
+      style={{ flex: "none" }}
+      leftSection={<IconEye size={14} />}
     >
       {t("access.viewOnly")}
-    </Tag>
+    </Badge>
   );
 }
 
@@ -98,100 +107,50 @@ function EventName() {
   return useAppState((s) => s.event.eventName) || "Event Mode";
 }
 
+/** the name of the app or event, which leads back to the draws from anywhere */
+function HomeLink() {
+  return (
+    <Text
+      component={Link}
+      to={useAppHomePath()}
+      fw={600}
+      c="inherit"
+      td="none"
+      // an event's name can be longer than there's room for
+      truncate
+    >
+      <EventModeGated fallback="DDR Tools">
+        <EventName />
+        <Text span inherit fz="smaller" fs="italic" visibleFrom="xs">
+          {" "}
+          Beta Preview
+        </Text>
+      </EventModeGated>
+    </Text>
+  );
+}
+
 export function HamburgerMenu() {
   const [createRoomOpen, setCreateRoomOpen] = useState(false);
   const [savedEventsOpen, setSavedEventsOpen] = useState(false);
   const hasSavedEvents = !!useSavedEvents().length;
-  const canEdit = useCanEdit();
   const [aboutOpen, setAboutOpen] = useState(false);
-  const openCustomDataDialog = useSetAtom(customDataDialogOpen);
   const [diagnosticsOpen, setDiagnosticsOpen] = useAtom(diagnosticsDialogOpen);
   const roomName = useRoomName();
   // a preview also runs in classic mode, but it's of a room that exists already
   const inLocalSession =
     useAppMode() === "classic" && roomName === LOCAL_ROOM_NAME;
-  const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-  const dashHref = useHref("dash", { relative: "route" });
-  const clearDrawings = useCallback(
-    () => dispatch(drawingsSlice.actions.clearDrawings()),
-    [dispatch],
-  );
-  const haveDrawings = useAppState(drawingsSlice.selectors.haveDrawings);
   const { t } = useIntl();
 
-  const menu = (
-    <Menu>
-      {inLocalSession && (
-        <MenuItem
-          icon={<GlobeNetwork />}
-          onClick={() => setCreateRoomOpen(true)}
-          text={t("createRoom.menuItem")}
-          data-umami-event="create-room-open"
-        />
-      )}
-      {hasSavedEvents && (
-        <MenuItem
-          icon={<History />}
-          onClick={() => setSavedEventsOpen(true)}
-          text={t("savedEvents.menuItem")}
-        />
-      )}
-      <EventModeGated>
-        <MenuItem
-          icon={<Control />}
-          text="Stream Dashboard"
-          href={dashHref}
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("dash");
-          }}
-        />
-      </EventModeGated>
-      {canEdit && (
-        <MenuItem
-          icon={<Trash />}
-          onClick={clearDrawings}
-          text={t("clearDrawings")}
-          disabled={!haveDrawings}
-        />
-      )}
-      <EventModeGated>
-        <MenuItem
-          icon={<Pulse />}
-          onClick={() => setDiagnosticsOpen(true)}
-          text={t("party.diagnostics.menuItem")}
-          data-umami-event="party-diagnostics-open"
-        />
-      </EventModeGated>
-      {canEdit && (
-        <MenuItem
-          icon={<Import />}
-          onClick={() => openCustomDataDialog(true)}
-          text={t("createCustomData")}
-        />
-      )}
-      <MenuItem
-        icon={<InfoSign />}
-        onClick={() => setAboutOpen(true)}
-        text={t("credits")}
-        data-umami-event="about-open"
-      />
-      <MenuItem
-        icon={<Help />}
-        target="_blank"
-        href="https://github.com/noahm/DDRCardDraw/blob/main/docs/readme.md"
-        text={t("help")}
-      />
-      <ThemeToggle />
-      <LastUpdate />
-    </Menu>
-  );
   return (
     <>
-      <Dialog isOpen={aboutOpen} onClose={() => setAboutOpen(false)}>
+      <Modal
+        opened={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        title={t("credits")}
+      >
         <About />
-      </Dialog>
+      </Modal>
       {inLocalSession && (
         <CreateEventRoomDialog
           isOpen={createRoomOpen}
@@ -207,9 +166,63 @@ export function HamburgerMenu() {
         onClose={() => setDiagnosticsOpen(false)}
         roomName={roomName}
       />
-      <Popover content={menu} placement="bottom-start">
-        <Button icon={<MenuIcon />} data-umami-event="hamburger-menu-open" />
-      </Popover>
+      <Menu position="bottom-start">
+        <Menu.Target>
+          <ActionIcon
+            variant="default"
+            size="lg"
+            aria-label="Menu"
+            data-umami-event="hamburger-menu-open"
+          >
+            <IconMenu2 size={20} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          {inLocalSession && (
+            <Menu.Item
+              leftSection={<IconWorldPlus size={16} />}
+              onClick={() => setCreateRoomOpen(true)}
+              data-umami-event="create-room-open"
+            >
+              {t("createRoom.menuItem")}
+            </Menu.Item>
+          )}
+          {hasSavedEvents && (
+            <Menu.Item
+              leftSection={<IconCalendarEvent size={16} />}
+              onClick={() => setSavedEventsOpen(true)}
+            >
+              {t("savedEvents.menuItem")}
+            </Menu.Item>
+          )}
+          <EventModeGated>
+            <Menu.Item
+              leftSection={<IconActivityHeartbeat size={16} />}
+              onClick={() => setDiagnosticsOpen(true)}
+              data-umami-event="party-diagnostics-open"
+            >
+              {t("party.diagnostics.menuItem")}
+            </Menu.Item>
+          </EventModeGated>
+          <Menu.Item
+            leftSection={<IconInfoCircle size={16} />}
+            onClick={() => setAboutOpen(true)}
+            data-umami-event="about-open"
+          >
+            {t("credits")}
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<IconHelp size={16} />}
+            component="a"
+            target="_blank"
+            href="https://github.com/noahm/DDRCardDraw/blob/main/docs/readme.md"
+          >
+            {t("help")}
+          </Menu.Item>
+          <ThemeToggle />
+          <LastUpdate />
+        </Menu.Dropdown>
+      </Menu>
     </>
   );
 }

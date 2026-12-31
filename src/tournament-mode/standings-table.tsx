@@ -1,10 +1,13 @@
-import { HTMLTable, Tag } from "@blueprintjs/core";
+import { Badge, Group, Switch, Table } from "@mantine/core";
+import { useState } from "react";
 import { useDrawing } from "../drawing-context";
 import { type GauntletScoredMeta } from "../models/Drawing";
 import {
   computeGauntletStandings,
+  type GauntletStandings,
   playableCharts,
 } from "../models/gauntlet-standings";
+import { formatScore, scoreTypeOf } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
 import styles from "./standings-table.css";
 
@@ -21,6 +24,8 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
   const bans = useDrawing((d) => d.bans);
   const pocketPicks = useDrawing((d) => d.pocketPicks);
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
+  const showAverage = useEventSettings((s) => s.showAverageScore);
+  const [entryOrder, setEntryOrder] = useState(false);
 
   const standings = computeGauntletStandings(
     meta,
@@ -38,63 +43,161 @@ export function StandingsTable({ meta }: { meta: GauntletScoredMeta }) {
     );
   }
 
+  // only start.gg needs results typed in by hand
+  const canUseEntryOrder = meta.type === "startgg";
+  const footer = (
+    <Group justify="space-between" mt="xs">
+      <p className={styles.payout}>
+        paying {pointsPerPlace.join(", ")} by place
+      </p>
+      {canUseEntryOrder && (
+        <Switch
+          size="sm"
+          label="Entry order"
+          checked={entryOrder}
+          onChange={(e) => setEntryOrder(e.currentTarget.checked)}
+        />
+      )}
+    </Group>
+  );
+
+  if (canUseEntryOrder && entryOrder) {
+    return (
+      <div>
+        <EntryTable meta={meta} standings={standings} />
+        {footer}
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.standings}>
-      <HTMLTable compact striped>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Player</th>
+    <div>
+      <Table striped verticalSpacing={6} horizontalSpacing="sm">
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>#</Table.Th>
+            <Table.Th className={styles.player}>Player</Table.Th>
             {playedCharts.map(({ id, chart, pickedBy }) => (
-              <th key={id} className={styles.songHeading}>
+              <Table.Th
+                key={id}
+                className={styles.songHeading}
+                title={chart.nameTranslation || chart.name}
+              >
                 {chart.nameTranslation || chart.name}
                 {pickedBy && nameOf.has(pickedBy) && (
                   <span className={styles.picker}>
                     {nameOf.get(pickedBy)}'s pick
                   </span>
                 )}
-              </th>
+              </Table.Th>
             ))}
-            <th className={styles.numeric}>Points</th>
-          </tr>
-        </thead>
-        <tbody>
+            {showAverage && (
+              <Table.Th className={styles.numeric}>Average</Table.Th>
+            )}
+            <Table.Th className={styles.numeric}>Points</Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
           {rows.map((row) => (
-            <tr key={row.player.id}>
-              <td className={styles.rank}>{row.place}</td>
-              <td>{row.name}</td>
-              {playedCharts.map(({ id }) => {
+            <Table.Tr key={row.player.id}>
+              <Table.Td className={styles.rank}>{row.place}</Table.Td>
+              <Table.Td>{row.name}</Table.Td>
+              {playedCharts.map(({ id, chart }) => {
                 const result = row.results[id];
                 return (
-                  <td key={id} className={styles.numeric}>
+                  <Table.Td key={id} className={styles.numeric}>
                     {result ? (
                       <>
                         <span className={styles.score}>
-                          {result.score.toLocaleString()}
+                          {formatScore(result.score, scoreTypeOf(chart))}
                         </span>
-                        <Tag
-                          minimal
-                          intent={result.points ? "success" : "none"}
+                        <Badge
+                          variant="light"
+                          color={result.points ? "green" : "gray"}
+                          radius="sm"
+                          size="sm"
+                          className={styles.points}
                         >
                           {result.points}
-                        </Tag>
+                        </Badge>
                       </>
                     ) : (
                       <span className={styles.unplayed}>—</span>
                     )}
-                  </td>
+                  </Table.Td>
                 );
               })}
-              <td className={`${styles.numeric} ${styles.total}`}>
+              {showAverage && (
+                <Table.Td className={`${styles.numeric} ${styles.average}`}>
+                  {row.average ? (
+                    formatScore(row.average.score, row.average.type)
+                  ) : (
+                    <span className={styles.unplayed}>—</span>
+                  )}
+                </Table.Td>
+              )}
+              <Table.Td className={`${styles.numeric} ${styles.total}`}>
                 {row.totalPoints}
-              </td>
-            </tr>
+              </Table.Td>
+            </Table.Tr>
           ))}
-        </tbody>
-      </HTMLTable>
-      <p className={styles.payout}>
-        paying {pointsPerPlace.join(", ")} by place
-      </p>
+        </Table.Tbody>
+      </Table>
+      {footer}
     </div>
+  );
+}
+
+/**
+ * Just the points, laid out like start.gg's report form for a free-for-all
+ * group: its players in its order, and a numbered game per song. Whoever types
+ * them in can then read straight down a column.
+ */
+function EntryTable(props: {
+  meta: GauntletScoredMeta;
+  standings: GauntletStandings;
+}) {
+  const { playedCharts, rows } = props.standings;
+  const rowsById = new Map(rows.map((row) => [row.player.id, row]));
+  return (
+    <Table striped verticalSpacing={6} horizontalSpacing="sm">
+      <Table.Thead>
+        <Table.Tr>
+          <Table.Th className={styles.player}>Player</Table.Th>
+          {playedCharts.map(({ id, chart }, index) => (
+            <Table.Th
+              key={id}
+              className={styles.songHeading}
+              title={chart.nameTranslation || chart.name}
+            >
+              Game {index + 1}
+              <span className={styles.picker}>
+                {chart.nameTranslation || chart.name}
+              </span>
+            </Table.Th>
+          ))}
+          <Table.Th className={styles.numeric}>Total</Table.Th>
+        </Table.Tr>
+      </Table.Thead>
+      <Table.Tbody>
+        {props.meta.players.map((player) => {
+          // standings hold a row for every player in the draw
+          const row = rowsById.get(player.id)!;
+          return (
+            <Table.Tr key={player.id}>
+              <Table.Td>{row.name}</Table.Td>
+              {playedCharts.map(({ id }) => (
+                <Table.Td key={id} className={styles.numeric}>
+                  {row.results[id]?.points ?? 0}
+                </Table.Td>
+              ))}
+              <Table.Td className={`${styles.numeric} ${styles.total}`}>
+                {row.totalPoints}
+              </Table.Td>
+            </Table.Tr>
+          );
+        })}
+      </Table.Tbody>
+    </Table>
   );
 }

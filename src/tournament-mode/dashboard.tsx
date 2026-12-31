@@ -1,29 +1,24 @@
 import {
-  AnchorButton,
+  ActionIcon,
   Button,
-  ButtonGroup,
   Card,
-  CardList,
-  Dialog,
-  DialogBody,
-  DialogFooter,
-  FormGroup,
-  H3,
-  H4,
-  InputGroup,
-  Section,
-  SectionCard,
-} from "@blueprintjs/core";
+  Group,
+  Modal,
+  Stack,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { useAppDispatch, useAppState } from "../state/store";
 import {
-  Add,
-  Duplicate,
-  FloppyDisk,
-  GridView,
-  History,
-  List,
-  Trash,
-} from "@blueprintjs/icons";
+  IconPlus,
+  IconCopy,
+  IconDeviceFloppy,
+  IconHistory,
+  IconLayoutGrid,
+  IconList,
+  IconRefresh,
+  IconTrash,
+} from "@tabler/icons-react";
 import React, { JSX, useRef, useState } from "react";
 import { eventSlice } from "../state/event.slice";
 import { nanoid } from "nanoid";
@@ -38,14 +33,16 @@ import {
 import { CabObsSources } from "./cab-obs-sources";
 import { SourceRow } from "./obs-source-row";
 
+import { Section } from "../common-components/section";
 import styles from "./dashboard.css";
 import { useInObs, useTheme } from "../theme-toggle";
 import { useHref } from "react-router-dom";
 import { EditorGated, useCanEdit } from "../party/access";
-import { adminLink } from "../party/links";
-import { useRoomName } from "../hooks/useRoomName";
-import { useSavedEvent } from "../state/saved-events.atoms";
+import { useAppHomePath } from "../hooks/useAppBasePath";
 import { useIntl } from "../hooks/useIntl";
+import { BackLink } from "../settings/back-link";
+import { notify } from "../notify";
+import { useReloadSources } from "../party/reload-sources";
 import ReactCodeMirror from "@uiw/react-codemirror";
 
 export function Dashboard() {
@@ -53,11 +50,13 @@ export function Dashboard() {
   const [currentEdit, setCurrentEdit] = useState<string | null>(null);
   const labels = useAppState((s) => s.event.obsLabels);
   const isObs = useInObs();
+  const homePath = useAppHomePath();
   const dispatch = useAppDispatch();
 
   return (
     <>
       <div className={styles.container}>
+        {!isObs && <BackLink to={homePath}>{t("nav.draws")}</BackLink>}
         {!isObs && (
           <p>
             <em>
@@ -65,25 +64,32 @@ export function Dashboard() {
                 { id: "obsDashboard.dockHint" },
                 { b: (text) => <b>{text}</b> },
               )}
-            </em>{" "}
-            <CopyDockLink />
+            </em>
           </p>
         )}
+        <EditorGated>
+          <section>
+            <ReloadSourcesButton />
+          </section>
+        </EditorGated>
         <section style={{ maxWidth: "600px" }}>
           <EditDialog
             sourceId={currentEdit}
             close={() => setCurrentEdit(null)}
           />
-          <H3>
+          <Title order={3} mb="xs">
             {t("obsDashboard.textSources")}{" "}
             <EditorGated>
-              <Button
-                icon={<Add />}
+              <ActionIcon
+                variant="default"
+                aria-label="Add OBS text source"
                 onClick={() => setCurrentEdit(nanoid())}
-              ></Button>
+              >
+                <IconPlus size={16} />
+              </ActionIcon>
             </EditorGated>
-          </H3>
-          <CardList>
+          </Title>
+          <Stack gap="xs">
             {Object.entries(labels).map(([id, { label, value }]) => (
               <LabelCard
                 key={id}
@@ -96,7 +102,7 @@ export function Dashboard() {
                 }
               />
             ))}
-          </CardList>
+          </Stack>
         </section>
         <section>
           <CabObsSources />
@@ -110,27 +116,37 @@ export function Dashboard() {
   );
 }
 
-/**
- * OBS docks don't share the browser's storage, so this page's plain url would
- * be view-only in one. It takes an admin link to bring the key along.
- */
-function CopyDockLink() {
+/** sources keep running the version they loaded with until this is pressed */
+function ReloadSourcesButton() {
   const { t } = useIntl();
-  const roomName = useRoomName();
-  const adminKey = useSavedEvent(roomName)?.adminKey;
-  if (!adminKey) return null;
+  const reloadSources = useReloadSources();
+  const [waiting, setWaiting] = useState(false);
+
+  async function handleClick() {
+    if (!confirm(t("obsDashboard.reloadSourcesConfirm"))) return;
+    setWaiting(true);
+    const sent = await reloadSources();
+    setWaiting(false);
+    notify.show({
+      id: "reload-sources",
+      intent: sent ? "success" : "danger",
+      message: t(
+        sent
+          ? "obsDashboard.reloadSourcesSent"
+          : "obsDashboard.reloadSourcesFailed",
+      ),
+    });
+  }
+
   return (
     <Button
-      size="small"
-      icon={<Duplicate />}
-      text={t("obsDashboard.copyDockUrl")}
-      onClick={() =>
-        copyObsSource(
-          adminLink(roomName, adminKey, "/dash"),
-          t("obsDashboard.copiedToClipboard"),
-        )
-      }
-    />
+      variant="default"
+      leftSection={<IconRefresh size={16} />}
+      loading={waiting}
+      onClick={() => void handleClick()}
+    >
+      {t("obsDashboard.reloadSources")}
+    </Button>
   );
 }
 
@@ -138,8 +154,11 @@ const drawnChartsLayoutInfo: Record<
   DrawnChartsLayout,
   { labelKey: string; icon: JSX.Element }
 > = {
-  grid: { labelKey: "obsDashboard.layoutGrid", icon: <GridView /> },
-  list: { labelKey: "obsDashboard.layoutList", icon: <List /> },
+  grid: {
+    labelKey: "obsDashboard.layoutGrid",
+    icon: <IconLayoutGrid size={16} />,
+  },
+  list: { labelKey: "obsDashboard.layoutList", icon: <IconList size={16} /> },
 };
 
 const chartPoolModeLabelKeys: Record<ChartPoolSourceMode, string> = {
@@ -153,35 +172,33 @@ function DrawnChartsSources() {
   const { t, formatMessage } = useIntl();
   return (
     <Section
-      icon={<History />}
+      icon={<IconHistory size={20} />}
       title={t("obsDashboard.drawnChartSources")}
       subtitle={t("obsDashboard.drawnChartSourcesHint")}
     >
-      <SectionCard>
-        {/* the params are syntax rather than language, so they stay out of the
+      {/* the params are syntax rather than language, so they stay out of the
             translated sentence and go in as fixed pieces around it */}
-        <p className={styles.sourceHint}>
-          {formatMessage(
-            { id: "obsDashboard.drawnChartsParamHint" },
-            {
-              configParam: <code>?config=&lt;config id&gt;</code>,
-              rangeParam: <code>?min=15&amp;max=17</code>,
-              allParam: <code>?all</code>,
-            },
-          )}
-        </p>
-        <CardList compact>
-          {chartPoolModes.flatMap((mode) =>
-            drawnChartsLayouts.map((layout) => (
-              <DrawnChartsRow
-                key={`${mode}-${layout}`}
-                mode={mode}
-                layout={layout}
-              />
-            )),
-          )}
-        </CardList>
-      </SectionCard>
+      <p className={styles.sourceHint}>
+        {formatMessage(
+          { id: "obsDashboard.drawnChartsParamHint" },
+          {
+            configParam: <code>?config=&lt;config id&gt;</code>,
+            rangeParam: <code>?min=15&amp;max=17</code>,
+            allParam: <code>?all</code>,
+          },
+        )}
+      </p>
+      <Stack gap="xs">
+        {chartPoolModes.flatMap((mode) =>
+          drawnChartsLayouts.map((layout) => (
+            <DrawnChartsRow
+              key={`${mode}-${layout}`}
+              mode={mode}
+              layout={layout}
+            />
+          )),
+        )}
+      </Stack>
     </Section>
   );
 }
@@ -223,17 +240,19 @@ function LabelCard(props: {
   const href = useHref(routableGlobalSourcePath(props.id));
   return (
     <Card
-      interactive={canEdit}
+      withBorder
+      padding="sm"
       className={styles.textSourceCard}
       title={
         canEdit
           ? t("obsDashboard.editLabel", { label: props.label })
           : undefined
       }
-      // a Blueprint card is a div, so editing by clicking the row costs the
-      // keyboard access the edit button used to provide unless we put it back
+      // editing by clicking the row costs the keyboard access the edit button
+      // used to provide unless we put it back
       role={canEdit ? "button" : undefined}
       tabIndex={canEdit ? 0 : undefined}
+      style={canEdit ? { cursor: "pointer" } : undefined}
       // the buttons inside mark their own clicks handled, so copying or
       // deleting doesn't also open the editor
       onClick={(e) => !canEdit || e.defaultPrevented || props.onEdit()}
@@ -248,11 +267,13 @@ function LabelCard(props: {
     >
       <div>
         <p>{props.label}</p>
-        <H4>{props.value}</H4>
+        <Title order={4}>{props.value}</Title>
       </div>
-      <ButtonGroup>
-        <AnchorButton
-          icon={<Duplicate />}
+      <Group gap={4}>
+        <ActionIcon
+          variant="default"
+          component="a"
+          aria-label={t("obsDashboard.copyLabelUrl")}
           title={t("obsDashboard.copyLabelUrl")}
           onClick={(e) => {
             e.preventDefault();
@@ -262,11 +283,14 @@ function LabelCard(props: {
             );
           }}
           href={href}
-        />
+        >
+          <IconCopy size={16} />
+        </ActionIcon>
         <EditorGated>
-          <Button
-            icon={<Trash />}
-            intent="danger"
+          <ActionIcon
+            variant="default"
+            color="red"
+            aria-label={t("obsDashboard.deleteLabel")}
             title={t("obsDashboard.deleteLabel")}
             onClick={(e) => {
               e.preventDefault();
@@ -278,9 +302,11 @@ function LabelCard(props: {
                 props.onDelete();
               }
             }}
-          />
+          >
+            <IconTrash size={16} />
+          </ActionIcon>
         </EditorGated>
-      </ButtonGroup>
+      </Group>
     </Card>
   );
 }
@@ -326,40 +352,34 @@ function EditDialog({
     }
   };
   return (
-    <Dialog
-      isOpen={!!sourceId}
+    <Modal
+      opened={!!sourceId}
       title={t("obsDashboard.editLabelTitle")}
       onClose={close}
     >
-      <DialogBody>
-        <form action={submit}>
-          <FormGroup label={t("obsDashboard.labelName")}>
-            <InputGroup
-              inputRef={nameInput}
-              defaultValue={label.label}
-              onKeyDown={handleInputKeydown}
-            />
-          </FormGroup>
-          <FormGroup label={t("obsDashboard.labelValue")}>
-            <InputGroup
-              inputRef={valueInput}
-              defaultValue={label.value}
-              onKeyDown={handleInputKeydown}
-            />
-          </FormGroup>
-        </form>
-      </DialogBody>
-      <DialogFooter
-        actions={
-          <>
-            <Button onClick={close}>{t("obsDashboard.cancel")}</Button>
-            <Button intent="primary" onClick={submit}>
-              {t("obsDashboard.save")}
-            </Button>
-          </>
-        }
-      />
-    </Dialog>
+      <form action={submit}>
+        <TextInput
+          label={t("obsDashboard.labelName")}
+          mb="sm"
+          ref={nameInput}
+          defaultValue={label.label}
+          onKeyDown={handleInputKeydown}
+        />
+        <TextInput
+          label={t("obsDashboard.labelValue")}
+          mb="sm"
+          ref={valueInput}
+          defaultValue={label.value}
+          onKeyDown={handleInputKeydown}
+        />
+      </form>
+      <Group justify="flex-end" gap="xs" mt="md">
+        <Button variant="default" onClick={close}>
+          {t("obsDashboard.cancel")}
+        </Button>
+        <Button onClick={submit}>{t("obsDashboard.save")}</Button>
+      </Group>
+    </Modal>
   );
 }
 
@@ -375,18 +395,20 @@ function CssEditor() {
 
   return (
     <section>
-      <H3>
+      <Title order={3} my="xs">
         {t("obsDashboard.globalStyles")}{" "}
-        <Button
-          icon={<FloppyDisk />}
+        <ActionIcon
+          variant={isDirty ? "filled" : "default"}
+          aria-label="Save styles"
           disabled={!isDirty}
-          intent={isDirty ? "primary" : undefined}
           onClick={() => {
             dispatch(eventSlice.actions.updateObsCss(localDoc));
             setIsDirty(false);
           }}
-        />
-      </H3>
+        >
+          <IconDeviceFloppy size={16} />
+        </ActionIcon>
+      </Title>
       <ReactCodeMirror
         height="200"
         minHeight="5"

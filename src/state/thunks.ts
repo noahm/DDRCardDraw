@@ -97,25 +97,25 @@ function reportDrawShortfall(
 /**
  * Thunk creator for performing a new draw
  * @param assignToCabId if given, the finished draw is put up on that cab
- * @returns false if draw was unsuccessful
+ * @returns id of the new match, or undefined if the draw was unsuccessful
  */
 export function createDraw(
   drawMeta: DrawingMeta,
   configId: string,
   assignToCabId?: string,
-): AppThunk<Promise<"nok" | "ok">> {
+): AppThunk<Promise<string | undefined>> {
   return async (dispatch, getState) => {
     const state = getState();
     const config = configSlice.selectors.selectById(state, configId);
     if (!config) {
       console.error("couldnt draw, no config");
-      return "nok";
+      return undefined;
     }
     const gameData = await loadGamedataByKey(config.gameKey);
     if (!gameData) {
       console.error("couldnt draw, no game data");
       trackDraw(null);
-      return "nok"; // no draw was possible
+      return undefined; // no draw was possible
     }
 
     const excludedKeys = excludedKeysFor(state);
@@ -123,7 +123,7 @@ export function createDraw(
     if (!charts.length) {
       showDrawErrorToast(!!excludedKeys);
       trackDraw(null);
-      return "nok"; // could not draw the requested number of charts
+      return undefined; // could not draw the requested number of charts
     }
     reportDrawShortfall(charts, config.chartCount, !!excludedKeys);
 
@@ -214,7 +214,7 @@ export function createDraw(
     }
 
     dispatch(drawingsSlice.actions.addDrawing({ ...drawing, assignToCabId }));
-    return "ok";
+    return drawing.id;
   };
 }
 
@@ -509,13 +509,18 @@ const DEFAULT_GAME_KEY = "ddr_world";
 
 /**
  * Build (without storing) the config a session with none starts from: the
- * defaults of the game last used here, named after that game.
+ * defaults of the game last used here, named after that game. Custom data in
+ * particular may not load any more, in which case it's the default game.
  */
 export async function buildStarterConfig(
   roomName: string,
 ): Promise<ConfigState | undefined> {
-  const gameKey = getLastGameSelected(roomName) || DEFAULT_GAME_KEY;
-  const gameData = await loadGamedataByKey(gameKey);
+  let gameKey = getLastGameSelected(roomName) || DEFAULT_GAME_KEY;
+  let gameData = await loadGamedataByKey(gameKey);
+  if (!gameData && gameKey !== DEFAULT_GAME_KEY) {
+    gameKey = DEFAULT_GAME_KEY;
+    gameData = await loadGamedataByKey(gameKey);
+  }
   if (!gameData) return undefined;
   return {
     ...defaultConfig,

@@ -1,8 +1,20 @@
-import { Button, Card, Classes, Spinner, Text } from "@blueprintjs/core";
-import { useStartggMatches, useStartggPhases } from "./startgg-gql";
+import {
+  ActionIcon,
+  Card,
+  Loader,
+  Pagination,
+  Skeleton,
+  Text,
+} from "@mantine/core";
+import { useState } from "react";
+import {
+  useStartggGroups,
+  useStartggMatches,
+  useStartggPhases,
+} from "./startgg-gql";
 import { createAppSelector, useAppState } from "./state/store";
 import { inferShortname } from "./controls/player-names";
-import { Refresh } from "@blueprintjs/icons";
+import { IconRefresh } from "@tabler/icons-react";
 import { externalMatchKey, isExternalMeta, Player } from "./models/Drawing";
 
 export interface PickedMatch {
@@ -13,7 +25,7 @@ export interface PickedMatch {
   id: string;
   subtype: "versus" | "gauntlet";
   phaseName: string;
-  /** piu only: the tourney-maker tournament this match belongs to */
+  /** piu only: the Blame the Pads tournament this match belongs to */
   tourneyId?: string;
   /**
    * piu gauntlets only: points per finishing place, read off the round. Absent
@@ -51,16 +63,33 @@ export const associatedMatchIds = createAppSelector(
   },
 );
 
+export function LoadingCard({ children }: { children: string }) {
+  return (
+    <Card withBorder my="xs">
+      <Skeleton>
+        <p>{children}</p>
+      </Skeleton>
+    </Card>
+  );
+}
+
 export function MatchPicker(props: { onPickMatch?(match: PickedMatch): void }) {
   const [resp, refetch] = useStartggMatches();
   const existingMatches = useAppState(associatedMatchIds);
   const event = resp.data?.event;
-  const matches = event?.sets?.nodes;
+  // a free-for-all group is also a set, but belongs to the gauntlet picker
+  const matches = event?.sets?.nodes?.filter(
+    (m) => m?.phaseGroup?.phase?.bracketType !== "ELIMINATION_ROUNDS",
+  );
   const reloadButton = (
-    <Button
-      icon={resp.fetching ? <Spinner size={20} /> : <Refresh size={20} />}
+    <ActionIcon
+      variant="default"
+      size={36}
+      aria-label="Refresh"
       onClick={() => refetch({ requestPolicy: "network-only" })}
-    />
+    >
+      {resp.fetching ? <Loader size={20} /> : <IconRefresh size={20} />}
+    </ActionIcon>
   );
   if (!event) {
     return (
@@ -74,15 +103,9 @@ export function MatchPicker(props: { onPickMatch?(match: PickedMatch): void }) {
       return (
         <div>
           {reloadButton}
-          <Card>
-            <p className={Classes.SKELETON}>loading content for a match</p>
-          </Card>
-          <Card>
-            <p className={Classes.SKELETON}>loading content for a match</p>
-          </Card>
-          <Card>
-            <p className={Classes.SKELETON}>loading content for a match</p>
-          </Card>
+          <LoadingCard>loading content for a match</LoadingCard>
+          <LoadingCard>loading content for a match</LoadingCard>
+          <LoadingCard>loading content for a match</LoadingCard>
         </div>
       );
     } else {
@@ -113,11 +136,13 @@ export function MatchPicker(props: { onPickMatch?(match: PickedMatch): void }) {
           return (
             <Card
               key={match.id!}
-              interactive={!matchUsed}
+              withBorder
+              my="xs"
+              padding="sm"
               style={{
                 opacity: matchUsed ? 0.5 : undefined,
+                cursor: matchUsed ? undefined : "pointer",
               }}
-              compact
               onClick={
                 matchUsed
                   ? undefined
@@ -136,7 +161,7 @@ export function MatchPicker(props: { onPickMatch?(match: PickedMatch): void }) {
                       })
               }
             >
-              <Text tagName="p">
+              <Text component="p" my={0}>
                 <strong>{title}</strong> - {p1 || <em>TBD</em>} vs{" "}
                 {p2 || <em>TBD</em>}
               </Text>
@@ -148,19 +173,34 @@ export function MatchPicker(props: { onPickMatch?(match: PickedMatch): void }) {
 }
 
 export function GauntletPicker(props: {
-  onPickMatch?(match: PickedMatch): void;
+  onPickMatch?(this: void, match: PickedMatch): void;
 }) {
   const [resp, refetch] = useStartggPhases();
-  const existingMatches = useAppState(associatedMatchIds);
   const event = resp.data?.event;
   const phases = event?.phases?.filter(
     (p) => p?.bracketType === "CUSTOM_SCHEDULE",
   );
+  const freeForAllIds =
+    event?.phases?.flatMap((p) =>
+      p?.bracketType === "ELIMINATION_ROUNDS" && p.id ? [p.id] : [],
+    ) ?? [];
+  const [page, setPage] = useState(1);
+  const [groupsResp, refetchGroups] = useStartggGroups(freeForAllIds, page);
+  const fetching = resp.fetching || groupsResp.fetching;
   const reloadButton = (
-    <Button
-      icon={resp.fetching ? <Spinner size={20} /> : <Refresh size={20} />}
-      onClick={() => refetch({ requestPolicy: "network-only" })}
-    />
+    <ActionIcon
+      variant="default"
+      size={36}
+      aria-label="Refresh"
+      onClick={() => {
+        refetch({ requestPolicy: "network-only" });
+        if (freeForAllIds.length) {
+          refetchGroups({ requestPolicy: "network-only" });
+        }
+      }}
+    >
+      {fetching ? <Loader size={20} /> : <IconRefresh size={20} />}
+    </ActionIcon>
   );
   if (!event) {
     return (
@@ -174,77 +214,166 @@ export function GauntletPicker(props: {
       return (
         <div>
           {reloadButton}
-          <Card>
-            <p className={Classes.SKELETON}>loading content for a gauntlet</p>
-          </Card>
-          <Card>
-            <p className={Classes.SKELETON}>loading content for a gauntlet</p>
-          </Card>
-          <Card>
-            <p className={Classes.SKELETON}>loading content for a gauntlet</p>
-          </Card>
+          <LoadingCard>loading content for a gauntlet</LoadingCard>
+          <LoadingCard>loading content for a gauntlet</LoadingCard>
+          <LoadingCard>loading content for a gauntlet</LoadingCard>
         </div>
       );
     } else {
       return <div>{reloadButton} startgg didn't respond with phases</div>;
     }
   }
-  if (!phases.length)
-    return <div>{reloadButton} no phases with custom schedule found</div>;
+  if (!phases.length && !freeForAllIds.length)
+    return (
+      <div>{reloadButton} no free-for-all or custom schedule phases found</div>
+    );
 
   return (
     <div>
       {reloadButton}
+      {!!freeForAllIds.length && (
+        <FreeForAllGroups
+          resp={groupsResp}
+          page={page}
+          onPageChange={setPage}
+          onPickMatch={props.onPickMatch}
+        />
+      )}
       {phases
         .filter((p) => !!p)
-        .map((phase) => {
-          const title = phase.name || "???";
-          const entrants =
-            phase.seeds?.nodes?.flatMap((seed) => {
-              if (
-                !seed ||
-                !seed.entrant ||
-                !seed.entrant.name ||
-                !seed.entrant.id
-              ) {
-                return [];
-              }
-              return {
-                name: inferShortname(seed.entrant.name),
-                id: seed.entrant.id,
-                pronouns: inferPronouns(seed.entrant),
-              };
-            }) || [];
-          const matchUsed = existingMatches.includes(`startgg:${phase.id!}`);
-          return (
-            <Card
-              key={phase.id!}
-              interactive={!matchUsed}
-              style={{
-                opacity: matchUsed ? 0.5 : undefined,
-              }}
-              compact
-              onClick={
-                matchUsed
-                  ? undefined
-                  : () =>
-                      props.onPickMatch?.({
-                        provider: "startgg",
-                        title,
-                        players: entrants,
-                        id: phase.id!,
-                        subtype: "gauntlet",
-                        phaseName: phase.name || "",
-                      })
-              }
-            >
-              <Text tagName="p">
-                <strong>{title}</strong> (
-                {entrants.map((e) => e.name).join(", ")})
-              </Text>
-            </Card>
-          );
-        })}
+        .map((phase) => (
+          <GauntletCard
+            key={phase.id!}
+            id={phase.id!}
+            title={phase.name || "???"}
+            phaseName={phase.name || ""}
+            players={
+              phase.seeds?.nodes?.flatMap((seed) =>
+                playersFromEntrant(seed?.entrant),
+              ) || []
+            }
+            onPickMatch={props.onPickMatch}
+          />
+        ))}
     </div>
+  );
+}
+
+function FreeForAllGroups(props: {
+  resp: ReturnType<typeof useStartggGroups>[0];
+  page: number;
+  onPageChange(this: void, page: number): void;
+  onPickMatch?(this: void, match: PickedMatch): void;
+}) {
+  const { data, error, fetching } = props.resp;
+  const sets = data?.event?.sets;
+  if (error) {
+    return <div>couldn't load groups: {error.message}</div>;
+  }
+  if (!sets) {
+    return fetching ? (
+      <LoadingCard>loading content for a gauntlet</LoadingCard>
+    ) : null;
+  }
+  // start.gg's own filter runs up to a minute behind, and still returns a group
+  // that was only just completed (3)
+  const groups =
+    sets.nodes?.filter((s) => !!s).filter((s) => s.state !== 3) ?? [];
+  // never fewer than the page being shown, so that finishing the last heats on
+  // it still leaves a way back
+  const totalPages = Math.max(sets.pageInfo?.totalPages ?? 1, props.page);
+  return (
+    <>
+      {!groups.length && (
+        <div>no unfinished groups found, is the bracket started?</div>
+      )}
+      {groups.map((group) => (
+        <GauntletCard
+          key={group.id!}
+          id={group.id!}
+          title={`${group.fullRoundText || "???"} - Group ${group.identifier}`}
+          phaseName={group.phaseGroup?.phase?.name || ""}
+          players={
+            group.slots?.flatMap((slot) => playersFromEntrant(slot?.entrant)) ||
+            []
+          }
+          // a slot fed by an earlier group stays empty until that one is final
+          waiting={group.slots?.some(
+            (slot) => slot?.prereqType === "set" && !slot.entrant,
+          )}
+          onPickMatch={props.onPickMatch}
+        />
+      ))}
+      {totalPages > 1 && (
+        <Pagination
+          value={props.page}
+          onChange={props.onPageChange}
+          total={totalPages}
+        />
+      )}
+    </>
+  );
+}
+
+/** the player to list for a start.gg entrant, or none for an empty spot */
+function playersFromEntrant(
+  entrant:
+    | ({ id?: string | null; name?: string | null } & Parameters<
+        typeof inferPronouns
+      >[0])
+    | null
+    | undefined,
+): Player[] {
+  if (!entrant?.id || !entrant.name) return [];
+  return [
+    {
+      id: entrant.id,
+      name: inferShortname(entrant.name),
+      pronouns: inferPronouns(entrant),
+    },
+  ];
+}
+
+/** one start.gg heat, which can be drawn for once and only when it's full */
+function GauntletCard(props: {
+  id: string;
+  title: string;
+  phaseName: string;
+  players: Player[];
+  waiting?: boolean;
+  onPickMatch?(this: void, match: PickedMatch): void;
+}) {
+  const { id, title, phaseName, players, waiting } = props;
+  const used = useAppState(associatedMatchIds).includes(`startgg:${id}`);
+  const disabled = used || waiting;
+  const names = players.map((p) => p.name);
+  if (waiting) names.push("waiting on earlier groups");
+  return (
+    <Card
+      withBorder
+      my="xs"
+      padding="sm"
+      style={{
+        opacity: disabled ? 0.5 : undefined,
+        cursor: disabled ? undefined : "pointer",
+      }}
+      onClick={
+        disabled
+          ? undefined
+          : () =>
+              props.onPickMatch?.({
+                provider: "startgg",
+                title,
+                players,
+                id,
+                subtype: "gauntlet",
+                phaseName,
+              })
+      }
+    >
+      <Text component="p" my={0}>
+        <strong>{title}</strong> ({names.join(", ")})
+      </Text>
+    </Card>
   );
 }

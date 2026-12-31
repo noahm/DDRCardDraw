@@ -8,6 +8,7 @@ import {
   type ChartResult,
 } from "../models/gauntlet-standings";
 import { ordinalPlace } from "../models/payout-scheme";
+import { formatScore, scoreTypeOf } from "../models/score-entry";
 import { useEventSettings } from "../state/hooks";
 import { useAppState } from "../state/store";
 import { getJacketUrl } from "../utils/jackets";
@@ -19,8 +20,8 @@ import styles from "./standings.css";
  * Live standings for the gauntlet on a cab: players down the left sorted by
  * points, one column per song that's been played, and running totals on the
  * right. The url can ask for a column for every song drawn instead, and say
- * whether a pocket or free pick names the player who picked it (see
- * `./standings-options`).
+ * whether a pocket or free pick names the player who picked it, and can override
+ * the event's average score column (see `./standings-options`).
  *
  * Renders nothing for a cab with no match, or one holding a head to head draw,
  * which scores by per-chart wins rather than points and so has no standings to
@@ -43,6 +44,10 @@ export function CabStandings() {
   );
 
   const eventScheme = useEventSettings((s) => s.gauntletPayout);
+
+  const averageSetting = useEventSettings((s) => s.showAverageScore);
+  const showAverage =
+    options.average === "event" ? !!averageSetting : options.average === "show";
 
   const standings = useMemo(() => {
     if (!drawing || !isGauntletScored(drawing.meta)) {
@@ -75,6 +80,15 @@ export function CabStandings() {
           {columns.map(({ id, chart }) => (
             <SongHeading key={id} chart={chart} />
           ))}
+          {showAverage && (
+            <th
+              className={styles.averageHeading}
+              data-field="average-heading"
+              rowSpan={headerRows}
+            >
+              Average
+            </th>
+          )}
           <th
             className={styles.totalHeading}
             data-field="total-heading"
@@ -121,9 +135,18 @@ export function CabStandings() {
             <td className={styles.player} data-field="player">
               <span className={styles.playerName}>{row.name}</span>
             </td>
-            {columns.map(({ id }) => (
-              <ResultCell key={id} result={row.results[id]} />
+            {columns.map(({ id, chart }) => (
+              <ResultCell key={id} chart={chart} result={row.results[id]} />
             ))}
+            {showAverage && (
+              <td className={styles.average} data-field="average">
+                {row.average ? (
+                  formatScore(row.average.score, row.average.type)
+                ) : (
+                  <span className={styles.unplayed}>—</span>
+                )}
+              </td>
+            )}
             <td className={styles.total} data-field="total">
               {row.totalPoints}
             </td>
@@ -160,7 +183,13 @@ function SongHeading({ chart }: { chart: EligibleChart }) {
   );
 }
 
-function ResultCell({ result }: { result: ChartResult | undefined }) {
+function ResultCell({
+  chart,
+  result,
+}: {
+  chart: EligibleChart;
+  result: ChartResult | undefined;
+}) {
   if (!result) {
     // this player hasn't been scored on a song others already have
     return (
@@ -172,7 +201,7 @@ function ResultCell({ result }: { result: ChartResult | undefined }) {
   return (
     <td data-field="result">
       <span className={styles.score} data-field="score">
-        {result.score.toLocaleString()}
+        {formatScore(result.score, scoreTypeOf(chart))}
       </span>
       {/* where a player came on this song and what that paid, on one line:
           the pair is what makes a total add up on screen */}

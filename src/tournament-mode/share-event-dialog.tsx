@@ -1,17 +1,15 @@
+import { Alert, Button, Group, Input, Stack, TextInput } from "@mantine/core";
 import {
-  Button,
-  Callout,
-  ControlGroup,
-  Dialog,
-  DialogBody,
-  FormGroup,
-  InputGroup,
-} from "@blueprintjs/core";
-import { Duplicate, Share } from "@blueprintjs/icons";
+  IconAlertTriangle,
+  IconCopy,
+  IconUserShare,
+} from "@tabler/icons-react";
 import { useAtomValue } from "jotai";
 import { useEffect, useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { FormModal } from "../common-components/form-modal";
 import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useRoomName } from "../hooks/useRoomName";
 import { roomAccessAtom } from "../party/access";
 import { adminLink, observerLink } from "../party/links";
@@ -23,6 +21,7 @@ export const JUST_CREATED_STATE = { justCreated: true };
 
 export function ShareEventButton() {
   const { t } = useIntl();
+  const isNarrow = useIsNarrow();
   const location = useLocation();
   const navigate = useNavigate();
   const justCreated = !!(location.state as { justCreated?: boolean } | null)
@@ -37,21 +36,29 @@ export function ShareEventButton() {
   return (
     <>
       <Button
-        icon={<Share />}
-        text={t("shareEvent.button")}
-        style={{ marginLeft: 10 }}
+        variant="default"
         onClick={() => setIsOpen(true)}
         data-umami-event="share-event-open"
+        {...(isNarrow
+          ? {
+              "aria-label": t("shareEvent.button"),
+              // square, like the settings button beside it
+              w: "var(--button-height)",
+              px: 0,
+              children: <IconUserShare size={18} />,
+            }
+          : {
+              leftSection: <IconUserShare size={18} />,
+              children: t("shareEvent.button"),
+            })}
       />
-      <Dialog
-        isOpen={isOpen}
+      <FormModal
+        opened={isOpen}
         onClose={() => setIsOpen(false)}
         title={t("shareEvent.title")}
       >
-        <DialogBody>
-          <EventLinks />
-        </DialogBody>
-      </Dialog>
+        <EventLinks />
+      </FormModal>
     </>
   );
 }
@@ -72,7 +79,7 @@ function EventLinks() {
     );
   }
   return (
-    <>
+    <Stack gap="md">
       <LinkRow
         label={t("shareEvent.observerLink")}
         hint={t("shareEvent.observerHint")}
@@ -85,12 +92,12 @@ function EventLinks() {
             hint={t("shareEvent.adminHint")}
             href={adminLink(roomName, adminKey)}
           />
-          <Callout compact intent="warning">
+          <Alert color="orange" icon={<IconAlertTriangle />}>
             {t("shareEvent.keepAdminLink")}
-          </Callout>
+          </Alert>
         </>
       )}
-    </>
+    </Stack>
   );
 }
 
@@ -98,24 +105,27 @@ function LinkRow(props: { label: string; hint: string; href: string }) {
   const { t } = useIntl();
   const id = useId();
   return (
-    <FormGroup label={props.label} helperText={props.hint} labelFor={id}>
-      <ControlGroup fill>
-        <InputGroup
+    <Input.Wrapper id={id} label={props.label} description={props.hint}>
+      <Group gap="xs" wrap="nowrap">
+        <TextInput
           id={id}
+          style={{ flex: 1, minWidth: 0 }}
           readOnly
           value={props.href}
           onFocus={(e) => e.currentTarget.select()}
         />
         <Button
-          style={{ flex: "0 0 auto" }}
-          icon={<Duplicate />}
-          text={t("shareEvent.copy")}
+          variant="default"
+          style={{ flex: "none" }}
+          leftSection={<IconCopy size={16} />}
           aria-label={`${t("shareEvent.copy")}: ${props.label}`}
           onClick={() =>
             void copyPlainTextToClipboard(props.href, t("shareEvent.copied"))
           }
-        />
-      </ControlGroup>
-    </FormGroup>
+        >
+          {t("shareEvent.copy")}
+        </Button>
+      </Group>
+    </Input.Wrapper>
   );
 }

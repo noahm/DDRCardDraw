@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useIntl } from "../hooks/useIntl";
 import { saveEvent, useSavedEvent } from "../state/saved-events.atoms";
-import { toaster } from "../toaster";
+import { notify } from "../notify";
 import { adminKeyFromHash } from "./links";
 import type { RoomAccess } from "./types";
 
@@ -30,10 +30,11 @@ export function useRoomAdminKey(roomName: string) {
       }
       if (!linkKey) return;
       if (access === "observer") {
-        toaster.show(
-          { message: t("access.badAdminLink"), intent: "warning" },
-          "bad-admin-link",
-        );
+        notify.show({
+          id: "bad-admin-link",
+          message: t("access.badAdminLink"),
+          intent: "warning",
+        });
       }
       navigate(
         { pathname: location.pathname, search: location.search, hash: "" },

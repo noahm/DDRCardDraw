@@ -134,8 +134,25 @@ export interface AuthRequest {
   key: string;
 }
 
+/**
+ * client → server → everyone: stream sources should reload to pick up a new
+ * version of the app, which they never do by themselves. The server passes it
+ * along as is, back to the sender too, which is how it knows this went out.
+ *
+ * Not an action, because it's about the pages open right now. Replaying it to
+ * a source that connects later would have that reload as well.
+ */
+export interface ReloadSourcesMessage {
+  type: "reload-sources";
+}
+
 /** All messages a client may send to the server */
-export type ClientMessage = AuthRequest | ReduxAction | CatchupRequest | Ping;
+export type ClientMessage =
+  | AuthRequest
+  | ReduxAction
+  | CatchupRequest
+  | Ping
+  | ReloadSourcesMessage;
 
 /** All messages possibly sent by the server to clients */
 export type Broadcast =
@@ -145,7 +162,8 @@ export type Broadcast =
   | ActionReject
   | CatchupResponse
   | Pong
-  | Persisted;
+  | Persisted
+  | ReloadSourcesMessage;
 
 /**
  * Body of `POST /parties/main/<room>`, which creates a room with contents.

@@ -21,11 +21,13 @@ export async function getPartyState(roomName: string): Promise<AppState> {
 export async function createRoom(
   roomName: string,
   contents: CreateRoomRequest,
+  signal?: AbortSignal,
 ) {
   const res = await fetch(partyEndpoint(roomName), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(contents),
+    signal,
   });
   if (!res.ok) {
     throw new Error(`couldn't create event room (HTTP ${res.status})`);

@@ -3,6 +3,7 @@ import {
   VIEW_ONLY_REJECTION,
   type AuthRequest,
   type Broadcast,
+  type ReloadSourcesMessage,
   type RoomAccess,
 } from "./types";
 import { AUTH_FLAG_PARAM } from "./admin-key";
@@ -12,14 +13,17 @@ import { receivePartyState } from "../state/central";
 import { startAppListening } from "../state/listener-middleware";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
-import { Card, Intent, NonIdealState, Spinner } from "@blueprintjs/core";
-import { Offline, Pulse } from "@blueprintjs/icons";
+import { Button, Card, Loader, Stack } from "@mantine/core";
+import { IconActivityHeartbeat, IconWifiOff } from "@tabler/icons-react";
+import { EmptyState } from "../common-components/empty-state";
 import { DelayRender } from "../utils/delay-render";
 import { applyMigrations } from "../state/migrations";
 import { PARTY_HOST } from "./host";
-import { toaster } from "../toaster";
+import { notify, type Intent } from "../notify";
 import { useIntl } from "../hooks/useIntl";
 import { useInObs } from "../theme-toggle";
+import { isSourcePage } from "../obs-sources/is-source-page";
+import { ReloadSourcesProvider } from "./reload-sources";
 import {
   setBlockedActionHandler,
   setPartyConnectionHealthy,
@@ -52,6 +56,8 @@ const DURABILITY_POLL_MS = 5000;
  * be there a poll later keeps that from raising a scary toast for two seconds.
  */
 const DURABILITY_STALL_POLLS = 2;
+/** how long the server has to pass on a request for sources to reload */
+const RELOAD_SOURCES_TIMEOUT_MS = 5000;
 
 export function PartySocketManager(props: {
   roomName?: string;
@@ -85,10 +91,13 @@ export function PartySocketManager(props: {
   // diagnostics dialog but describe a problem that is still happening
   const restoreOnClose = useRef(new Map<string, () => void>());
 
+  // settles a request made from here for sources to reload
+  const onSourcesReloading = useRef<() => void>(undefined);
+
   /** dismiss a toast for good, cancelling any pending re-show */
   const clearToast = useCallback((key: string) => {
     restoreOnClose.current.delete(key);
-    toaster.dismiss(key);
+    notify.hide(key);
   }, []);
 
   /**
@@ -96,9 +105,9 @@ export function PartySocketManager(props: {
    * diagnostics dialog, since "something is wrong with the connection" is only
    * actionable once you can see what the connection has been doing.
    *
-   * Blueprint dismisses a toast whenever its action is clicked, which is right
-   * for a one-off notice but wrong for an `ongoing` problem — those toasts are
-   * put back once the dialog is closed.
+   * Following the action dismisses the toast, which is right for a one-off
+   * notice but wrong for an `ongoing` problem — those toasts are put back once
+   * the dialog is closed.
    */
   const showProblemToast = useCallback(
     (
@@ -111,27 +120,35 @@ export function PartySocketManager(props: {
       } = {},
     ) => {
       if (inObs) return;
+      const intent = opts.intent ?? "danger";
       function show() {
-        toaster.show(
-          {
-            message,
-            icon: opts.icon,
-            intent: opts.intent ?? Intent.DANGER,
-            // an unresolved problem shouldn't time out from under the organizer
-            timeout: opts.ongoing ? 0 : undefined,
-            action: {
-              text: t("party.diagnostics.toastAction"),
-              icon: <Pulse />,
-              onClick: () => {
-                if (opts.ongoing) {
-                  restoreOnClose.current.set(key, show);
-                }
-                openDiagnosticsDialog();
-              },
-            },
-          },
-          key,
-        );
+        notify.show({
+          id: key,
+          icon: opts.icon,
+          intent,
+          // an unresolved problem shouldn't time out from under the organizer
+          autoClose: opts.ongoing ? false : undefined,
+          message: (
+            <Stack gap="xs" align="flex-start">
+              <span>{message}</span>
+              <Button
+                size="compact-sm"
+                variant="white"
+                color={intent === "warning" ? "orange" : "red"}
+                leftSection={<IconActivityHeartbeat size={14} />}
+                onClick={() => {
+                  if (opts.ongoing) {
+                    restoreOnClose.current.set(key, show);
+                  }
+                  notify.hide(key);
+                  openDiagnosticsDialog();
+                }}
+              >
+                {t("party.diagnostics.toastAction")}
+              </Button>
+            </Stack>
+          ),
+        });
       }
       show();
     },
@@ -140,10 +157,11 @@ export function PartySocketManager(props: {
 
   const showViewOnlyToast = useCallback(() => {
     if (inObs) return;
-    toaster.show(
-      { message: t("access.viewOnlyBlocked"), intent: Intent.WARNING },
-      VIEW_ONLY_TOAST_KEY,
-    );
+    notify.show({
+      id: VIEW_ONLY_TOAST_KEY,
+      message: t("access.viewOnlyBlocked"),
+      intent: "warning",
+    });
   }, [t, inObs]);
 
   const socket = usePartySocket({
@@ -184,13 +202,11 @@ export function PartySocketManager(props: {
               clearToast(BLOCKED_TOAST_KEY);
               clearToast(HEALTH_TOAST_KEY);
               if (!inObs) {
-                toaster.show(
-                  {
-                    message: t("party.reconnected"),
-                    intent: Intent.SUCCESS,
-                  },
-                  HEALTH_TOAST_KEY,
-                );
+                notify.show({
+                  id: HEALTH_TOAST_KEY,
+                  message: t("party.reconnected"),
+                  intent: "success",
+                });
               }
             }
             // a server that doesn't say predates protected rooms
@@ -223,6 +239,10 @@ export function PartySocketManager(props: {
           case "persisted":
             syncRef.current?.handlePersisted(data.seq);
             break;
+          case "reload-sources":
+            onSourcesReloading.current?.();
+            if (isSourcePage()) window.location.reload();
+            break;
         }
       } catch (e) {
         console.warn("failed to handle party socket message", e);
@@ -243,11 +263,34 @@ export function PartySocketManager(props: {
       }
       disconnectedRef.current = true;
       showProblemToast(HEALTH_TOAST_KEY, t("party.disconnected"), {
-        icon: <Offline />,
+        icon: <IconWifiOff />,
         ongoing: true,
       });
     },
   });
+
+  const reloadSources = useCallback(
+    () =>
+      new Promise<boolean>((resolve) => {
+        // sent now or not at all: the socket would hold it until it reconnects,
+        // which could be any time later
+        if (socket.readyState !== WebSocket.OPEN) {
+          resolve(false);
+          return;
+        }
+        const timeout = setTimeout(
+          () => resolve(false),
+          RELOAD_SOURCES_TIMEOUT_MS,
+        );
+        onSourcesReloading.current = () => {
+          clearTimeout(timeout);
+          resolve(true);
+        };
+        const message: ReloadSourcesMessage = { type: "reload-sources" };
+        socket.send(JSON.stringify(message));
+      }),
+    [socket],
+  );
 
   useEffect(() => {
     setBlockedActionHandler((blockedBecause) => {
@@ -257,7 +300,7 @@ export function PartySocketManager(props: {
       }
       logDiagnostic("action-blocked", "change discarded while disconnected");
       showProblemToast(BLOCKED_TOAST_KEY, t("party.actionBlocked"), {
-        intent: Intent.WARNING,
+        intent: "warning",
       });
     });
     sendFailedToast.current = () => {
@@ -277,13 +320,11 @@ export function PartySocketManager(props: {
         // would only send an organizer looking for a connection problem that
         // isn't there
         if (inObs) return;
-        toaster.show(
-          {
-            message: t("party.chartAlreadyDrawn"),
-            intent: Intent.DANGER,
-          },
-          REJECTED_TOAST_KEY,
-        );
+        notify.show({
+          id: REJECTED_TOAST_KEY,
+          message: t("party.chartAlreadyDrawn"),
+          intent: "danger",
+        });
         return;
       }
       showProblemToast(REJECTED_TOAST_KEY, t("party.actionRejected"));
@@ -310,12 +351,12 @@ export function PartySocketManager(props: {
     return () => {
       setPartyConnectionHealthy(true);
       setRoomAccess("open");
-      toaster.dismiss(VIEW_ONLY_TOAST_KEY);
-      toaster.dismiss(HEALTH_TOAST_KEY);
-      toaster.dismiss(BLOCKED_TOAST_KEY);
-      toaster.dismiss(SEND_FAILED_TOAST_KEY);
-      toaster.dismiss(REJECTED_TOAST_KEY);
-      toaster.dismiss(NOT_SAVING_TOAST_KEY);
+      notify.hide(VIEW_ONLY_TOAST_KEY);
+      notify.hide(HEALTH_TOAST_KEY);
+      notify.hide(BLOCKED_TOAST_KEY);
+      notify.hide(SEND_FAILED_TOAST_KEY);
+      notify.hide(REJECTED_TOAST_KEY);
+      notify.hide(NOT_SAVING_TOAST_KEY);
     };
   }, []);
 
@@ -451,12 +492,16 @@ export function PartySocketManager(props: {
         style={{ display: "flex", justifyContent: "center", marginTop: "15vh" }}
       >
         <DelayRender>
-          <Card elevation={2} style={{ maxWidth: "30rem" }}>
-            <NonIdealState icon={<Spinner />} title="Connecting..." />
+          <Card withBorder shadow="md" style={{ maxWidth: "30rem" }}>
+            <EmptyState icon={<Loader />} title="Connecting..." />
           </Card>
         </DelayRender>
       </section>
     );
   }
-  return props.children;
+  return (
+    <ReloadSourcesProvider value={reloadSources}>
+      {props.children}
+    </ReloadSourcesProvider>
+  );
 }

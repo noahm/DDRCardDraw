@@ -5,8 +5,9 @@ import { useCallback, useMemo } from "react";
 import type { ConfigState } from "../state/config.slice";
 import { useConfigState, useGameData, useUpdateConfig } from "../state/hooks";
 import { useBufferedEdit } from "../hooks/useBufferedEdit";
+import { NumberField } from "../common-components/number-field";
 import { useIntl } from "../hooks/useIntl";
-import { NumericInput, Checkbox, Classes } from "@blueprintjs/core";
+import { Checkbox, Text } from "@mantine/core";
 import { getAvailableLevels } from "../game-data-utils";
 import { LevelRangeBucket, getBuckets } from "../card-draw";
 
@@ -130,9 +131,6 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
   }
 
   function handleBucketCountChange(next: number) {
-    if (isNaN(next)) {
-      return;
-    }
     if (!bucketCount) {
       return;
     }
@@ -140,10 +138,7 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
   }
 
   function setWeight(groupIndex: number, value: number) {
-    setEdit((prev) => ({
-      ...prev,
-      [groupIndex]: Number.isInteger(value) ? value : undefined,
-    }));
+    setEdit((prev) => ({ ...prev, [groupIndex]: value }));
   }
 
   const totalWeight = groups.reduce<number>(
@@ -169,32 +164,31 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
 
   return (
     <section className={styles.weights}>
-      <p className={Classes.TEXT_MUTED}>
+      <Text c="dimmed" component="p">
         {forceDistribution
           ? t("weights.forcedExplanation")
           : t("weights.explanation")}
-      </p>
+      </Text>
       <Checkbox
         label={t("weights.check.label")}
         title={t("weights.check.title")}
+        my={4}
         checked={forceDistribution}
         onChange={toggleForceDistribution}
       />
       <Checkbox
         label={t("weights.group.label")}
         title={t("weights.group.title")}
+        my={4}
         checked={!!bucketCount}
         onChange={toggleBucketCount}
       />
-      <NumericInput
+      <NumberField
         className={styles.narrow}
-        type="number"
-        inputMode="numeric"
-        width={2}
         disabled={!bucketCount}
         value={bucketCount || Math.floor(high - low + 1)}
         min={2}
-        onValueChange={handleBucketCountChange}
+        onChange={handleBucketCountChange}
       />
       {groups.map((group, idx) => (
         <div
@@ -206,19 +200,14 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
               : undefined,
           )}
         >
-          <NumericInput
-            type="number"
-            inputMode="numeric"
-            width={2}
+          <NumberField
             name={`weight-${printGroup(group, useGranularLevels ? gameData?.meta.granularTierResolution : undefined)}`}
-            value={weights[idx] || ""}
+            value={weights[idx] ?? 0}
             min={0}
-            onValueChange={(v) => setWeight(idx, v)}
+            emptyValue={0}
+            onChange={(v) => setWeight(idx, v)}
             onBlur={flush}
-            placeholder="0"
-            fill
           />
-          {/* {groupSongsAt === group && ">="} */}
           {usesTiers && typeof group === "number"
             ? `T${zeroPad(group, 2)}`
             : printGroup(

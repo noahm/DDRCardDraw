@@ -61,7 +61,7 @@
       "copyStrikes"
     ],
     "granularTierResolution": 20,
-    "lastUpdated": 1796877720732
+    "lastUpdated": 1798169837719
   },
   "defaults": {
     "style": "single",
@@ -2156,6 +2156,13 @@
           "maxScore": 1323
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"],
+          "maxScore": 2058
+        },
+        {
           "lvl": 9,
           "style": "double",
           "diffClass": "basic",
@@ -2175,6 +2182,13 @@
           "diffClass": "expert",
           "sanbaiTier": 15.8,
           "maxScore": 1257
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"],
+          "maxScore": 1998
         }
       ],
       "remyLink": "https://remywiki.com/Access_super_(hyper)_focus",
@@ -3532,7 +3546,7 @@
       ],
       "remyLink": "https://remywiki.com/ALBIDA",
       "jacket": "ddr_a3/ALBIDA.jpg",
-      "genre": "HARD RENAISSANCE"
+      "genre": "HARD RENAISSANCE/ハードルネッサンス4"
     },
     {
       "id": "ddq1DldlQ990iidO6O99q61bI1966Q0I",
@@ -6723,7 +6737,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 15.65,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1269
         },
         {
@@ -6752,7 +6766,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 15.55,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1329
         }
       ],
@@ -13053,7 +13067,7 @@
       ],
       "remyLink": "https://remywiki.com/Concon",
       "jacket": "ddr_a3/Concon.jpg",
-      "genre": "HARD ELECTRIC POP"
+      "genre": "HARD ELECTRIC POP/ハードエレクトリックポップ"
     },
     {
       "id": "1Ol1i86OQd61IlqPb9O1060l0OQDoDQI",
@@ -16418,18 +16432,20 @@
       "id": "lO1IdOi66o6Q988d8PI1I9lP06dob68q",
       "name": "Dear Deer",
       "artist": "Hylen",
-      "bpm": "185",
+      "bpm": "93-185",
       "folder": "DanceDanceRevolution World",
       "charts": [
         {
           "style": "single",
           "diffClass": "beginner",
+          "bpm": "185",
           "lvl": 3,
           "maxScore": 288
         },
         {
           "style": "single",
           "diffClass": "basic",
+          "bpm": "185",
           "lvl": 7,
           "maxScore": 774
         },
@@ -16455,6 +16471,7 @@
         {
           "style": "double",
           "diffClass": "basic",
+          "bpm": "185",
           "lvl": 7,
           "maxScore": 771
         },
@@ -18585,6 +18602,13 @@
           "maxScore": 1494
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"],
+          "maxScore": 1902
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -18604,6 +18628,13 @@
           "diffClass": "expert",
           "sanbaiTier": 12.35,
           "maxScore": 1392
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"],
+          "maxScore": 1746
         }
       ],
       "jacket": "ddr_world/Dozen Flower.jpg",
@@ -23287,6 +23318,63 @@
       "remyLink": "https://remywiki.com/FIRE_FIRE",
       "jacket": "ddr_x2/FIRE FIRE.png",
       "genre": "BUCHIAGE TRANCE"
+    },
+    {
+      "id": "6I1i8b0qi6Oql8Qbb11OO819POQd6PoI",
+      "name": "FIRE IN MY HEART",
+      "artist": "Spacelectro",
+      "bpm": "65-131",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "bpm": "131",
+          "lvl": 2,
+          "maxScore": 174
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "bpm": "131",
+          "lvl": 4,
+          "maxScore": 441
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 822
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1374
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "bpm": "131",
+          "lvl": 4,
+          "maxScore": 438
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 783
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13,
+          "maxScore": 1368
+        }
+      ],
+      "flags": ["euLocked"],
+      "jacket": "ddr_world/FIRE IN MY HEART.jpg",
+      "remyLink": "https://remywiki.com/FIRE_IN_MY_HEART"
     },
     {
       "id": "qqDOddP66Ol1q1IIOb1OPO68DP1ood1i",
@@ -29775,6 +29863,13 @@
           "maxScore": 1380
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["unlock"],
+          "maxScore": 1773
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -29793,6 +29888,13 @@
           "diffClass": "expert",
           "sanbaiTier": 13.1,
           "maxScore": 1395
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["unlock"],
+          "maxScore": 1743
         }
       ],
       "jacket": "ddr_world/Heavy Rain.jpg",
@@ -30456,7 +30558,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 15.35,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1338
         },
         {
@@ -30485,7 +30587,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 15.05,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1332
         }
       ],
@@ -33954,6 +34056,13 @@
           "maxScore": 1740
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "flags": ["grandPrixPack"],
+          "maxScore": 2397
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -33973,6 +34082,13 @@
           "diffClass": "expert",
           "sanbaiTier": 16.45,
           "maxScore": 1752
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 18,
+          "flags": ["grandPrixPack"],
+          "maxScore": 2316
         }
       ],
       "flags": ["euLocked"],
@@ -46333,6 +46449,13 @@
           "maxScore": 1641
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["unlock"],
+          "maxScore": 2433
+        },
+        {
           "lvl": 6,
           "style": "double",
           "diffClass": "basic",
@@ -46352,6 +46475,13 @@
           "diffClass": "expert",
           "sanbaiTier": 14.1,
           "maxScore": 1677
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["unlock"],
+          "maxScore": 2385
         }
       ],
       "jacket": "ddr_world/Origin Pulsation.jpg",
@@ -47316,6 +47446,60 @@
       "jacket": "ddr_1st-5th/PARANOiA.png"
     },
     {
+      "id": "Q01DlibO1iQqIPOllQlq1ODI6dobDDPb",
+      "name": "Paranoia",
+      "artist": "DiGiTAL WiNG feat. 花たん",
+      "bpm": "150",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 2,
+          "maxScore": 210
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 810
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 1503
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 14,
+          "maxScore": 1965
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 6,
+          "maxScore": 795
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 11,
+          "maxScore": 1425
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 1917
+        }
+      ],
+      "flags": ["euLocked"],
+      "jacket": "ddr_world/Paranoia.jpg",
+      "remyLink": "https://remywiki.com/Paranoia_(DiGiTAL_WiNG_feat._HaNaTan)"
+    },
+    {
       "id": "dQPPd10QO9d8IiOiIi8iDD1Qdq8lQli0",
       "name": "PARANOiA (kskst mix)",
       "artist": "180",
@@ -47501,7 +47685,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 18.95,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1863
         },
         {
@@ -47530,7 +47714,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 18.95,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1842
         }
       ],
@@ -59995,7 +60179,7 @@
       ],
       "remyLink": "https://remywiki.com/Special_One",
       "jacket": "ddr_a/Special One.png",
-      "genre": "J-HOUSE"
+      "genre": "J-HOUSE/J-ハウス"
     },
     {
       "id": "9DI8iOP0660lb968I6Oiiid6DQ68IbOO",
@@ -60498,6 +60682,72 @@
       "remyLink": "https://remywiki.com/Star_Trail",
       "jacket": "ddr_a/Star Trail.png",
       "genre": "TRANCE"
+    },
+    {
+      "id": "8Pi16q88DoQQ6dl9qoDd0qIIqoIIb0QI",
+      "name": "Starlight Dance Floor",
+      "artist": "発熱巫女～ず",
+      "bpm": "128",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 1,
+          "maxScore": 123
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 5,
+          "maxScore": 519
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 960
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 13,
+          "maxScore": 1356
+        },
+        {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "maxScore": 1779
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 5,
+          "maxScore": 513
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 10,
+          "maxScore": 957
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 13,
+          "maxScore": 1335
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "maxScore": 1767
+        }
+      ],
+      "flags": ["euLocked"],
+      "jacket": "ddr_world/Starlight Dance Floor.jpg",
+      "remyLink": "https://remywiki.com/Starlight_Dance_Floor"
     },
     {
       "id": "bb9lOdO0Pbb1qOIb1oQq8lPlI9i6IP8q",
@@ -62247,6 +62497,13 @@
           "maxScore": 1680
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"],
+          "maxScore": 2100
+        },
+        {
           "lvl": 6,
           "style": "double",
           "diffClass": "basic",
@@ -62266,6 +62523,13 @@
           "diffClass": "expert",
           "sanbaiTier": 15.45,
           "maxScore": 1680
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"],
+          "maxScore": 2055
         }
       ],
       "flags": ["euLocked"],
@@ -63998,6 +64262,13 @@
           "maxScore": 1608
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"],
+          "maxScore": 2052
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -64017,6 +64288,13 @@
           "diffClass": "expert",
           "sanbaiTier": 14.45,
           "maxScore": 1506
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 16,
+          "flags": ["unlock"],
+          "maxScore": 2055
         }
       ],
       "jacket": "ddr_world/Sweetin' Fruity.jpg",
@@ -65260,6 +65538,13 @@
           "maxScore": 1389
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock", "unlock"],
+          "maxScore": 1812
+        },
+        {
           "lvl": 4,
           "style": "double",
           "diffClass": "basic",
@@ -65279,6 +65564,13 @@
           "diffClass": "expert",
           "sanbaiTier": 13.2,
           "maxScore": 1353
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 15,
+          "flags": ["shock", "unlock"],
+          "maxScore": 1800
         }
       ],
       "jacket": "ddr_world/The 88's Instigation.jpg",
@@ -67230,6 +67522,13 @@
           "maxScore": 1875
         },
         {
+          "style": "single",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"],
+          "maxScore": 2076
+        },
+        {
           "lvl": 7,
           "style": "double",
           "diffClass": "basic",
@@ -67249,6 +67548,13 @@
           "diffClass": "expert",
           "sanbaiTier": 15.5,
           "maxScore": 1860
+        },
+        {
+          "style": "double",
+          "diffClass": "challenge",
+          "lvl": 17,
+          "flags": ["grandPrixPack"],
+          "maxScore": 2145
         }
       ],
       "flags": ["euLocked"],
@@ -75002,7 +75308,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 18.45,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1905
         },
         {
@@ -75031,7 +75337,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 18.4,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1818
         }
       ],
@@ -79461,39 +79767,47 @@
         {
           "style": "single",
           "diffClass": "beginner",
-          "lvl": 2
+          "lvl": 2,
+          "maxScore": 213
         },
         {
           "style": "single",
           "diffClass": "basic",
-          "lvl": 4
+          "lvl": 4,
+          "maxScore": 495
         },
         {
           "style": "single",
           "diffClass": "difficult",
-          "lvl": 9
+          "lvl": 9,
+          "maxScore": 912
         },
         {
           "style": "single",
           "diffClass": "expert",
-          "lvl": 13
+          "lvl": 13,
+          "maxScore": 1404
         },
         {
           "style": "double",
           "diffClass": "basic",
-          "lvl": 4
+          "lvl": 4,
+          "maxScore": 489
         },
         {
           "style": "double",
           "diffClass": "difficult",
-          "lvl": 9
+          "lvl": 9,
+          "maxScore": 882
         },
         {
           "style": "double",
           "diffClass": "expert",
-          "lvl": 13
+          "lvl": 13,
+          "maxScore": 1401
         }
       ],
+      "flags": ["worldLeague"],
       "jacket": "ddr_world/クラクる.jpg"
     },
     {
@@ -85376,6 +85690,59 @@
       "jacket": "ddr_world/レシピのリドル.jpg",
       "remyLink": "https://remywiki.com/Recipe_no_riddle",
       "genre": "ガールズティーパーティー/GIRLS TEA PARTY"
+    },
+    {
+      "id": "9D9O9dOI180Qd0q6qbIlIO1O8io9Oi1I",
+      "name": "レータイスパークEx",
+      "artist": "ビートまりお（COOL&CREATE）",
+      "bpm": "210",
+      "folder": "DanceDanceRevolution World",
+      "charts": [
+        {
+          "style": "single",
+          "diffClass": "beginner",
+          "lvl": 4,
+          "maxScore": 372
+        },
+        {
+          "style": "single",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 831
+        },
+        {
+          "style": "single",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1491
+        },
+        {
+          "style": "single",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 2223
+        },
+        {
+          "style": "double",
+          "diffClass": "basic",
+          "lvl": 7,
+          "maxScore": 831
+        },
+        {
+          "style": "double",
+          "diffClass": "difficult",
+          "lvl": 12,
+          "maxScore": 1467
+        },
+        {
+          "style": "double",
+          "diffClass": "expert",
+          "lvl": 15,
+          "maxScore": 2181
+        }
+      ],
+      "flags": ["euLocked"],
+      "jacket": "ddr_world/レータイスパークEx.jpg"
     },
     {
       "id": "1qPbqd11l6b8ibq1ODQ6di90PIo0D618",
@@ -94525,7 +94892,7 @@
           "style": "single",
           "diffClass": "challenge",
           "sanbaiTier": 14.2,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1467
         },
         {
@@ -94554,7 +94921,7 @@
           "style": "double",
           "diffClass": "challenge",
           "sanbaiTier": 14.25,
-          "flags": ["unlock"],
+          "flags": ["euLocked"],
           "maxScore": 1422
         }
       ],

@@ -16,6 +16,7 @@ import type {
   Ping,
   Pong,
   ReduxAction,
+  ReloadSourcesMessage,
   RoomAccess,
   Roomstate,
   StampedAction,
@@ -744,6 +745,15 @@ export class Main extends Server<Env> {
         return;
       case "action":
         await this.handleAction(parsed, sender, message);
+        return;
+      case "reload-sources":
+        // the observer link is safe to post publicly, so it can't be a way to
+        // keep a stream's overlays from ever finishing loading
+        if (this.accessFor(sender) === "observer") return;
+        this.log("reload-sources", `connections=${this.connectionCount()}`);
+        this.broadcastToReady(
+          JSON.stringify(<ReloadSourcesMessage>{ type: "reload-sources" }),
+        );
         return;
     }
   }

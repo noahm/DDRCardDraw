@@ -89,7 +89,7 @@ before keys existed, and any made by just visiting an unused `/e/<id>`.
 - **On the server**, only the hash is kept, as `adminKeyHash` in the
   `RoomSnapshot` and never in `AppState`, which is public. A lost key can't be
   recovered.
-- **Enforcement** is `handleAction` in the server. Hidden controls
+- **Enforcement** is in the server, in `handleAction` and for `reload-sources`. Hidden controls
   (`src/party/access.tsx`) and `partyGateMiddleware` are there for clarity.
 - **If storage can't be read** and the room comes up blank, everyone is an
   observer, since a protected room would look the same as a new one.
@@ -101,17 +101,18 @@ need only the room id.
 
 All messages are JSON. The types live in `src/party/types.ts`.
 
-| Message                                           | Direction                | Meaning                                                                                                                                                                                                                                                     |
-| ------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{type:"auth", key}`                              | client → server          | First message on a socket opened with `?auth=1`. Answered with a `roomstate`.                                                                                                                                                                               |
-| `{type:"action", action, id}`                     | client → server          | "Please apply this redux action." `id` is a unique message id (nanoid) used for receipt confirmation and dedupe.                                                                                                                                            |
-| `{type:"action", action, id, seq}`                | server → **all** clients | The same action, stamped with its canonical position. The copy sent back to the sender doubles as the receipt confirmation. Only ever sent for an action the server **already applied** — see "apply before ordering" below.                                |
-| `{type:"roomstate", state, seq, recentActionIds}` | server → one client      | Full state snapshot, sent on every (re)connect. `seq` is the last action baked into `state`; `recentActionIds` lets a reconnecting client drop pending re-sends that already landed. `access` says what this client may do: `open`, `admin` or `observer`.  |
-| `{type:"ack", id}`                                | server → sender          | Sent instead of a re-apply when a duplicate re-send arrives for an already-applied `id`.                                                                                                                                                                    |
-| `{type:"reject", id, reason}`                     | server → sender          | The reducer threw on this action, so it was never ordered, broadcast, or applied. The sender rolls it back out of its display state immediately instead of waiting out the ack timeout. An observer gets one for every action, with the reason `view-only`. |
-| `{type:"catchup", since}`                         | client → server          | "I saw a gap on a live socket; replay every stamped action after `since`." Sent instead of tearing down the socket for a fresh snapshot.                                                                                                                    |
-| `{type:"catchup", actions}`                       | server → sender          | The stamped actions with `seq > since`, ascending. If the gap reaches back further than the server's retained tail, the server sends a `roomstate` instead and the client resyncs.                                                                          |
-| `{type:"ping"}` / `{type:"pong"}`                 | client ⇄ server          | Application-level heartbeat. The client pings every ~10s; two unanswered pings mean a stalled (half-open) socket and force a reconnect.                                                                                                                     |
+| Message                                           | Direction                         | Meaning                                                                                                                                                                                                                                                     |
+| ------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{type:"auth", key}`                              | client → server                   | First message on a socket opened with `?auth=1`. Answered with a `roomstate`.                                                                                                                                                                               |
+| `{type:"action", action, id}`                     | client → server                   | "Please apply this redux action." `id` is a unique message id (nanoid) used for receipt confirmation and dedupe.                                                                                                                                            |
+| `{type:"action", action, id, seq}`                | server → **all** clients          | The same action, stamped with its canonical position. The copy sent back to the sender doubles as the receipt confirmation. Only ever sent for an action the server **already applied** — see "apply before ordering" below.                                |
+| `{type:"roomstate", state, seq, recentActionIds}` | server → one client               | Full state snapshot, sent on every (re)connect. `seq` is the last action baked into `state`; `recentActionIds` lets a reconnecting client drop pending re-sends that already landed. `access` says what this client may do: `open`, `admin` or `observer`.  |
+| `{type:"ack", id}`                                | server → sender                   | Sent instead of a re-apply when a duplicate re-send arrives for an already-applied `id`.                                                                                                                                                                    |
+| `{type:"reject", id, reason}`                     | server → sender                   | The reducer threw on this action, so it was never ordered, broadcast, or applied. The sender rolls it back out of its display state immediately instead of waiting out the ack timeout. An observer gets one for every action, with the reason `view-only`. |
+| `{type:"catchup", since}`                         | client → server                   | "I saw a gap on a live socket; replay every stamped action after `since`." Sent instead of tearing down the socket for a fresh snapshot.                                                                                                                    |
+| `{type:"catchup", actions}`                       | server → sender                   | The stamped actions with `seq > since`, ascending. If the gap reaches back further than the server's retained tail, the server sends a `roomstate` instead and the client resyncs.                                                                          |
+| `{type:"ping"}` / `{type:"pong"}`                 | client ⇄ server                   | Application-level heartbeat. The client pings every ~10s; two unanswered pings mean a stalled (half-open) socket and force a reconnect.                                                                                                                     |
+| `{type:"reload-sources"}`                         | client → server → **all** clients | Stream sources should reload to pick up a new version of the app. Not an action: it has no `seq` and is never stored or replayed, so it only reaches clients connected at the time. Ignored from an observer.                                               |
 
 `id` and `seq` are optional on the wire for compatibility with older
 deployments; see "Version interop" at the end. The `catchup`, `ping`, and
@@ -463,6 +464,8 @@ corrupting state:
   catch-up timeout falls back to `socket.reconnect()`) and never gets a `pong`
   (the missed-pong counter forces a reconnect on the same path). Both degrade
   to the pre-step-2 behavior of reconnecting for a fresh roomstate.
+- `reload-sources` is also ignored by an older server. The sender waits 5s for
+  its own copy to come back, then says that sources may not have reloaded.
 - Deploy order when the protocol grows: **server first, web app second.**
 
 ## Poking at it locally

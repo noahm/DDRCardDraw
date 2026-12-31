@@ -1,62 +1,74 @@
-# DDR Tools Network Features
+# Sharing an Event
 
-> [!WARNING]
-> **These features are planned for removal.** They still work today and are documented below, but the peer-to-peer design has known problems that can't be fixed without a rewrite (see [Known Issues](#known-issues)), so they will be removed from this app in a future update.
->
-> That rewrite already exists in the alpha build at **<https://next.ddr.tools/>**, where networking is far more robust. If you run tournaments or live streams, that's where you'll have the best experience.
+Event mode keeps card draws in sync across every device with the event open. Draw, protect, and veto on a tablet, report results from a laptop, and your stream overlays update automatically. For technical details, see [how event sync works](partykit-sync-design.md).
 
-The DDR Tools app can connect with other devices over the internet to share card draw results. This can be especially useful for larger events, sharing drawn cards with an audience of spectators, etc.
+## Creating an Event
 
-## Connecting
+Open the menu in the top left at [next.ddr.tools](https://next.ddr.tools/) and choose "Create event room…". You can give it a name, and bring along the draws and configs you already have on that device.
 
-The first step to using the network features is choosing a hostname for each device involved. After you confirm your choice, another 4 random digits will be appened to form a "Discord-like" fully unique name.
+The new event opens with two links to share, which you can get back to at any time from the "Share" button.
 
-![Screenshot of networking settings with a chosen hostname](images/network-hostname.png)
+## Inviting Others
 
-Once a hostname is chosen, that device can connect to one or more other devices (peers) by entering a valid full hostname, additional 4 digits included. While connected to at least one other peer, an addtional two actions will become available on each drawn set of cards.
+- The **observer link** is for players, spectators and the public. It shows everything as it happens, but can't change anything. It's also the address your browser shows while you have the event open.
+- The **admin link** is for people helping to run the event. Anyone who opens it can do everything you can, including altering configs, drawing cards, and deleting draws. Take care not to post it publicly or show it on stream.
 
-## Network Actions
+> [!IMPORTANT]
+> Save a copy of the admin link somewhere safe. There are no accounts, so if it's lost there is no way to recover it, or to replace one that got out.
 
-### Send Drawn Set
+To let players try your settings ahead of time, use "Share preview link" in a draw config's menu. A preview lets them make sample draws without affecting your event.
 
-The "Send" action takes a snapshot of the current set and sends it to another device. Later actions taken on cards in that set will not appear on the remote device.
+### Events from before admin links
 
-![Screen recording of a set being sent from one browser tab to another](images/send-draw.gif)
+Events created before there were two links have just the one, and anyone who has it can make changes. They keep working that way.
 
-If the same set is received from a peer multiple times, the old copy will be updated and bumpped to the top of the list of sets.
+## Getting Back to an Event
 
-### Sync Drawn Set
+Your browser remembers each event you create, along with any whose admin link you've opened. The latest are at the top of the front page, and "Your events…" in the menu lists them all, with buttons to copy each one's links.
 
-"Sync" is the same as "Send" execpt any further actions taken on cards in the set will also trigger another send action to the same peer. All changes to the cards made on either device will appear on the other in real-time.
+The list is only kept in that browser. Clearing its data clears the list, which is one more reason to save your admin links. To run the event from another device, open its admin link there.
 
-![Screen recording of a set being synchronized between two browser tabs](images/sync-draw.gif)
+## What Is Shared
 
-Unlike repeated send actions, each update received to a sync'd set will not cause it to be moved to the top of the list of drawn sets.
+Everyone in an event sees the same:
 
-## Use Cases
+- draws, along with every action taken on them, scores and winners
+- draw configs
+- event rules
+- cabs, and which draw is assigned to each one
+- OBS labels and styles from the stream dashboard
 
-The network features are intentionally
+Some things stay local on individual devices, and are deliberately not shared:
 
-- Card draw on stream: load as OBS layer, most UI goes transparent
-- Separate device for commentary to see card draw from
-- Perform card draws in advance, and hold in queue
+- everything in the _This Browser Only_ section of the settings page
+- the list of events you can run, and their admin links
+- the brackets linked in _Integrations_, along with your credentials for start.gg or Blame the Pads
+- light/dark theme choice
 
-## Known Issues
+## Common Setups
 
-### Disconnects
+- **Several people running draws:** each opens the admin link on their own device. The "Never draw the same chart twice in this event" rule applies across all of them.
+- **Streaming:** embed the event's stream dashboard in OBS and individual [OBS sources](obs.md) into your stream layout. They update as soon as anyone changes the match on that cab.
+- **Drawing in advance:** draw matches ahead of time, then assign each to a cab when it's about to be played.
+- **Your own tools:** bots and overlays can read an event's data from the [event API](api.md).
 
-Any device that goes to sleep or is subject to unreliable network connectivity will likely loose connection to all peers and have its hostname reservation revoked. The process of reconnecting with other devices is unfortunately painful due to the fact that:
+## When the Connection Drops
 
-- your chosen hostname remains reserved for some time after loosing connection and it isn't possible to reclaim it, so you're forced to have a new 4 random digits added each time.
-- the networking is truly peer-to-peer, so connections have to be re-established with each peer individually
+Event mode is always online and needs an internet connection. If a device loses its connection, a notification will appear and that device can't make changes until it's back. Reconnecting is automatic, and brings the device up to date with whatever it missed. It's normal for this to happen briefly when you return to a device that has been asleep.
 
-If you use these features in a tournament setting, try to mitigate this as best you can by making sure all devices used for networked card draw:
+The event is saved on the server, so closing a tab, locking your phone, or losing a laptop won't lose any draws.
 
-- are set to never go to sleep, nobody closes any laptop lid, or presses the lock button on any iPad
-- are on a _reliable_ internet connection
+A few other messages may come up:
 
-All of the above is unavoidable with the current networking design, which is why these features are being retired rather than patched. The [alpha build](https://next.ddr.tools/) handles reconnects far more gracefully.
+<dl>
+<dt>"Still reconnecting to the event server. Your change was not applied."
+<dd>You tried to change something while disconnected. Try again once you're reconnected.
 
-### Missed updates
+<dt>"Another device drew one of those charts first, so this draw was undone."
+<dd>Two people drew at the same moment while charts can't be repeated in the event. Draw again.
 
-Sometimes messages between devices get lost in the big series of tubes we call the internet. The peer-to-peer networking used is inherently lossy, and this is also unavoidable with the current design.
+<dt>"The event server has stopped saving changes."
+<dd>This one is serious. Everyone still sees new draws, but they could be lost if the server restarts. Write down anything important, and get in touch on Discord.
+</dl>
+
+If something seems out of sync, open "Connection diagnostics" from the menu in the top left. It lists any changes still waiting to be saved, along with a log you can copy and post [on the Discord server](https://discord.gg/QPyEATsbP7) for help.

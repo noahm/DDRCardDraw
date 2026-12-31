@@ -1,16 +1,17 @@
 import {
-  AnchorButton,
+  ActionIcon,
   Button,
-  ButtonGroup,
   Card,
-  CardList,
-  Dialog,
-  DialogBody,
-  InputGroup,
-} from "@blueprintjs/core";
-import { EyeOpen, Key, Search, Trash } from "@blueprintjs/icons";
+  Group,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
+import { IconEye, IconKey, IconSearch, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
-import { Link, useHref, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { FormModal } from "../common-components/form-modal";
 import { useIntl } from "../hooks/useIntl";
 import { adminLink, observerLink, observerPath } from "../party/links";
 import {
@@ -57,16 +58,19 @@ export function SavedEventsStrip() {
   if (!events.length) return null;
   return (
     <section className={styles.strip} aria-label={t("savedEvents.title")}>
-      <h2>{t("savedEvents.title")}</h2>
+      <Title order={2} fz="md">
+        {t("savedEvents.title")}
+      </Title>
       {events.slice(0, RECENT_COUNT).map((event) => (
         <RecentEvent key={event.roomName} event={event} />
       ))}
       <Button
-        variant="minimal"
-        text={t("savedEvents.all", { count: events.length })}
+        variant="subtle"
         onClick={() => setShowAll(true)}
         data-umami-event="saved-events-open"
-      />
+      >
+        {t("savedEvents.all", { count: events.length })}
+      </Button>
       <SavedEventsDialog isOpen={showAll} onClose={() => setShowAll(false)} />
     </section>
   );
@@ -74,25 +78,21 @@ export function SavedEventsStrip() {
 
 function RecentEvent({ event }: { event: SavedEventEntry }) {
   const { name, opened } = useEventText(event);
-  const navigate = useNavigate();
-  const path = observerPath(event.roomName);
-  const href = useHref(path);
   return (
-    <AnchorButton
-      href={href}
+    <Button
+      component={Link}
+      to={observerPath(event.roomName)}
+      variant="default"
+      h="auto"
+      py={6}
       title={name}
-      onClick={(e) => {
-        // leave opening in a new tab to the browser
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        navigate(path);
-      }}
+      className={styles.recent}
     >
       <span className={styles.event}>
         <span className={styles.name}>{name}</span>
         <span className={styles.date}>{opened}</span>
       </span>
-    </AnchorButton>
+    </Button>
   );
 }
 
@@ -102,16 +102,14 @@ export function SavedEventsDialog(props: {
 }) {
   const { t } = useIntl();
   return (
-    <Dialog
-      isOpen={props.isOpen}
+    <FormModal
+      opened={props.isOpen}
       onClose={props.onClose}
       title={t("savedEvents.title")}
-      style={{ width: "40em", maxWidth: "95vw" }}
+      size="lg"
     >
-      <DialogBody>
-        <SavedEventsList onOpenEvent={props.onClose} />
-      </DialogBody>
-    </Dialog>
+      <SavedEventsList onOpenEvent={props.onClose} />
+    </FormModal>
   );
 }
 
@@ -124,30 +122,28 @@ function SavedEventsList({ onOpenEvent }: { onOpenEvent: () => void }) {
     e.name.toLocaleLowerCase().includes(query),
   );
   return (
-    <>
-      <p>{t("savedEvents.explainer")}</p>
-      <InputGroup
+    <Stack gap="sm">
+      <Text>{t("savedEvents.explainer")}</Text>
+      <TextInput
         type="search"
-        leftIcon={<Search />}
+        leftSection={<IconSearch size={16} />}
         placeholder={t("savedEvents.filter")}
         aria-label={t("savedEvents.filter")}
         value={filter}
         onChange={(e) => setFilter(e.currentTarget.value)}
       />
       {matches.length ? (
-        <CardList compact className={styles.list}>
-          {matches.map((event) => (
-            <SavedEventRow
-              key={event.roomName}
-              event={event}
-              onOpen={onOpenEvent}
-            />
-          ))}
-        </CardList>
+        matches.map((event) => (
+          <SavedEventRow
+            key={event.roomName}
+            event={event}
+            onOpen={onOpenEvent}
+          />
+        ))
       ) : (
-        <p style={{ marginTop: "1em" }}>{t("savedEvents.none")}</p>
+        <Text>{t("savedEvents.none")}</Text>
       )}
-    </>
+    </Stack>
   );
 }
 
@@ -156,53 +152,66 @@ function SavedEventRow(props: { event: SavedEventEntry; onOpen: () => void }) {
   const { roomName, adminKey } = props.event;
   const { name, opened } = useEventText(props.event);
   return (
-    <Card className={styles.row}>
-      <span className={styles.event}>
-        <Link
-          to={observerPath(roomName)}
-          className={styles.name}
-          title={name}
-          onClick={props.onOpen}
-        >
-          {name}
-        </Link>
-        <span className={styles.date}>{opened}</span>
-      </span>
-      <ButtonGroup variant="minimal">
-        <Button
-          icon={<EyeOpen />}
-          title={t("savedEvents.copyObserver")}
-          aria-label={t("savedEvents.copyObserver")}
-          onClick={() =>
-            void copyPlainTextToClipboard(
-              observerLink(roomName),
-              t("savedEvents.copiedObserver"),
-            )
-          }
-        />
-        <Button
-          icon={<Key />}
-          title={t("savedEvents.copyAdmin")}
-          aria-label={t("savedEvents.copyAdmin")}
-          onClick={() =>
-            void copyPlainTextToClipboard(
-              adminLink(roomName, adminKey),
-              t("savedEvents.copiedAdmin"),
-            )
-          }
-        />
-        <Button
-          icon={<Trash />}
-          intent="danger"
-          title={t("savedEvents.forget")}
-          aria-label={t("savedEvents.forget")}
-          onClick={() => {
-            if (confirm(t("savedEvents.forgetConfirm", { name }))) {
-              forgetEvent(roomName);
+    <Card withBorder padding="xs">
+      <Group justify="space-between" wrap="nowrap">
+        <span className={styles.event}>
+          <Link
+            to={observerPath(roomName)}
+            className={styles.name}
+            title={name}
+            onClick={props.onOpen}
+          >
+            {name}
+          </Link>
+          <span className={styles.date}>{opened}</span>
+        </span>
+        <Group gap={4} wrap="nowrap">
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            title={t("savedEvents.copyObserver")}
+            aria-label={t("savedEvents.copyObserver")}
+            onClick={() =>
+              void copyPlainTextToClipboard(
+                observerLink(roomName),
+                t("savedEvents.copiedObserver"),
+              )
             }
-          }}
-        />
-      </ButtonGroup>
+          >
+            <IconEye size={18} />
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            title={t("savedEvents.copyAdmin")}
+            aria-label={t("savedEvents.copyAdmin")}
+            onClick={() =>
+              void copyPlainTextToClipboard(
+                adminLink(roomName, adminKey),
+                t("savedEvents.copiedAdmin"),
+              )
+            }
+          >
+            <IconKey size={18} />
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="red"
+            size="lg"
+            title={t("savedEvents.forget")}
+            aria-label={t("savedEvents.forget")}
+            onClick={() => {
+              if (confirm(t("savedEvents.forgetConfirm", { name }))) {
+                forgetEvent(roomName);
+              }
+            }}
+          >
+            <IconTrash size={18} />
+          </ActionIcon>
+        </Group>
+      </Group>
     </Card>
   );
 }

@@ -1,13 +1,12 @@
 import { useCallback, useMemo, Fragment } from "react";
 import { useDrawing } from "../drawing-context";
 import styles from "./drawing-labels.css";
-import { Icon } from "@blueprintjs/core";
-import { CaretLeft, CaretRight } from "@blueprintjs/icons";
+import { IconCaretLeft, IconCaretRight } from "@tabler/icons-react";
 import { useEventSettings } from "../state/hooks";
 import { useAppDispatch, useAppState } from "../state/store";
 import { drawingsSlice } from "../state/drawings.slice";
-import { playerDisplayName } from "../models/Drawing";
 import { useCanEdit } from "../party/access";
+import { playerDisplayName } from "../models/Drawing";
 import { playerScores } from "../models/gauntlet-standings";
 
 export function MatchLabels() {
@@ -22,7 +21,8 @@ export function MatchLabels() {
     [drawing, eventScheme],
   );
   if (!showLabels) {
-    return null;
+    // the match's actions sit here, and would otherwise land on the first set's
+    return <div className={styles.actionsRow} />;
   }
   const meta = drawing.meta;
 
@@ -54,8 +54,8 @@ export function MatchLabels() {
 }
 
 function Versus() {
-  const dispatch = useAppDispatch();
   const canEdit = useCanEdit();
+  const dispatch = useAppDispatch();
   const parentId = useDrawing((s) => s.id);
   const ipp = useCallback(
     () => dispatch(drawingsSlice.actions.incrementPriorityPlayer(parentId)),
@@ -69,28 +69,20 @@ function Versus() {
       onClick={canEdit ? ipp : undefined}
       style={canEdit ? undefined : { cursor: "default" }}
     >
-      <Icon
-        icon={
-          <CaretLeft
-            style={{
-              visibility:
-                priorityPlayer === players[0]?.id ? "visible" : "hidden",
-              verticalAlign: "middle",
-            }}
-          />
-        }
+      <IconCaretLeft
+        size={16}
+        style={{
+          visibility: priorityPlayer === players[0]?.id ? "visible" : "hidden",
+          verticalAlign: "middle",
+        }}
       />
       {" vs "}
-      <Icon
-        icon={
-          <CaretRight
-            style={{
-              visibility:
-                priorityPlayer === players[1]?.id ? "visible" : "hidden",
-              verticalAlign: "middle",
-            }}
-          />
-        }
+      <IconCaretRight
+        size={16}
+        style={{
+          visibility: priorityPlayer === players[1]?.id ? "visible" : "hidden",
+          verticalAlign: "middle",
+        }}
       />
     </div>
   );
