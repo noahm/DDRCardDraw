@@ -96,6 +96,8 @@ export function useUpdateConfig() {
       dispatch((dispatch, getState) => {
         if (typeof patch === "function") {
           const state = configSlice.selectors.selectById(getState(), configId);
+          // a buffered edit can outlive the config it was made to
+          if (!state) return;
           patch = patch(state);
         }
         dispatch(

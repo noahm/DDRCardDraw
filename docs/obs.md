@@ -1,10 +1,10 @@
 # OBS Sources
 
-The app provides a number of single-purpose URLs for use within OBS as browser type source. Each individual cab has its own set of sources, which will update as the match assigned to that cab changes. A few sources cover the whole event rather than one cab — see [drawn chart sources](#drawn-chart-sources) below.
+The app provides a number of single-purpose URLs for use within OBS as a browser source. Each individual cab has its own set of sources, which will update as the match assigned to that cab changes. A few sources cover the whole event rather than one cab — see [drawn chart sources](#drawn-chart-sources) below.
 
-They all live on the stream dashboard, which you can reach from the hamburger menu or from any cab's menu in the sidebar.
+They all live on the stream dashboard, reachable from the settings page (gear icon, top right) or any cab's menu in the sidebar. (Pro tip: add the stream dashboard as a custom browser dock in OBS via `Docks > Custom Browser Docks...`.)
 
-![alt text](images/obs/source-menu.png)
+![Screenshot of a cab's menu, with a link to its OBS sources](images/obs/source-menu.png)
 
 Expand the "Cab OBS Sources" section, pick which cab you're setting up, and click the copy button on any row to put that URL on your clipboard.
 
@@ -24,9 +24,19 @@ Paste the copied URL into the properties and click OK.
 
 If you have a match assigned to the chosen cab, then you should see the text appear immediately. If nothing is assigned to the cab, then the source will display nothing at all.
 
-Pronouns come from whatever a player has published on their start.gg profile, so they only fill in for matches drawn from start.gg, and only for players who have set them. A part with nothing behind it is left out entirely rather than showing empty parentheses, so a player with no pronouns still reads `Alice (3)`.
+Pronouns come from whatever a player has published on their start.gg profile, so they only fill in for matches drawn from start.gg, and only for players who have set them. A part with nothing behind it is left out entirely rather than showing empty parentheses, so a player with no pronouns simply reads `Alice (3)`.
 
 Inside OBS, sources always render in dark mode, so text is white by default. If you want dark text instead, set a `color` rule in your custom CSS as described below.
+
+## Updating to a new version
+
+Sources never reload themselves, so an app update can't interrupt your stream. When you're ready for a new version, press "Reload all sources" at the top of the stream dashboard. Every source connected to the event reloads at once, and may go blank for a moment.
+
+The dashboard itself shows a message when an update is available. Apply that first, then reload your sources.
+
+## Gauntlet standings
+
+The **Gauntlet Standings** row shows each player's scores and points for a match of more than two players. See [Gauntlet Scoring](integrations.md#gauntlet-scoring) for how points are awarded. It has an average score column when "Show average scores in standings" is on under _Event rules_ in the settings. To override that for one source, pick "Show average" or "Hide average" on the dashboard, or add `average=show` or `average=hide` to its URL. Custom CSS can target the column with `[data-field="average-heading"]` and `[data-field="average"]`.
 
 ## Drawn chart sources
 

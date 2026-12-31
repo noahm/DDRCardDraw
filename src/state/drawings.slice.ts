@@ -65,7 +65,17 @@ export const drawingsSlice = createSlice({
   name: "drawings",
   initialState: drawingsAdapter.getInitialState(),
   reducers: {
-    addDrawing: drawingsAdapter.addOne,
+    /**
+     * Naming a cab also puts the new match up on it, handled by the event
+     * slice. It rides along on this action so that the two can't come apart.
+     */
+    addDrawing(
+      state,
+      action: PayloadAction<Drawing & { assignToCabId?: string }>,
+    ) {
+      const { assignToCabId: _, ...drawing } = action.payload;
+      drawingsAdapter.addOne(state, drawing);
+    },
     updateOne: drawingsAdapter.updateOne,
     removeOne(state, action: PayloadAction<CompoundSetId>) {
       const [mainId, subId] = action.payload;
@@ -272,7 +282,12 @@ export const drawingsSlice = createSlice({
       state,
       action: PayloadAction<{
         drawingId: CompoundSetId;
-        scores: Array<{ chartId: string; playerId: string; score: number }>;
+        /** a score of `undefined` clears that player's score on the chart */
+        scores: Array<{
+          chartId: string;
+          playerId: string;
+          score: number | undefined;
+        }>;
       }>,
     ) {
       const [mainId] = action.payload.drawingId;
@@ -291,8 +306,12 @@ export const drawingsSlice = createSlice({
       );
 
       for (const { playerId, chartId, score } of action.payload.scores) {
-        // a player added after the first score was entered has no bucket yet
-        (scores[playerId] ??= {})[chartId] = score;
+        if (score === undefined) {
+          delete scores[playerId]?.[chartId];
+        } else {
+          // a player added after the first score was entered has no bucket yet
+          (scores[playerId] ??= {})[chartId] = score;
+        }
       }
 
       // A full score grid settles the chart: head to head draws count these

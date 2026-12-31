@@ -1,0 +1,32 @@
+/* only there to catch events on their way through React, which includes those
+   out of a portal, and not to take any part in layout */
+.boundary {
+  display: contents;
+}
+
+/* only as tall as its actions, leaving the draw behind it in view */
+.sheetInner {
+  align-items: flex-end;
+}
+
+.sheet {
+  height: auto;
+  max-height: 85%;
+  border-radius: 12px 12px 0 0;
+}
+
+.sheetContent {
+  /* clears the home indicator on phones that have one */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* sized for a thumb */
+.row {
+  min-height: 48px;
+  border-radius: var(--mantine-radius-default);
+}
+
+.divided {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--mantine-color-default-border);
+}

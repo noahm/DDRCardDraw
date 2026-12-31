@@ -1,11 +1,15 @@
-.standings {
-  max-width: 80vw;
-  overflow-x: auto;
+/* takes whatever width is going spare, so that the score columns stay as wide
+   as their content instead of drifting apart when few songs are scored */
+.player {
+  width: 100%;
 }
 
 .songHeading {
-  /* a long song name shouldn't push the points column off the dialog */
-  max-width: 10em;
+  /* over the scores, which are right aligned to line their digits up */
+  text-align: right;
+  /* a long song name shouldn't push the points column off the dialog, which
+     is sized for songs this wide in drawing-actions.tsx */
+  max-width: 7.7em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -23,6 +27,8 @@
 .numeric {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  /* a score's points stay beside it, rather than doubling the row's height */
+  white-space: nowrap;
 }
 
 .rank {
@@ -31,6 +37,11 @@
 
 .score {
   margin-right: 0.4em;
+  font-size: 0.9em;
+}
+
+.average {
+  /* the same size as the scores it's the average of */
   font-size: 0.9em;
 }
 
@@ -43,7 +54,7 @@
 }
 
 .payout {
-  margin: 0.5em 0 0;
+  margin: 0;
   opacity: 0.6;
   font-size: 0.85em;
 }
@@ -51,4 +62,10 @@
 .empty {
   margin: 0;
   opacity: 0.7;
+}
+
+/* square, quiet place points beside each score, as tags read here before */
+.points {
+  min-width: 1.6em;
+  font-variant-numeric: tabular-nums;
 }

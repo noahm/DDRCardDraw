@@ -1,12 +1,25 @@
 import { shallow } from "zustand/shallow";
 import styles from "./controls-weights.css";
 import { zeroPad } from "../utils";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import type { ConfigState } from "../state/config.slice";
 import { useConfigState, useGameData, useUpdateConfig } from "../state/hooks";
+import { useBufferedEdit } from "../hooks/useBufferedEdit";
+import { NumberField } from "../common-components/number-field";
 import { useIntl } from "../hooks/useIntl";
-import { NumericInput, Checkbox, Classes } from "@blueprintjs/core";
+import { Checkbox, Text } from "@mantine/core";
 import { getAvailableLevels } from "../game-data-utils";
 import { LevelRangeBucket, getBuckets } from "../card-draw";
+
+/** weights changed but not yet committed, keyed by their index in the config */
+type WeightEdits = Record<number, number | undefined>;
+
+function applyWeightEdits(
+  weights: ConfigState["weights"],
+  edits: WeightEdits | undefined,
+) {
+  return edits ? Object.assign(weights.slice(), edits) : weights;
+}
 
 interface Props {
   usesTiers: boolean;
@@ -46,7 +59,7 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
   const { t } = useIntl();
   const updateConfig = useUpdateConfig();
   const {
-    weights,
+    weights: savedWeights,
     useWeights,
     forceDistribution,
     bucketCount,
@@ -63,6 +76,22 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
     }),
     shallow,
   );
+  const {
+    edit: weightEdits,
+    setEdit,
+    flush,
+  } = useBufferedEdit(
+    // merged into the config as it is on commit, so that weights somebody else
+    // changed in the meantime are kept
+    useCallback(
+      (edits: WeightEdits) =>
+        updateConfig((state) => ({
+          weights: applyWeightEdits(state.weights, edits),
+        })),
+      [updateConfig],
+    ),
+  );
+  const weights = applyWeightEdits(savedWeights, weightEdits);
   const gameData = useGameData();
   const groups = useMemo(() => {
     const availableLevels = getAvailableLevels(gameData, useGranularLevels);
@@ -102,9 +131,6 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
   }
 
   function handleBucketCountChange(next: number) {
-    if (isNaN(next)) {
-      return;
-    }
     if (!bucketCount) {
       return;
     }
@@ -112,15 +138,7 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
   }
 
   function setWeight(groupIndex: number, value: number) {
-    updateConfig((state) => {
-      const newWeights = state.weights.slice();
-      if (Number.isInteger(value)) {
-        newWeights[groupIndex] = value;
-      } else {
-        newWeights[groupIndex] = undefined;
-      }
-      return { weights: newWeights };
-    });
+    setEdit((prev) => ({ ...prev, [groupIndex]: value }));
   }
 
   const totalWeight = groups.reduce<number>(
@@ -146,32 +164,31 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
 
   return (
     <section className={styles.weights}>
-      <p className={Classes.TEXT_MUTED}>
+      <Text c="dimmed" component="p">
         {forceDistribution
           ? t("weights.forcedExplanation")
           : t("weights.explanation")}
-      </p>
+      </Text>
       <Checkbox
         label={t("weights.check.label")}
         title={t("weights.check.title")}
+        my={4}
         checked={forceDistribution}
         onChange={toggleForceDistribution}
       />
       <Checkbox
         label={t("weights.group.label")}
         title={t("weights.group.title")}
+        my={4}
         checked={!!bucketCount}
         onChange={toggleBucketCount}
       />
-      <NumericInput
+      <NumberField
         className={styles.narrow}
-        type="number"
-        inputMode="numeric"
-        width={2}
         disabled={!bucketCount}
         value={bucketCount || Math.floor(high - low + 1)}
         min={2}
-        onValueChange={handleBucketCountChange}
+        onChange={handleBucketCountChange}
       />
       {groups.map((group, idx) => (
         <div
@@ -183,18 +200,14 @@ export function WeightsControls({ usesTiers, high, low }: Props) {
               : undefined,
           )}
         >
-          <NumericInput
-            type="number"
-            inputMode="numeric"
-            width={2}
+          <NumberField
             name={`weight-${printGroup(group, useGranularLevels ? gameData?.meta.granularTierResolution : undefined)}`}
-            value={weights[idx] || ""}
+            value={weights[idx] ?? 0}
             min={0}
-            onValueChange={(v) => setWeight(idx, v)}
-            placeholder="0"
-            fill
+            emptyValue={0}
+            onChange={(v) => setWeight(idx, v)}
+            onBlur={flush}
           />
-          {/* {groupSongsAt === group && ">="} */}
           {usesTiers && typeof group === "number"
             ? `T${zeroPad(group, 2)}`
             : printGroup(

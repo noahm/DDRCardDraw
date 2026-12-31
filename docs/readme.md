@@ -6,20 +6,15 @@
 
 The app's primary feature is **Card Draw**, or the ability to pull a few random selections from the hundreds of possible songs in the game. This is most often used in tournament play to decide what songs competitors should play when facing off against each other.
 
-It is an offline-enabled PWA, which means:
-
-- After visiting once in any modern browser, most features are usable completely offline.
-- Most browsers give you the option to install it as a standalone app ("add to home page" on iOS), letting it exist on its own outside of the browser.
-
 # Card Draw
 
-DDR Tools has song data available from a variety of different games selectable from a menu in the top left, and it can also [import packs from IGT/SM5](#sm5itg-imports). If there are other games you would like to see the app support, [please reach out](#contact)!
+DDR Tools has song data available from a variety of different games. Each [draw config](#settings) picks one from its _Game Data_ menu, and you can also [import packs from ITG/SM5](#sm5itg-imports). If there are other games you would like to see the app support, [please reach out](#contact)!
 
 ![Screenshot of the game selection menu](images/game-selection.png)
 
 ## Basics
 
-Clicking "Draw!" in the top right corner will ask you to pick a settings preset, and pick between entering a match title and player names manually, or import a match from a start.gg bracket. Once confirmed, a new _match_ will be created with one _set_ of charts, selected at random based on the chosen settings. Each card can be clicked to access a menu of [actions](#actions).
+Clicking "Draw!" in the top right corner will ask you to pick a settings preset, and pick between entering a match title and player names manually, or import a match from a start.gg or [Blame the Pads](https://www.blamethepads.com/) bracket. Once confirmed, a new _match_ will be created with one _set_ of charts, selected at random based on the chosen settings. Each card can be clicked to access a menu of [actions](#actions).
 
 ![Screenshot of 3 cards representing charts from StepManiaX](images/cards.png)
 
@@ -29,11 +24,13 @@ Additional sets can be drawn within a single match, and kept separately, or merg
 
 ## Settings
 
-The app has many detailed settings giving you fine-grained control over exactly which songs and charts are picked from the selected game. Access the settings drawer with the gear button in the top right.
+The app has many detailed settings giving you fine-grained control over exactly which songs and charts are picked from the selected game. Access the settings page with the gear button in the top right.
+
+Settings are grouped into sections: _Draw configs_ manages your presets, _Event rules_ (_Global Settings_ in classic mode) applies across all draws, and _This Browser Only_ stores your personal display options. Event mode also adds _Integrations_ (for start.gg and Blame the Pads) and a link to the [stream dashboard](obs.md).
 
 Some of the less self-explanatory settings are described below.
 
-![Screenshot of the settings drawer](images/settings-drawer.png)
+![Screenshot of the settings page, open to a draw config](images/settings-page.png)
 
 <dl>
 <dt>Free picks
@@ -102,7 +99,7 @@ Tournaments often provide players some choice in which songs are played using pr
 <dd>Replaces the selected card with a new one, randomly selected according to the current settings. When used with weighted distributions, the "Force expected distribution" option is not applied to the redraw. (It does not take into account the other songs already in the set, instead treating it as a standalone single-card draw.)
 
 <dt>Pick Winner
-<dd>Leaves a tag on the card to indicate which player was victorious. This is the only action that can be taken on cards that already have been protected or replaced by a pocket pick.
+<dd>Leaves a tag on the card to indicate which player was victorious. This is the only action that can be taken on cards that already have been protected or replaced by a pocket pick. Once a winner is marked, the card's other actions are no longer offered until the winner's tag is removed.
 
 <dt>Pocket Pick
 <dd>
@@ -112,33 +109,51 @@ Some tournaments may also a "pocket pick" where a players freely picks a chart o
 
 </dl>
 
+## Keyboard and Arcade Controls
+
+Draws can be run without a mouse:
+
+- `N` opens the new draw dialog, and `Enter` in its title field creates the draw.
+- The arrow keys move between cards. Up from the top row leads to the "Draw!" button, and down leads back.
+- `Enter` or `Space` opens the menu of actions for a card.
+- `1` to `9` open the same menu on behalf of that player, so an action applies to them without asking who.
+- `Escape` closes menus and dialogs.
+
+The buttons of an arcade cabinet can do the same, whether they reach the computer as key presses or as gamepads. Assign them under _Button Mapping_ in the _This Browser Only_ settings. There are two sides, each with four directions, an accept button, and a back button, and either accept button can be set to always act for a particular player. A key assigned here stops doing anything else, including typing in text fields.
+
+Accept steps through the options of a dropdown. Gamepads are told apart by the order they were first used in, so if two of them trade sides after a restart, assign them again.
+
 # Networking
 
-Multiple copies of the app can connect over the internet to share drawn sets of cards between devices. This can be especially useful for larger events, sharing drawn cards with an audience of spectators, etc.
+Event mode shares draws between devices over the internet as they happen. Several people can run draws for the same tournament, while the stream shows each match with [OBS sources](obs.md). Create an event at [next.ddr.tools](https://next.ddr.tools/), then share its address with whoever is helping.
 
-These features much more robust in the alpha build at [next.ddr.tools](https://next.ddr.tools/). Anyone running tournaments and live streams with this tool should be looking there.
+See: [Sharing an Event](networking.md)
 
-See: [Networking](networking.md)
+# Integrations
+
+Event mode can fill in matches and players from start.gg or Blame the Pads, including gauntlets of more than two players scored on points.
+
+See: [Integrations](integrations.md)
 
 # Other Features
 
 ## Player Labels
 
-The settings drawer also contains a tab for player and tournament round labels, along with the option to pre-populate player and round names ahead of time in settings. The inputs there accept comma or line break separated name imports from external data sources.
+Every match can have a title and any number of players. Enter them in the "New Draw" dialog, or pick a match from a bracket there to have them filled in for you.
 
-![Screenshot of settings tab for player names](images/player-settings.png)
+![Screenshot of the New Draw dialog with a title and two players](images/new-draw.png)
 
-Once enabled, labels appear above each drawn set of cards. Players and round names can be freely entered or you can select from any names previously enetered (in settings and from previous draws).
+They appear above each drawn set along with each player's win count. You can change them later via "Edit Title & Players" in the match menu, or hide them by turning off "Show player & round labels on draws" on the settings page.
 
 ![Screenshot of player labels on a drawn set](images/player-labels.png)
 
 ## Preview Eligible Charts
 
-A toggle to "Show eligible charts" is included at the top (in the settings drawer for mobile devices) which lists all charts that _could be drawn_ by current settings along with a histogram chart to provide a quick summary of the overall difficulty pool. First and foremost, it allows easy review of the current song data and helps catch issues. Any special song categories like "Unlockable songs" can be shown separately to confirm the appropriate categorization.
+Each draw config has an "Eligible charts" tab beside its settings, which lists all charts that _could be drawn_ by current settings along with a histogram chart to provide a quick summary of the overall difficulty pool. First and foremost, it allows easy review of the current song data and helps catch issues. Any special song categories like "Unlockable songs" can be shown separately to confirm the appropriate categorization.
 
 Second, it can also be handy to summarize an entire game's song library by using the settings to include all charts, or to view the subset of a game's charts that are used according to specific tournament settings.
 
-![Screenshot of eligible charts toggle enabled](images/eligible-charts.png)
+![Screenshot of the eligible charts tab](images/eligible-charts.png)
 
 ### Export Chart Data
 
@@ -150,23 +165,23 @@ Each drawn set has a camera icon in the top right. This saves an image of the cu
 
 ## Save/Load Settings
 
-Buttons at the top of the settings drawer will allow you to save and load settings for the card draw in a JSON file format. These can be hand-edited as needed, and shared between devices.
+Draw configs can be exported to and imported from JSON, making them easy to share or edit by hand. Find "Import configs…" and "Export configs…" in the menu next to "New" above the config list, or export a single config from its own menu.
 
-![Screenshot of save/load buttons above settings drawer](images/save-load.png)
+![Screenshot of the import and export menu above a list of draw configs](images/save-load.png)
 
 ## Use as OBS Layer
 
-The app is aware of when it is loaded into an OBS Browser Source and will automatically remove its own background elements to better blend into a stream layout. (I recommend cropping out the top toolbar.) DDR Tools is fully usable within the browser source "Interact" window, but real pros use the [networking features](networking.md) to remotly control their browser sources.
+The app is aware of when it is loaded into an OBS Browser Source and will automatically remove its own background elements to better blend into a stream layout. (I recommend cropping out the top toolbar.) DDR Tools is fully usable within the browser source "Interact" window, but for an event you'll have an easier time with the dedicated [OBS sources](obs.md), which follow along with draws made on any other device.
 
 ## SM5/ITG imports
 
-Running card draw based on local ITG song packs are trivial to prepare. Simply drag and drop the pack folder into the browser window to begin. Local data imports only last until your browser tab is closed or reloaded.
+Drag and drop an ITG pack folder or `.zip` file into the browser window to import it, or choose "Create custom data…" at the bottom of a config's _Game Data_ menu. The pack is published as a custom data set so everyone in the event can draw from it.
 
-![Screenshot of a dialog confirming a local data import](images/local-import-dialog.png)
+![Screenshot of a dialog confirming a song pack import](images/local-import-dialog.png)
 
 The app has special support for tiered packs as used in some tournaments where each song title includes a tier tag `[T01] Song Name`. When importing in tiered mode, the draw settings will allow you to draw charts based on the given tier rather than the chart difficulty levels.
 
-You can also make a persistent import of local data using a local development copy of the project.
+You can also build a pack directly into a local development copy of the project.
 
 In a terminal:
 

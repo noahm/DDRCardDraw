@@ -1,4 +1,4 @@
-import { Barcode, Edit } from "@blueprintjs/icons";
+import { IconEdit, IconQrcode } from "@tabler/icons-react";
 import { JSX, useMemo } from "react";
 import { renderSVG } from "uqr";
 import { readExtra } from "../../utils/extras";
@@ -29,7 +29,7 @@ export function SmxCardCenter(props: CardSectionProps) {
       {boss || <BaseCardCenter chart={props.chart} />}
       {author && (
         <div className={styles.editAuthor}>
-          <Edit size={20} />
+          <IconEdit size={20} />
           {author}
         </div>
       )}
@@ -64,7 +64,7 @@ export function getSmxCardActions(
       key: "edit-qr",
       // resolved against the edit set's game-data i18n (set in buildEditDataFile)
       labelKey: "bookmarkEdit",
-      icon: <Barcode />,
+      icon: <IconQrcode />,
       content: <EditQrContent editId={editId} />,
     },
   ];

@@ -1,18 +1,21 @@
 import {
+  Alert,
   Button,
-  Callout,
   Checkbox,
-  Dialog,
-  DialogBody,
-  DialogFooter,
-  FormGroup,
-  InputGroup,
-} from "@blueprintjs/core";
+  Group,
+  Input,
+  List,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import { nanoid } from "nanoid";
-import { FormEvent, useId, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FormModal } from "../common-components/form-modal";
 import { LOCAL_ROOM_NAME } from "../hooks/useRoomName";
 import { useIntl } from "../hooks/useIntl";
+import { useIsNarrow } from "../hooks/useMediaQuery";
 import { createRoom } from "../party/host";
 import type { CreateRoomRequest } from "../party/types";
 import {
@@ -35,9 +38,9 @@ interface Props {
 export function CreateEventRoomDialog({ isOpen, onClose }: Props) {
   const { t } = useIntl();
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title={t("createRoom.title")}>
+    <FormModal opened={isOpen} onClose={onClose} title={t("createRoom.title")}>
       <CreateEventRoomForm onClose={onClose} />
-    </Dialog>
+    </FormModal>
   );
 }
 
@@ -48,7 +51,7 @@ export function CreateEventRoomDialog({ isOpen, onClose }: Props) {
  */
 function CreateEventRoomForm({ onClose }: { onClose: () => void }) {
   const { t } = useIntl();
-  const formId = useId();
+  const isNarrow = useIsNarrow();
   const store = useAppStore();
   const navigate = useNavigate();
   const lastConfigSelected = useLastConfigSelected();
@@ -102,69 +105,60 @@ function CreateEventRoomForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <DialogBody>
-        <p>{t("createRoom.explainer")}</p>
-        <ul>
-          <li>{t("createRoom.benefitShare")}</li>
-          <li>{t("createRoom.benefitObs")}</li>
-          <li>{t("createRoom.benefitBrackets")}</li>
-        </ul>
-        <p>{t("createRoom.access")}</p>
-        <FormGroup
-          label={t("createRoom.nameLabel")}
-          labelInfo={t("createRoom.optional")}
-          labelFor={`${formId}-name`}
-        >
-          <InputGroup
-            id={`${formId}-name`}
-            autoFocus
-            maxLength={80}
-            value={name}
-            onChange={(e) => setName(e.currentTarget.value)}
-          />
-        </FormGroup>
-        <FormGroup
+      <Stack gap="sm">
+        <Text>{t("createRoom.explainer")}</Text>
+        <List>
+          <List.Item>{t("createRoom.benefitShare")}</List.Item>
+          <List.Item>{t("createRoom.benefitObs")}</List.Item>
+          <List.Item>{t("createRoom.benefitBrackets")}</List.Item>
+        </List>
+        <Text>{t("createRoom.access")}</Text>
+        <TextInput
+          label={`${t("createRoom.nameLabel")} ${t("createRoom.optional")}`}
+          // not on phones, where it would bring the on-screen keyboard up over
+          // the explanation
+          data-autofocus={isNarrow ? undefined : true}
+          maxLength={80}
+          value={name}
+          onChange={(e) => setName(e.currentTarget.value)}
+        />
+        <Input.Wrapper
+          labelElement="div"
           label={t("createRoom.copyLabel")}
-          helperText={t("createRoom.copyHint")}
+          description={t("createRoom.copyHint")}
         >
-          <Checkbox
-            checked={copyDraws}
-            disabled={!drawCount}
-            onChange={(e) => setWantDraws(e.currentTarget.checked)}
-            label={t("createRoom.copyDraws", { count: drawCount })}
-          />
-          <Checkbox
-            checked={copyConfigs}
-            disabled={!configCount}
-            onChange={(e) => setWantConfigs(e.currentTarget.checked)}
-            label={t("createRoom.copyConfigs", { count: configCount })}
-          />
-        </FormGroup>
-        {copyDraws && !copyConfigs && (
-          <Callout compact intent="warning">
-            {t("createRoom.drawsWithoutConfigs")}
-          </Callout>
-        )}
-        {failed && (
-          <Callout compact intent="danger">
-            {t("createRoom.failed")}
-          </Callout>
-        )}
-      </DialogBody>
-      <DialogFooter
-        actions={
-          <>
-            <Button onClick={onClose} text={t("createRoom.cancel")} />
-            <Button
-              type="submit"
-              intent="primary"
-              loading={creating}
-              text={t("createRoom.submit")}
-              data-umami-event="create-room-submit"
+          <Stack gap="xs" my="xs">
+            <Checkbox
+              checked={copyDraws}
+              disabled={!drawCount}
+              onChange={(e) => setWantDraws(e.currentTarget.checked)}
+              label={t("createRoom.copyDraws", { count: drawCount })}
             />
-          </>
-        }
-      />
+            <Checkbox
+              checked={copyConfigs}
+              disabled={!configCount}
+              onChange={(e) => setWantConfigs(e.currentTarget.checked)}
+              label={t("createRoom.copyConfigs", { count: configCount })}
+            />
+          </Stack>
+        </Input.Wrapper>
+        {copyDraws && !copyConfigs && (
+          <Alert color="orange">{t("createRoom.drawsWithoutConfigs")}</Alert>
+        )}
+        {failed && <Alert color="red">{t("createRoom.failed")}</Alert>}
+        <Group justify="flex-end" gap="xs">
+          <Button variant="default" onClick={onClose}>
+            {t("createRoom.cancel")}
+          </Button>
+          <Button
+            type="submit"
+            loading={creating}
+            data-umami-event="create-room-submit"
+          >
+            {t("createRoom.submit")}
+          </Button>
+        </Group>
+      </Stack>
     </form>
   );
 }

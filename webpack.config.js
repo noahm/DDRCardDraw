@@ -199,7 +199,7 @@ module.exports = function (env = {}, argv = {}) {
           }),
         ),
         "process.env.STARTGG_TOKEN": JSON.stringify(process.env.STARTGG_TOKEN),
-        // Read-only access to the piu-tourney-maker Supabase project, used to
+        // Read-only access to the Blame the Pads Supabase project, used to
         // offer its upcoming matches as a draw source. This is the only
         // Supabase project the app still talks to — the party server's own
         // persistence project is gone (see roadmap step 6). An anon key is

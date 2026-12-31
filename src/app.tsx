@@ -1,17 +1,13 @@
 import "normalize.css";
-import "@blueprintjs/core/lib/css/blueprint.css";
-import "@blueprintjs/table/lib/css/table.css";
-import "@blueprintjs/icons/lib/css/blueprint-icons.css";
-import "@blueprintjs/select/lib/css/blueprint-select.css";
-import "@blueprintjs/datetime/lib/css/blueprint-datetime.css";
+import "@mantine/core/styles.css";
+import "@mantine/dates/styles.css";
+import "@mantine/notifications/styles.css";
 
-import { FocusStyleManager } from "@blueprintjs/core";
-
-FocusStyleManager.onlyShowFocusOnTabs();
+import { MantineProvider } from "@mantine/core";
 
 import { UpdateManager } from "./update-manager";
 import { IntlProviderWrapper } from "./intl-provider";
-import { ThemeSyncWidget } from "./theme-toggle";
+import { ThemeSyncWidget, useTheme } from "./theme-toggle";
 import { Provider } from "react-redux";
 import { createClientStore, useAppState } from "./state/store";
 import { PartySocketManager } from "./party/client";
@@ -21,13 +17,60 @@ import {
   Outlet,
   RouterProvider,
   redirect,
+  ScrollRestoration,
   useParams,
+  type RouteObject,
 } from "react-router-dom";
 import { ClassicModeShell } from "./classic-mode";
 import { useMemo } from "react";
-import { ToasterHost } from "./toaster";
+import { NotificationHost } from "./notification-host";
+import { theme as mantineTheme } from "./theme";
+import { LegacyConfigRedirect } from "./settings/legacy-redirect";
+import { KeyMapListener } from "./keymap/keymap-listener";
 
-const router = createBrowserRouter([
+const loadSettings = () => import("./settings");
+
+/** the sections of the settings page that both modes have */
+const settingsRoutes: RouteObject[] = [
+  {
+    path: "configs",
+    lazy: async () => ({ Component: (await loadSettings()).ConfigsPage }),
+    children: [
+      {
+        path: ":configId",
+        lazy: async () => ({ Component: (await loadSettings()).ConfigPane }),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await loadSettings()).ConfigForm,
+            }),
+          },
+          {
+            path: "charts",
+            lazy: async () => ({
+              Component: (await import("./eligible-charts")).default,
+            }),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    path: "event",
+    lazy: async () => ({
+      Component: (await loadSettings()).EventSettingsPage,
+    }),
+  },
+  {
+    path: "browser",
+    lazy: async () => ({
+      Component: (await loadSettings()).LocalSettingsPage,
+    }),
+  },
+];
+
+const routes: RouteObject[] = [
   {
     // the local-only session is what everyone lands in
     path: "/",
@@ -41,19 +84,13 @@ const router = createBrowserRouter([
         },
       },
       {
-        path: "charts",
-        lazy: async () => {
-          const mod = await import("./eligible-charts");
-          return { Component: mod.default };
-        },
+        path: "settings",
+        lazy: async () => ({
+          Component: (await loadSettings()).SettingsLayout,
+        }),
+        children: settingsRoutes,
       },
-      {
-        path: "config/:configId?",
-        lazy: async () => {
-          const mod = await import("./controls/config-page");
-          return { Component: mod.ConfigPage };
-        },
-      },
+      { path: "config/:configId?", Component: LegacyConfigRedirect },
     ],
   },
   {
@@ -95,12 +132,21 @@ const router = createBrowserRouter([
         }),
       },
       {
-        path: "config/:configId?",
-        lazy: async () => {
-          const { ConfigPage } = await import("./controls/config-page");
-          return { Component: ConfigPage };
-        },
+        path: "settings",
+        lazy: async () => ({
+          Component: (await loadSettings()).SettingsLayout,
+        }),
+        children: [
+          ...settingsRoutes,
+          {
+            path: "integrations",
+            lazy: async () => ({
+              Component: (await loadSettings()).IntegrationsPage,
+            }),
+          },
+        ],
       },
+      { path: "config/:configId?", Component: LegacyConfigRedirect },
       {
         path: "dash",
         lazy: async () => {
@@ -246,6 +292,23 @@ const router = createBrowserRouter([
       },
     ],
   },
+];
+
+/**
+ * Pages all scroll the document, so without this each would open at wherever
+ * the last one was scrolled to. Going back returns to where you were.
+ */
+function RouterRoot() {
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
+}
+
+const router = createBrowserRouter([
+  { Component: RouterRoot, children: routes },
 ]);
 
 function ObsSource() {
@@ -270,12 +333,16 @@ function ObsStyles() {
 }
 
 export function App() {
+  const theme = useTheme();
   return (
-    <IntlProviderWrapper>
-      <ThemeSyncWidget />
-      <UpdateManager />
-      <RouterProvider router={router} />
-      <ToasterHost />
-    </IntlProviderWrapper>
+    <MantineProvider theme={mantineTheme} forceColorScheme={theme}>
+      <IntlProviderWrapper>
+        <ThemeSyncWidget />
+        <KeyMapListener />
+        <UpdateManager />
+        <RouterProvider router={router} />
+        <NotificationHost />
+      </IntlProviderWrapper>
+    </MantineProvider>
   );
 }

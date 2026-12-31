@@ -4,7 +4,7 @@
   gap: 0.5rem;
 }
 
-.listContainer h2 {
+.configEntry h2 {
   font-size: 1.1rem;
   margin-block: 0.3em;
 }
@@ -13,14 +13,8 @@
   float: right;
 }
 
-.listContainer p {
+.configEntry p {
   margin-bottom: 0;
-}
-
-/* extra breathing room under the global settings entry, so the cards below it
-   read as the list of configs rather than as more of the same */
-.globalEntry {
-  margin-bottom: 0.5rem;
 }
 
 /* the draggable configs, spaced like the rest of the list they sit in */
