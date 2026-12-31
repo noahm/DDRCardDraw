@@ -15,3 +15,6 @@ node_modules
 scripts/scraping/textage/**
 scripts/scraping/sanbai/**
 .wrangler
+dist-e2e
+test-results
+playwright-report

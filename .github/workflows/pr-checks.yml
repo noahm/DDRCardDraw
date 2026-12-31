@@ -20,6 +20,8 @@ jobs:
             name: Linter
           - check: webpack
             name: Build
+          - check: "test:scripts"
+            name: Import Scripts
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.1.0
@@ -30,3 +32,24 @@ jobs:
         run: yarn --immutable
       - name: ${{ matrix.name }}
         run: yarn ${{ matrix.check }}
+
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: package.json
+          cache: yarn
+      - name: Install Dependencies
+        run: yarn --immutable
+      - name: Install Browser
+        run: yarn playwright install --with-deps chromium
+      - name: End-to-end
+        run: yarn test:e2e
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
