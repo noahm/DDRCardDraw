@@ -10,7 +10,7 @@ import {
   TextInput,
 } from "@mantine/core";
 import { nanoid } from "nanoid";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FormModal } from "../common-components/form-modal";
 import { LOCAL_ROOM_NAME } from "../hooks/useRoomName";
@@ -37,9 +37,28 @@ interface Props {
 
 export function CreateEventRoomDialog({ isOpen, onClose }: Props) {
   const { t } = useIntl();
+  const request = useRef<AbortController>(undefined);
+  // leaving the page or closing the dialog calls the whole thing off, rather
+  // than pulling the user into a room some time after they moved on
+  useEffect(() => () => request.current?.abort(), []);
+
+  function startRequest() {
+    request.current = new AbortController();
+    return request.current.signal;
+  }
+
+  function handleClose() {
+    request.current?.abort();
+    onClose();
+  }
+
   return (
-    <FormModal opened={isOpen} onClose={onClose} title={t("createRoom.title")}>
-      <CreateEventRoomForm onClose={onClose} />
+    <FormModal
+      opened={isOpen}
+      onClose={handleClose}
+      title={t("createRoom.title")}
+    >
+      <CreateEventRoomForm onClose={handleClose} startRequest={startRequest} />
     </FormModal>
   );
 }
@@ -49,7 +68,14 @@ export function CreateEventRoomDialog({ isOpen, onClose }: Props) {
  * event or has nothing to do with it. Contents are copied, never moved: the
  * local session is left exactly as it was.
  */
-function CreateEventRoomForm({ onClose }: { onClose: () => void }) {
+function CreateEventRoomForm({
+  onClose,
+  startRequest,
+}: {
+  onClose: () => void;
+  /** the signal returned aborts if the dialog is closed */
+  startRequest: () => AbortSignal;
+}) {
   const { t } = useIntl();
   const isNarrow = useIsNarrow();
   const store = useAppStore();
@@ -68,6 +94,7 @@ function CreateEventRoomForm({ onClose }: { onClose: () => void }) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (creating) return;
+    const signal = startRequest();
     setCreating(true);
     setFailed(false);
     try {
@@ -90,16 +117,23 @@ function CreateEventRoomForm({ onClose }: { onClose: () => void }) {
           };
         }
       }
-      await createRoom(roomName, contents);
+      await createRoom(roomName, contents, signal);
+      signal.throwIfAborted();
       // what this browser remembers about a room is keyed by the room's name
-      setLastConfigSelected(roomName, selectedConfig);
-      setLastGameSelected(roomName, getLastGameSelected(LOCAL_ROOM_NAME));
-      copyLocalSettings(LOCAL_ROOM_NAME, roomName);
+      try {
+        setLastConfigSelected(roomName, selectedConfig);
+        setLastGameSelected(roomName, getLastGameSelected(LOCAL_ROOM_NAME));
+        copyLocalSettings(LOCAL_ROOM_NAME, roomName);
+      } catch (err) {
+        // storage is full or blocked, but the room is there all the same
+        console.warn("couldn't save this browser's settings for the room", err);
+      }
       navigate(`/e/${roomName}`);
     } catch (err) {
+      setCreating(false);
+      if (signal.aborted) return;
       console.error("failed to create event room", err);
       setFailed(true);
-      setCreating(false);
     }
   }
 

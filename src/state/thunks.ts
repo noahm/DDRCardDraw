@@ -509,13 +509,18 @@ const DEFAULT_GAME_KEY = "ddr_world";
 
 /**
  * Build (without storing) the config a session with none starts from: the
- * defaults of the game last used here, named after that game.
+ * defaults of the game last used here, named after that game. Custom data in
+ * particular may not load any more, in which case it's the default game.
  */
 export async function buildStarterConfig(
   roomName: string,
 ): Promise<ConfigState | undefined> {
-  const gameKey = getLastGameSelected(roomName) || DEFAULT_GAME_KEY;
-  const gameData = await loadGamedataByKey(gameKey);
+  let gameKey = getLastGameSelected(roomName) || DEFAULT_GAME_KEY;
+  let gameData = await loadGamedataByKey(gameKey);
+  if (!gameData && gameKey !== DEFAULT_GAME_KEY) {
+    gameKey = DEFAULT_GAME_KEY;
+    gameData = await loadGamedataByKey(gameKey);
+  }
   if (!gameData) return undefined;
   return {
     ...defaultConfig,

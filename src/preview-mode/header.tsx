@@ -33,7 +33,10 @@ function PreviewModeControls() {
   }
   return (
     <Group gap="xs" wrap="nowrap">
-      <ConfigSelect selectedId={selected} onChange={handleChangeConfig} />
+      {/* leaves room for the button on a phone, however long the names are */}
+      <div style={{ maxWidth: "35vw" }}>
+        <ConfigSelect selectedId={selected} onChange={handleChangeConfig} />
+      </div>
       <Button
         onClick={() =>
           dispatch(

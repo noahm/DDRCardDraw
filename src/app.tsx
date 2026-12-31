@@ -96,7 +96,9 @@ const routes: RouteObject[] = [
   {
     // where the local session lived before it became the landing page
     path: "classic/*",
-    loader: ({ params }) => redirect(`/${params["*"] || ""}`),
+    // without any leading slashes, which would make it a link to another site
+    loader: ({ params }) =>
+      redirect(`/${(params["*"] || "").replace(/^[/\\]+/, "")}`),
   },
   {
     path: "preview/:roomName",
